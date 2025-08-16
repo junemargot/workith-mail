@@ -1,57 +1,57 @@
-import React, { useState } from 'react';
-import { Search, Calendar, Filter, X } from 'lucide-react';
-import { format } from 'date-fns';
-import { ko } from 'date-fns/locale';
+import { format } from 'date-fns'
+import { ko } from 'date-fns/locale'
+import { Calendar, Filter, Search, X } from 'lucide-react'
+import React, { useState } from 'react'
 
 interface AdvancedSearchProps {
-  onSearch: (params: SearchParams) => void;
-  onClose: () => void;
-  isOpen: boolean;
+  onSearch: (params: SearchParams) => void
+  onClose: () => void
+  isOpen: boolean
 }
 
 export interface SearchParams {
-  keyword: string;
-  startDate?: string;
-  endDate?: string;
-  from?: string;
-  to?: string;
-  hasAttachment?: boolean;
-  isUnread?: boolean;
-  isStarred?: boolean;
-  mailboxType?: string;
+  keyword: string
+  startDate?: string
+  endDate?: string
+  from?: string
+  to?: string
+  hasAttachment?: boolean
+  isUnread?: boolean
+  isStarred?: boolean
+  mailboxType?: string
 }
 
 export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSearchProps) {
   const [searchParams, setSearchParams] = useState<SearchParams>({
     keyword: '',
-  });
+  })
 
   const [dateRange, setDateRange] = useState({
     startDate: '',
     endDate: '',
-  });
+  })
 
   const handleSearch = () => {
     const params: SearchParams = {
       ...searchParams,
       startDate: dateRange.startDate || undefined,
       endDate: dateRange.endDate || undefined,
-    };
-    onSearch(params);
-  };
+    }
+    onSearch(params)
+  }
 
   const handleReset = () => {
-    setSearchParams({ keyword: '' });
-    setDateRange({ startDate: '', endDate: '' });
-  };
+    setSearchParams({ keyword: '' })
+    setDateRange({ startDate: '', endDate: '' })
+  }
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex items-center justify-center min-h-screen px-4">
         {/* Backdrop */}
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-30 transition-opacity"
           onClick={onClose}
         ></div>
@@ -61,10 +61,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-semibold text-gray-900">고급 검색</h2>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
-            >
+            <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -73,9 +70,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
           <div className="space-y-4">
             {/* Keyword Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                검색어
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">검색어</label>
               <div className="relative">
                 <input
                   type="text"
@@ -91,9 +86,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
             {/* Date Range */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  시작 날짜
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">시작 날짜</label>
                 <div className="relative">
                   <input
                     type="date"
@@ -105,9 +98,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  종료 날짜
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">종료 날짜</label>
                 <div className="relative">
                   <input
                     type="date"
@@ -123,9 +114,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
             {/* From/To Fields */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  발신자
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">발신자</label>
                 <input
                   type="text"
                   value={searchParams.from || ''}
@@ -135,9 +124,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  수신자
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">수신자</label>
                 <input
                   type="text"
                   value={searchParams.to || ''}
@@ -150,15 +137,15 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
 
             {/* Filters */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                필터 옵션
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">필터 옵션</label>
               <div className="space-y-2">
                 <label className="flex items-center">
                   <input
                     type="checkbox"
                     checked={searchParams.hasAttachment || false}
-                    onChange={(e) => setSearchParams({ ...searchParams, hasAttachment: e.target.checked })}
+                    onChange={(e) =>
+                      setSearchParams({ ...searchParams, hasAttachment: e.target.checked })
+                    }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="ml-2 text-sm text-gray-700">첨부파일 있음</span>
@@ -167,7 +154,9 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                   <input
                     type="checkbox"
                     checked={searchParams.isUnread || false}
-                    onChange={(e) => setSearchParams({ ...searchParams, isUnread: e.target.checked })}
+                    onChange={(e) =>
+                      setSearchParams({ ...searchParams, isUnread: e.target.checked })
+                    }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="ml-2 text-sm text-gray-700">읽지 않은 메일</span>
@@ -176,7 +165,9 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                   <input
                     type="checkbox"
                     checked={searchParams.isStarred || false}
-                    onChange={(e) => setSearchParams({ ...searchParams, isStarred: e.target.checked })}
+                    onChange={(e) =>
+                      setSearchParams({ ...searchParams, isStarred: e.target.checked })
+                    }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="ml-2 text-sm text-gray-700">별표 메일</span>
@@ -186,9 +177,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
 
             {/* Mailbox Type */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                메일함
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">메일함</label>
               <select
                 value={searchParams.mailboxType || ''}
                 onChange={(e) => setSearchParams({ ...searchParams, mailboxType: e.target.value })}
@@ -221,5 +210,5 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
         </div>
       </div>
     </div>
-  );
+  )
 }

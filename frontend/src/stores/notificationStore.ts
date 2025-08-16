@@ -1,28 +1,28 @@
-import { create } from 'zustand';
-import { Notification, NotificationSettings, WebSocketMessage } from '../types/notification';
-import { notificationApi } from '../services/notificationApi';
-import { webSocketService } from '../services/websocketService';
+import { create } from 'zustand'
+import { notificationApi } from '../services/notificationApi'
+import { webSocketService } from '../services/websocketService'
+import type { Notification, NotificationSettings, WebSocketMessage } from '../types/notification'
 
 interface NotificationStore {
   // 상태
-  notifications: Notification[];
-  unreadCount: number;
-  isLoading: boolean;
-  isConnected: boolean;
-  settings: NotificationSettings;
-  
+  notifications: Notification[]
+  unreadCount: number
+  isLoading: boolean
+  isConnected: boolean
+  settings: NotificationSettings
+
   // 액션
-  loadNotifications: (page?: number, size?: number) => Promise<void>;
-  loadUnreadCount: () => Promise<void>;
-  markAsRead: (notificationId: string) => Promise<void>;
-  handleWebSocketMessage: (message: WebSocketMessage) => void;
-  updateConnectionStatus: (connected: boolean) => void;
-  updateSettings: (settings: Partial<NotificationSettings>) => void;
-  sendTestNotification: (title: string, content: string) => Promise<void>;
-  
+  loadNotifications: (page?: number, size?: number) => Promise<void>
+  loadUnreadCount: () => Promise<void>
+  markAsRead: (notificationId: string) => Promise<void>
+  handleWebSocketMessage: (message: WebSocketMessage) => void
+  updateConnectionStatus: (connected: boolean) => void
+  updateSettings: (settings: Partial<NotificationSettings>) => void
+  sendTestNotification: (title: string, content: string) => Promise<void>
+
   // WebSocket 관리
-  connect: () => void;
-  disconnect: () => void;
+  connect: () => void
+  disconnect: () => void
 }
 
 const defaultSettings: NotificationSettings = {
@@ -33,7 +33,7 @@ const defaultSettings: NotificationSettings = {
   systemAlerts: true,
   desktop: true,
   sound: false,
-};
+}
 
 export const useNotificationStore = create<NotificationStore>((set, get) => ({
   // 초기 상태
@@ -43,128 +43,129 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   isConnected: false,
   settings: (() => {
     try {
-      const saved = localStorage.getItem('notificationSettings');
-      return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings;
+      const saved = localStorage.getItem('notificationSettings')
+      return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings
     } catch {
-      return defaultSettings;
+      return defaultSettings
     }
   })(),
 
   // 알림 목록 로드
   loadNotifications: async (page = 0, size = 20) => {
-    set({ isLoading: true });
+    set({ isLoading: true })
     try {
-      const response = await notificationApi.getNotifications(page, size);
-      set({ 
-        notifications: page === 0 ? response.content : [...get().notifications, ...response.content],
-        isLoading: false 
-      });
+      const response = await notificationApi.getNotifications(page, size)
+      set({
+        notifications:
+          page === 0 ? response.content : [...get().notifications, ...response.content],
+        isLoading: false,
+      })
     } catch (error) {
-      console.error('알림 목록 로드 실패:', error);
-      set({ isLoading: false });
+      console.error('알림 목록 로드 실패:', error)
+      set({ isLoading: false })
     }
   },
 
   // 읽지 않은 개수 로드
   loadUnreadCount: async () => {
     try {
-      const response = await notificationApi.getUnreadCount();
-      set({ unreadCount: response.count });
+      const response = await notificationApi.getUnreadCount()
+      set({ unreadCount: response.count })
     } catch (error) {
-      console.error('읽지 않은 알림 개수 로드 실패:', error);
+      console.error('읽지 않은 알림 개수 로드 실패:', error)
     }
   },
 
   // 알림 읽음 처리
   markAsRead: async (notificationId: string) => {
     try {
-      await notificationApi.markAsRead(notificationId);
-      
-      set(state => ({
-        notifications: state.notifications.map(notification =>
+      await notificationApi.markAsRead(notificationId)
+
+      set((state) => ({
+        notifications: state.notifications.map((notification) =>
           notification.id === notificationId
             ? { ...notification, isRead: true, readAt: new Date().toISOString() }
             : notification
         ),
-        unreadCount: Math.max(0, state.unreadCount - 1)
-      }));
+        unreadCount: Math.max(0, state.unreadCount - 1),
+      }))
     } catch (error) {
-      console.error('알림 읽음 처리 실패:', error);
+      console.error('알림 읽음 처리 실패:', error)
     }
   },
 
   // WebSocket 메시지 처리
   handleWebSocketMessage: (message: WebSocketMessage) => {
-    const { settings } = get();
-    
+    const { settings } = get()
+
     // 설정에 따라 알림 처리
-    if (!settings.enabled) return;
-    
+    if (!settings.enabled) return
+
     switch (message.type) {
       case 'NEW_MESSAGE':
         if (settings.newMessage) {
-          set(state => ({ unreadCount: state.unreadCount + 1 }));
+          set((state) => ({ unreadCount: state.unreadCount + 1 }))
         }
-        break;
+        break
       case 'MESSAGE_STATUS_UPDATE':
         if (settings.messageStatus) {
           // 메시지 상태 업데이트 처리
         }
-        break;
+        break
       case 'MAILBOX_UPDATE':
         if (settings.filterExecution) {
           // 메일함 업데이트 처리
         }
-        break;
+        break
       case 'SYSTEM_ALERT':
         if (settings.systemAlerts) {
           // 시스템 알림 처리
         }
-        break;
+        break
     }
   },
 
   // 연결 상태 업데이트
   updateConnectionStatus: (connected: boolean) => {
-    set({ isConnected: connected });
+    set({ isConnected: connected })
   },
 
   // 설정 업데이트
   updateSettings: (newSettings: Partial<NotificationSettings>) => {
-    const updatedSettings = { ...get().settings, ...newSettings };
-    set({ settings: updatedSettings });
-    
+    const updatedSettings = { ...get().settings, ...newSettings }
+    set({ settings: updatedSettings })
+
     // 로컬 스토리지에 저장
     try {
-      localStorage.setItem('notificationSettings', JSON.stringify(updatedSettings));
+      localStorage.setItem('notificationSettings', JSON.stringify(updatedSettings))
     } catch (error) {
-      console.error('알림 설정 저장 실패:', error);
+      console.error('알림 설정 저장 실패:', error)
     }
   },
 
   // 테스트 알림 발송
   sendTestNotification: async (title: string, content: string) => {
     try {
-      await notificationApi.sendTestNotification(title, content);
+      await notificationApi.sendTestNotification(title, content)
     } catch (error) {
-      console.error('테스트 알림 발송 실패:', error);
-      throw error;
+      console.error('테스트 알림 발송 실패:', error)
+      throw error
     }
   },
 
   // WebSocket 연결
   connect: () => {
-    webSocketService.connect();
-    
+    webSocketService.connect()
+
     // 메시지 핸들러 등록
-    webSocketService.onMessage(get().handleWebSocketMessage);
-    
+    webSocketService.onMessage(get().handleWebSocketMessage)
+
     // 연결 상태 핸들러 등록
-    webSocketService.onConnectionStatusChange(get().updateConnectionStatus);
+    webSocketService.onConnectionStatusChange(get().updateConnectionStatus)
   },
 
   // WebSocket 연결 해제
   disconnect: () => {
-    webSocketService.disconnect();
+    webSocketService.disconnect()
   },
-}));
+}))

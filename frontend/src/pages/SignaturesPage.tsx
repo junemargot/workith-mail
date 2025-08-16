@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { useSignatureStore } from '../stores/signatureStore';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
-import { MailSignature } from '../services/signatureApi';
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import LoadingSpinner from '../components/ui/LoadingSpinner'
+import type { MailSignature } from '../services/signatureApi'
+import { useSignatureStore } from '../stores/signatureStore'
 
 const SignaturesPage: React.FC = () => {
   const {
@@ -16,12 +17,12 @@ const SignaturesPage: React.FC = () => {
     deleteSignature,
     setDefaultSignature,
     duplicateSignature,
-    clearError
-  } = useSignatureStore();
+    clearError,
+  } = useSignatureStore()
 
-  const [showSignatureModal, setShowSignatureModal] = useState(false);
-  const [editingSignature, setEditingSignature] = useState<MailSignature | null>(null);
-  const [filterType, setFilterType] = useState<'ALL' | 'PERSONAL' | 'BUSINESS'>('ALL');
+  const [showSignatureModal, setShowSignatureModal] = useState(false)
+  const [editingSignature, setEditingSignature] = useState<MailSignature | null>(null)
+  const [filterType, setFilterType] = useState<'ALL' | 'PERSONAL' | 'BUSINESS'>('ALL')
 
   // 폼 상태
   const [signatureForm, setSignatureForm] = useState({
@@ -29,28 +30,28 @@ const SignaturesPage: React.FC = () => {
     content: '',
     signatureType: 'PERSONAL' as 'PERSONAL' | 'BUSINESS',
     includeImage: false,
-    imageUrl: ''
-  });
+    imageUrl: '',
+  })
 
   useEffect(() => {
-    loadSignatures();
-    loadDefaultSignature();
-  }, []);
+    loadSignatures()
+    loadDefaultSignature()
+  }, [])
 
   const handleCreateSignature = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     try {
       if (editingSignature) {
-        await updateSignature(editingSignature.id, signatureForm);
+        await updateSignature(editingSignature.id, signatureForm)
       } else {
-        await createSignature(signatureForm);
+        await createSignature(signatureForm)
       }
-      setShowSignatureModal(false);
-      resetForm();
+      setShowSignatureModal(false)
+      resetForm()
     } catch (error) {
       // 에러는 스토어에서 처리됨
     }
-  };
+  }
 
   const resetForm = () => {
     setSignatureForm({
@@ -58,67 +59,67 @@ const SignaturesPage: React.FC = () => {
       content: '',
       signatureType: 'PERSONAL',
       includeImage: false,
-      imageUrl: ''
-    });
-    setEditingSignature(null);
-  };
+      imageUrl: '',
+    })
+    setEditingSignature(null)
+  }
 
   const handleEditSignature = (signature: MailSignature) => {
-    setEditingSignature(signature);
+    setEditingSignature(signature)
     setSignatureForm({
       name: signature.name,
       content: signature.content,
       signatureType: signature.signatureType,
       includeImage: signature.includeImage,
-      imageUrl: signature.imageUrl || ''
-    });
-    setShowSignatureModal(true);
-  };
+      imageUrl: signature.imageUrl || '',
+    })
+    setShowSignatureModal(true)
+  }
 
   const handleDeleteSignature = async (signatureId: string) => {
     if (confirm('정말로 이 서명을 삭제하시겠습니까?')) {
       try {
-        await deleteSignature(signatureId);
+        await deleteSignature(signatureId)
       } catch (error) {
         // 에러는 스토어에서 처리됨
       }
     }
-  };
+  }
 
   const handleSetDefault = async (signatureId: string) => {
     try {
-      await setDefaultSignature(signatureId);
+      await setDefaultSignature(signatureId)
     } catch (error) {
       // 에러는 스토어에서 처리됨
     }
-  };
+  }
 
   const handleDuplicate = async (signatureId: string) => {
     try {
-      await duplicateSignature(signatureId);
+      await duplicateSignature(signatureId)
     } catch (error) {
       // 에러는 스토어에서 처리됨
     }
-  };
+  }
 
-  const filteredSignatures = signatures.filter(signature => {
-    if (filterType === 'ALL') return true;
-    return signature.signatureType === filterType;
-  });
+  const filteredSignatures = signatures.filter((signature) => {
+    if (filterType === 'ALL') return true
+    return signature.signatureType === filterType
+  })
 
   if (isLoading && signatures.length === 0) {
     return (
       <div className="flex justify-center items-center h-64">
         <LoadingSpinner />
       </div>
-    );
+    )
   }
 
   return (
     <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-4">메일 서명 관리</h1>
-        
+
         {/* 에러 메시지 */}
         {error && (
           <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
@@ -207,11 +208,13 @@ const SignaturesPage: React.FC = () => {
                         기본 서명
                       </span>
                     )}
-                    <span className={`px-2 py-1 rounded-full text-xs ${
-                      signature.signatureType === 'PERSONAL'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-purple-100 text-purple-700'
-                    }`}>
+                    <span
+                      className={`px-2 py-1 rounded-full text-xs ${
+                        signature.signatureType === 'PERSONAL'
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'bg-purple-100 text-purple-700'
+                      }`}
+                    >
                       {signature.signatureTypeDescription}
                     </span>
                   </div>
@@ -219,7 +222,7 @@ const SignaturesPage: React.FC = () => {
                     {new Date(signature.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                
+
                 <div className="flex space-x-2">
                   {!signature.isDefault && (
                     <button
@@ -250,19 +253,14 @@ const SignaturesPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-              
+
               {/* 서명 미리보기 */}
               <div className="border rounded-md p-3 bg-gray-50 max-h-40 overflow-y-auto">
-                <div 
-                  className="text-sm"
-                  dangerouslySetInnerHTML={{ __html: signature.content }}
-                />
+                <div className="text-sm" dangerouslySetInnerHTML={{ __html: signature.content }} />
               </div>
-              
+
               {signature.includeImage && signature.imageUrl && (
-                <div className="mt-2 text-xs text-gray-500">
-                  이미지 포함: {signature.imageUrl}
-                </div>
+                <div className="mt-2 text-xs text-gray-500">이미지 포함: {signature.imageUrl}</div>
               )}
             </div>
           ))
@@ -278,39 +276,38 @@ const SignaturesPage: React.FC = () => {
             </h3>
             <form onSubmit={handleCreateSignature}>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  서명명
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">서명명</label>
                 <input
                   type="text"
                   value={signatureForm.name}
-                  onChange={(e) => setSignatureForm({...signatureForm, name: e.target.value})}
+                  onChange={(e) => setSignatureForm({ ...signatureForm, name: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
-              
+
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  서명 타입
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">서명 타입</label>
                 <select
                   value={signatureForm.signatureType}
-                  onChange={(e) => setSignatureForm({...signatureForm, signatureType: e.target.value as 'PERSONAL' | 'BUSINESS'})}
+                  onChange={(e) =>
+                    setSignatureForm({
+                      ...signatureForm,
+                      signatureType: e.target.value as 'PERSONAL' | 'BUSINESS',
+                    })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="PERSONAL">개인</option>
                   <option value="BUSINESS">비즈니스</option>
                 </select>
               </div>
-              
+
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  서명 내용
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">서명 내용</label>
                 <textarea
                   value={signatureForm.content}
-                  onChange={(e) => setSignatureForm({...signatureForm, content: e.target.value})}
+                  onChange={(e) => setSignatureForm({ ...signatureForm, content: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                   rows={8}
                   placeholder="홍길동&#10;마케팅팀 팀장&#10;Workith Company&#10;전화: 010-1234-5678&#10;이메일: hong@workith.com"
@@ -320,67 +317,71 @@ const SignaturesPage: React.FC = () => {
                   HTML 태그를 사용하여 서명을 꾸밀 수 있습니다.
                 </p>
               </div>
-              
+
               <div className="mb-4">
                 <label className="flex items-center">
                   <input
                     type="checkbox"
                     checked={signatureForm.includeImage}
-                    onChange={(e) => setSignatureForm({...signatureForm, includeImage: e.target.checked})}
+                    onChange={(e) =>
+                      setSignatureForm({ ...signatureForm, includeImage: e.target.checked })
+                    }
                     className="mr-2"
                   />
                   <span className="text-sm text-gray-700">이미지 포함</span>
                 </label>
               </div>
-              
+
               {signatureForm.includeImage && (
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    이미지 URL
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">이미지 URL</label>
                   <input
                     type="url"
                     value={signatureForm.imageUrl}
-                    onChange={(e) => setSignatureForm({...signatureForm, imageUrl: e.target.value})}
+                    onChange={(e) =>
+                      setSignatureForm({ ...signatureForm, imageUrl: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                     placeholder="https://example.com/logo.png"
                   />
                 </div>
               )}
-              
+
               {/* 미리보기 */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  미리보기
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">미리보기</label>
                 <div className="border rounded-md p-3 bg-gray-50 min-h-20">
                   {signatureForm.content ? (
-                    <div 
+                    <div
                       className="text-sm"
-                      dangerouslySetInnerHTML={{ __html: signatureForm.content.replace(/\\n/g, '<br>') }}
+                      dangerouslySetInnerHTML={{
+                        __html: signatureForm.content.replace(/\\n/g, '<br>'),
+                      }}
                     />
                   ) : (
-                    <p className="text-gray-400 text-sm">서명 내용을 입력하면 미리보기가 표시됩니다.</p>
+                    <p className="text-gray-400 text-sm">
+                      서명 내용을 입력하면 미리보기가 표시됩니다.
+                    </p>
                   )}
                   {signatureForm.includeImage && signatureForm.imageUrl && (
-                    <img 
-                      src={signatureForm.imageUrl} 
-                      alt="서명 이미지" 
+                    <img
+                      src={signatureForm.imageUrl}
+                      alt="서명 이미지"
                       className="mt-2 max-w-40 max-h-20 object-contain"
                       onError={(e) => {
-                        e.currentTarget.style.display = 'none';
+                        e.currentTarget.style.display = 'none'
                       }}
                     />
                   )}
                 </div>
               </div>
-              
+
               <div className="flex justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => {
-                    setShowSignatureModal(false);
-                    resetForm();
+                    setShowSignatureModal(false)
+                    resetForm()
                   }}
                   className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
                 >
@@ -391,7 +392,13 @@ const SignaturesPage: React.FC = () => {
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                   disabled={isLoading}
                 >
-                  {isLoading ? (editingSignature ? '수정 중...' : '추가 중...') : (editingSignature ? '수정' : '추가')}
+                  {isLoading
+                    ? editingSignature
+                      ? '수정 중...'
+                      : '추가 중...'
+                    : editingSignature
+                      ? '수정'
+                      : '추가'}
                 </button>
               </div>
             </form>
@@ -399,7 +406,7 @@ const SignaturesPage: React.FC = () => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default SignaturesPage;
+export default SignaturesPage

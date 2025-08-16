@@ -1,19 +1,19 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useMailStore } from '../stores/mailStore'
-import { useAuthStore } from '../stores/authStore'
-import { useNotificationStore } from '../stores/notificationStore'
-import { mailApi } from '../services/api'
-import { formatDistanceToNow } from 'date-fns'
-import { ko } from 'date-fns/locale'
-import { 
-  EnvelopeIcon, 
-  MagnifyingGlassIcon, 
-  UserGroupIcon,
+import {
   ChartBarIcon,
   ClockIcon,
-  StarIcon
+  EnvelopeIcon,
+  MagnifyingGlassIcon,
+  StarIcon,
+  UserGroupIcon,
 } from '@heroicons/react/24/outline'
+import { formatDistanceToNow } from 'date-fns'
+import { ko } from 'date-fns/locale'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { mailApi } from '../services/api'
+import { useAuthStore } from '../stores/authStore'
+import { useMailStore } from '../stores/mailStore'
+import { useNotificationStore } from '../stores/notificationStore'
 
 interface RecentMessage {
   id: string
@@ -41,7 +41,7 @@ export default function DashboardPage() {
     totalMessages: 0,
     unreadMessages: 0,
     sentToday: 0,
-    drafts: 0
+    drafts: 0,
   })
   const [isLoadingRecent, setIsLoadingRecent] = useState(false)
 
@@ -60,12 +60,12 @@ export default function DashboardPage() {
   const fetchRecentMessages = async () => {
     setIsLoadingRecent(true)
     try {
-      const inboxMailbox = mailboxes.find(m => m.type === 'INBOX')
+      const inboxMailbox = mailboxes.find((m) => m.type === 'INBOX')
       if (inboxMailbox) {
-        const response = await mailApi.getMessages({ 
-          mailboxId: inboxMailbox.id, 
-          page: 1, 
-          size: 5 
+        const response = await mailApi.getMessages({
+          mailboxId: inboxMailbox.id,
+          page: 1,
+          size: 5,
         })
         const messages = response.data.data?.content || response.data.content || []
         setRecentMessages(messages.slice(0, 5))
@@ -80,43 +80,53 @@ export default function DashboardPage() {
   const calculateStats = () => {
     const totalMessages = mailboxes.reduce((sum, mailbox) => sum + mailbox.messageCount, 0)
     const unreadMessages = mailboxes.reduce((sum, mailbox) => sum + mailbox.unreadCount, 0)
-    const draftsMailbox = mailboxes.find(m => m.type === 'DRAFTS')
+    const draftsMailbox = mailboxes.find((m) => m.type === 'DRAFTS')
     const drafts = draftsMailbox?.messageCount || 0
-    
+
     setStats({
       totalMessages,
       unreadMessages,
       sentToday: 0, // This would need a separate API call to get today's sent count
-      drafts
+      drafts,
     })
   }
 
   const getMailboxIcon = (type: string) => {
     switch (type) {
-      case 'INBOX': return '📥'
-      case 'SENT': return '📤'
-      case 'DRAFTS': return '📝'
-      case 'TRASH': return '🗑️'
-      default: return '📁'
+      case 'INBOX':
+        return '📥'
+      case 'SENT':
+        return '📤'
+      case 'DRAFTS':
+        return '📝'
+      case 'TRASH':
+        return '🗑️'
+      default:
+        return '📁'
     }
   }
 
   const getMailboxDisplayName = (type: string, name: string) => {
     switch (type) {
-      case 'INBOX': return '받은메일함'
-      case 'SENT': return '보낸메일함'
-      case 'DRAFTS': return '임시보관함'
-      case 'TRASH': return '휴지통'
-      default: return name
+      case 'INBOX':
+        return '받은메일함'
+      case 'SENT':
+        return '보낸메일함'
+      case 'DRAFTS':
+        return '임시보관함'
+      case 'TRASH':
+        return '휴지통'
+      default:
+        return name
     }
   }
 
   const navigateToMailbox = (mailbox: any) => {
     const typeMap: { [key: string]: string } = {
-      'INBOX': 'inbox',
-      'SENT': 'sent',
-      'DRAFTS': 'drafts',
-      'TRASH': 'trash'
+      INBOX: 'inbox',
+      SENT: 'sent',
+      DRAFTS: 'drafts',
+      TRASH: 'trash',
     }
     const urlType = typeMap[mailbox.type] || 'inbox'
     navigate(`/mailbox/${urlType}`)
@@ -145,9 +155,7 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">
           안녕하세요, {user?.name || '사용자'}님 👋
         </h1>
-        <p className="text-gray-600">
-          오늘도 효율적인 메일 관리를 시작해보세요.
-        </p>
+        <p className="text-gray-600">오늘도 효율적인 메일 관리를 시작해보세요.</p>
       </div>
 
       {/* Stats Cards */}
@@ -211,16 +219,12 @@ export default function DashboardPage() {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <span className="text-2xl mr-3">
-                  {getMailboxIcon(mailbox.type)}
-                </span>
+                <span className="text-2xl mr-3">{getMailboxIcon(mailbox.type)}</span>
                 <div>
                   <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
                     {getMailboxDisplayName(mailbox.type, mailbox.name)}
                   </h3>
-                  <p className="text-sm text-gray-500">
-                    {mailbox.messageCount}개 메일
-                  </p>
+                  <p className="text-sm text-gray-500">{mailbox.messageCount}개 메일</p>
                 </div>
               </div>
               {mailbox.unreadCount > 0 && (
@@ -237,9 +241,7 @@ export default function DashboardPage() {
         {/* Recent Messages */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
           <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">
-              최근 받은 메일
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900">최근 받은 메일</h2>
           </div>
           <div className="divide-y divide-gray-100">
             {isLoadingRecent ? (
@@ -262,17 +264,21 @@ export default function DashboardPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <p className={`text-sm font-medium truncate ${!message.isRead ? 'text-gray-900' : 'text-gray-600'}`}>
+                        <p
+                          className={`text-sm font-medium truncate ${!message.isRead ? 'text-gray-900' : 'text-gray-600'}`}
+                        >
                           {message.from || 'Unknown Sender'}
                         </p>
                         <span className="text-xs text-gray-500">
-                          {formatDistanceToNow(new Date(message.receivedAt), { 
+                          {formatDistanceToNow(new Date(message.receivedAt), {
                             addSuffix: true,
-                            locale: ko 
+                            locale: ko,
                           })}
                         </span>
                       </div>
-                      <p className={`text-sm truncate ${!message.isRead ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
+                      <p
+                        className={`text-sm truncate ${!message.isRead ? 'text-gray-900 font-medium' : 'text-gray-600'}`}
+                      >
                         {message.subject || '(제목 없음)'}
                       </p>
                     </div>
@@ -301,12 +307,10 @@ export default function DashboardPage() {
         {/* Quick Actions */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
           <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">
-              빠른 작업
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900">빠른 작업</h2>
           </div>
           <div className="p-6 space-y-3">
-            <button 
+            <button
               onClick={() => handleQuickAction('compose')}
               className="w-full flex items-center space-x-3 p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors group"
             >
@@ -319,7 +323,7 @@ export default function DashboardPage() {
               </div>
             </button>
 
-            <button 
+            <button
               onClick={() => handleQuickAction('search')}
               className="w-full flex items-center space-x-3 p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors group"
             >
@@ -332,7 +336,7 @@ export default function DashboardPage() {
               </div>
             </button>
 
-            <button 
+            <button
               onClick={() => handleQuickAction('contacts')}
               className="w-full flex items-center space-x-3 p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors group"
             >
@@ -345,7 +349,7 @@ export default function DashboardPage() {
               </div>
             </button>
 
-            <button 
+            <button
               onClick={() => navigate('/mailbox/starred')}
               className="w-full flex items-center space-x-3 p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors group"
             >

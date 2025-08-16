@@ -1,159 +1,160 @@
-import React, { useState, useEffect } from 'react';
-import { Plus, Settings, Download, Upload, BarChart3 } from 'lucide-react';
-import { FilterSummary, FilterStatistics, FilterMetadata } from '../types/filter';
-import { filterApi } from '../services/filterApi';
-import FilterList from '../components/filters/FilterList';
-import FilterForm from '../components/filters/FilterForm';
-import FilterStats from '../components/filters/FilterStats';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { BarChart3, Download, Plus, Settings, Upload } from 'lucide-react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import FilterForm from '../components/filters/FilterForm'
+import FilterList from '../components/filters/FilterList'
+import FilterStats from '../components/filters/FilterStats'
+import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { filterApi } from '../services/filterApi'
+import type { FilterMetadata, FilterStatistics, FilterSummary } from '../types/filter'
 
 const FiltersPage: React.FC = () => {
-  const [filters, setFilters] = useState<FilterSummary[]>([]);
-  const [statistics, setStatistics] = useState<FilterStatistics | null>(null);
-  const [metadata, setMetadata] = useState<FilterMetadata | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  
+  const [filters, setFilters] = useState<FilterSummary[]>([])
+  const [statistics, setStatistics] = useState<FilterStatistics | null>(null)
+  const [metadata, setMetadata] = useState<FilterMetadata | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
   // UI 상태
-  const [showForm, setShowForm] = useState(false);
-  const [showStats, setShowStats] = useState(false);
-  const [editingFilter, setEditingFilter] = useState<string | null>(null);
-  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
+  const [showForm, setShowForm] = useState(false)
+  const [showStats, setShowStats] = useState(false)
+  const [editingFilter, setEditingFilter] = useState<string | null>(null)
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([])
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData()
+  }, [])
 
   const loadData = async () => {
     try {
-      setLoading(true);
+      setLoading(true)
       const [filtersData, statsData, metadataData] = await Promise.all([
         filterApi.getUserFilters(),
         filterApi.getFilterStatistics(),
-        filterApi.getFilterMetadata()
-      ]);
-      
-      setFilters(filtersData);
-      setStatistics(statsData);
-      setMetadata(metadataData);
-      setError(null);
+        filterApi.getFilterMetadata(),
+      ])
+
+      setFilters(filtersData)
+      setStatistics(statsData)
+      setMetadata(metadataData)
+      setError(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '데이터를 불러오는 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '데이터를 불러오는 중 오류가 발생했습니다.')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const handleCreateFilter = () => {
-    setEditingFilter(null);
-    setShowForm(true);
-  };
+    setEditingFilter(null)
+    setShowForm(true)
+  }
 
   const handleEditFilter = (filterId: string) => {
-    setEditingFilter(filterId);
-    setShowForm(true);
-  };
+    setEditingFilter(filterId)
+    setShowForm(true)
+  }
 
   const handleFormClose = () => {
-    setShowForm(false);
-    setEditingFilter(null);
-  };
+    setShowForm(false)
+    setEditingFilter(null)
+  }
 
   const handleFormSuccess = () => {
-    setShowForm(false);
-    setEditingFilter(null);
-    loadData(); // 목록 새로고침
-  };
+    setShowForm(false)
+    setEditingFilter(null)
+    loadData() // 목록 새로고침
+  }
 
   const handleDeleteFilter = async (filterId: string) => {
     if (window.confirm('이 필터를 삭제하시겠습니까?')) {
       try {
-        await filterApi.deleteFilter(filterId);
-        await loadData();
+        await filterApi.deleteFilter(filterId)
+        await loadData()
       } catch (err) {
-        setError(err instanceof Error ? err.message : '필터 삭제 중 오류가 발생했습니다.');
+        setError(err instanceof Error ? err.message : '필터 삭제 중 오류가 발생했습니다.')
       }
     }
-  };
+  }
 
   const handleToggleFilter = async (filterId: string) => {
     try {
-      const filter = filters.find(f => f.id === filterId);
+      const filter = filters.find((f) => f.id === filterId)
       if (filter) {
         await filterApi.updateFiltersStatus({
           filterIds: [filterId],
-          isActive: !filter.isActive
-        });
-        await loadData();
+          isActive: !filter.isActive,
+        })
+        await loadData()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 상태 변경 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터 상태 변경 중 오류가 발생했습니다.')
     }
-  };
+  }
 
   const handleCopyFilter = async (filterId: string) => {
     try {
-      await filterApi.copyFilter(filterId);
-      await loadData();
+      await filterApi.copyFilter(filterId)
+      await loadData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 복사 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터 복사 중 오류가 발생했습니다.')
     }
-  };
+  }
 
   const handleExportFilter = async (filterId: string) => {
     try {
-      const filter = await filterApi.exportFilter(filterId);
-      filterApi.downloadFilterAsJson(filter);
+      const filter = await filterApi.exportFilter(filterId)
+      filterApi.downloadFilterAsJson(filter)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 내보내기 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터 내보내기 중 오류가 발생했습니다.')
     }
-  };
+  }
 
   const handleImportFilter = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const file = event.target.files?.[0]
+    if (!file) return
 
     try {
-      const filterData = await filterApi.readFilterFromJson(file);
-      await filterApi.importFilter(filterData);
-      await loadData();
+      const filterData = await filterApi.readFilterFromJson(file)
+      await filterApi.importFilter(filterData)
+      await loadData()
       // 파일 입력 초기화
-      event.target.value = '';
+      event.target.value = ''
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 가져오기 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터 가져오기 중 오류가 발생했습니다.')
     }
-  };
+  }
 
   const handleBulkStatusUpdate = async (isActive: boolean) => {
-    if (selectedFilters.length === 0) return;
+    if (selectedFilters.length === 0) return
 
     try {
       await filterApi.updateFiltersStatus({
         filterIds: selectedFilters,
-        isActive
-      });
-      await loadData();
-      setSelectedFilters([]);
+        isActive,
+      })
+      await loadData()
+      setSelectedFilters([])
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 상태 변경 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터 상태 변경 중 오류가 발생했습니다.')
     }
-  };
+  }
 
   const handlePriorityUpdate = async (filterId: string, newPriority: number) => {
     try {
-      await filterApi.updateFilterPriority([{ filterId, newPriority }]);
-      await loadData();
+      await filterApi.updateFilterPriority([{ filterId, newPriority }])
+      await loadData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '우선순위 변경 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '우선순위 변경 중 오류가 발생했습니다.')
     }
-  };
+  }
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <LoadingSpinner />
       </div>
-    );
+    )
   }
 
   return (
@@ -180,12 +181,7 @@ const FiltersPage: React.FC = () => {
           <label className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 cursor-pointer">
             <Upload className="h-4 w-4 mr-2" />
             가져오기
-            <input
-              type="file"
-              accept=".json"
-              onChange={handleImportFilter}
-              className="hidden"
-            />
+            <input type="file" accept=".json" onChange={handleImportFilter} className="hidden" />
           </label>
 
           {/* 새 필터 버튼 */}
@@ -193,8 +189,7 @@ const FiltersPage: React.FC = () => {
             onClick={handleCreateFilter}
             className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4 mr-2" />
-            새 필터
+            <Plus className="h-4 w-4 mr-2" />새 필터
           </button>
         </div>
       </div>
@@ -232,9 +227,7 @@ const FiltersPage: React.FC = () => {
       {selectedFilters.length > 0 && (
         <div className="mt-6 bg-blue-50 border border-blue-200 rounded-md p-4">
           <div className="flex items-center justify-between">
-            <div className="text-sm text-blue-700">
-              {selectedFilters.length}개의 필터가 선택됨
-            </div>
+            <div className="text-sm text-blue-700">{selectedFilters.length}개의 필터가 선택됨</div>
             <div className="space-x-2">
               <button
                 onClick={() => handleBulkStatusUpdate(true)}
@@ -284,7 +277,7 @@ const FiltersPage: React.FC = () => {
         />
       )}
     </div>
-  );
-};
+  )
+}
 
-export default FiltersPage;
+export default FiltersPage

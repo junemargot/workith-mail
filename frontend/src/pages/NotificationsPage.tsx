@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { BellIcon, CheckIcon, Cog6ToothIcon } from '@heroicons/react/24/outline';
-import { useNotificationStore } from '../stores/notificationStore';
-import { Notification } from '../types/notification';
-import { formatDistanceToNow } from 'date-fns';
-import { ko } from 'date-fns/locale';
+import { BellIcon, CheckIcon, Cog6ToothIcon } from '@heroicons/react/24/outline'
+import { formatDistanceToNow } from 'date-fns'
+import { ko } from 'date-fns/locale'
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useNotificationStore } from '../stores/notificationStore'
+import type { Notification } from '../types/notification'
 
 export default function NotificationsPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
   const {
     notifications,
     unreadCount,
@@ -19,79 +19,79 @@ export default function NotificationsPage() {
     markAsRead,
     updateSettings,
     sendTestNotification,
-  } = useNotificationStore();
+  } = useNotificationStore()
 
-  const [showSettings, setShowSettings] = useState(false);
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
+  const [showSettings, setShowSettings] = useState(false)
+  const [page, setPage] = useState(0)
+  const [hasMore, setHasMore] = useState(true)
 
   useEffect(() => {
-    loadNotifications(0, 20);
-    loadUnreadCount();
-  }, []);
+    loadNotifications(0, 20)
+    loadUnreadCount()
+  }, [])
 
   const handleLoadMore = async () => {
-    const nextPage = page + 1;
+    const nextPage = page + 1
     try {
-      await loadNotifications(nextPage, 20);
-      setPage(nextPage);
+      await loadNotifications(nextPage, 20)
+      setPage(nextPage)
     } catch (error) {
-      console.error('추가 알림 로드 실패:', error);
+      console.error('추가 알림 로드 실패:', error)
     }
-  };
+  }
 
   const handleNotificationClick = async (notification: Notification) => {
     if (!notification.isRead) {
-      await markAsRead(notification.id);
+      await markAsRead(notification.id)
     }
-    
+
     // 알림 타입에 따라 페이지 이동
     if (notification.referenceType === 'MESSAGE' && notification.referenceId) {
-      navigate(`/message/${notification.referenceId}`);
+      navigate(`/message/${notification.referenceId}`)
     }
-  };
+  }
 
   const handleTestNotification = async () => {
     try {
-      await sendTestNotification('테스트 알림', '이것은 테스트 알림입니다.');
+      await sendTestNotification('테스트 알림', '이것은 테스트 알림입니다.')
     } catch (error) {
-      console.error('테스트 알림 실패:', error);
+      console.error('테스트 알림 실패:', error)
     }
-  };
+  }
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'NEW_MESSAGE':
-        return '📧';
+        return '📧'
       case 'MESSAGE_STATUS_UPDATE':
-        return '📝';
+        return '📝'
       case 'MAILBOX_UPDATE':
-        return '📁';
+        return '📁'
       case 'FILTER_EXECUTED':
-        return '🔄';
+        return '🔄'
       case 'SYSTEM_ALERT':
-        return '⚠️';
+        return '⚠️'
       default:
-        return '💬';
+        return '💬'
     }
-  };
+  }
 
   const getNotificationTypeText = (type: string) => {
     switch (type) {
       case 'NEW_MESSAGE':
-        return '새 메일';
+        return '새 메일'
       case 'MESSAGE_STATUS_UPDATE':
-        return '메일 상태';
+        return '메일 상태'
       case 'MAILBOX_UPDATE':
-        return '메일함 업데이트';
+        return '메일함 업데이트'
       case 'FILTER_EXECUTED':
-        return '필터 실행';
+        return '필터 실행'
       case 'SYSTEM_ALERT':
-        return '시스템 알림';
+        return '시스템 알림'
       default:
-        return '알림';
+        return '알림'
     }
-  };
+  }
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -104,12 +104,12 @@ export default function NotificationsPage() {
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">알림</h1>
                 <p className="text-sm text-gray-500">
-                  실시간 알림 상태: 
-                  <span className={`ml-2 px-2 py-1 rounded-full text-xs font-medium ${
-                    isConnected 
-                      ? 'bg-green-100 text-green-800' 
-                      : 'bg-red-100 text-red-800'
-                  }`}>
+                  실시간 알림 상태:
+                  <span
+                    className={`ml-2 px-2 py-1 rounded-full text-xs font-medium ${
+                      isConnected ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`}
+                  >
                     {isConnected ? '연결됨' : '연결 끊김'}
                   </span>
                 </p>
@@ -193,34 +193,36 @@ export default function NotificationsPage() {
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0">
                     <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                      <span className="text-xl">
-                        {getNotificationIcon(notification.type)}
-                      </span>
+                      <span className="text-xl">{getNotificationIcon(notification.type)}</span>
                     </div>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
-                        <h4 className={`text-sm font-medium truncate ${
-                          !notification.isRead ? 'text-gray-900' : 'text-gray-600'
-                        }`}>
+                        <h4
+                          className={`text-sm font-medium truncate ${
+                            !notification.isRead ? 'text-gray-900' : 'text-gray-600'
+                          }`}
+                        >
                           {notification.title}
                         </h4>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          notification.type === 'NEW_MESSAGE' 
-                            ? 'bg-green-100 text-green-800'
-                            : notification.type === 'SYSTEM_ALERT'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-gray-100 text-gray-800'
-                        }`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            notification.type === 'NEW_MESSAGE'
+                              ? 'bg-green-100 text-green-800'
+                              : notification.type === 'SYSTEM_ALERT'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-gray-100 text-gray-800'
+                          }`}
+                        >
                           {getNotificationTypeText(notification.type)}
                         </span>
                       </div>
                       {!notification.isRead && (
                         <button
                           onClick={(e) => {
-                            e.stopPropagation();
-                            markAsRead(notification.id);
+                            e.stopPropagation()
+                            markAsRead(notification.id)
                           }}
                           className="ml-2 p-1 text-blue-600 hover:text-blue-800 transition-colors"
                           title="읽음 처리"
@@ -229,9 +231,7 @@ export default function NotificationsPage() {
                         </button>
                       )}
                     </div>
-                    <p className="mt-1 text-sm text-gray-500">
-                      {notification.content}
-                    </p>
+                    <p className="mt-1 text-sm text-gray-500">{notification.content}</p>
                     <div className="mt-2 flex items-center justify-between">
                       <span className="text-xs text-gray-400">
                         {formatDistanceToNow(new Date(notification.createdAt), {
@@ -241,7 +241,8 @@ export default function NotificationsPage() {
                       </span>
                       {notification.readAt && (
                         <span className="text-xs text-green-600">
-                          읽음: {formatDistanceToNow(new Date(notification.readAt), {
+                          읽음:{' '}
+                          {formatDistanceToNow(new Date(notification.readAt), {
                             addSuffix: true,
                             locale: ko,
                           })}
@@ -269,5 +270,5 @@ export default function NotificationsPage() {
         )}
       </div>
     </div>
-  );
+  )
 }

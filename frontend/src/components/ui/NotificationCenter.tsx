@@ -1,20 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { BellIcon, CheckIcon, Cog6ToothIcon } from '@heroicons/react/24/outline';
-import { BellIcon as BellSolidIcon } from '@heroicons/react/24/solid';
-import { useNotificationStore } from '../../stores/notificationStore';
-import { Notification } from '../../types/notification';
-import { formatDistanceToNow } from 'date-fns';
-import { ko } from 'date-fns/locale';
+import { BellIcon, CheckIcon, Cog6ToothIcon } from '@heroicons/react/24/outline'
+import { BellIcon as BellSolidIcon } from '@heroicons/react/24/solid'
+import { formatDistanceToNow } from 'date-fns'
+import { ko } from 'date-fns/locale'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useNotificationStore } from '../../stores/notificationStore'
+import type { Notification } from '../../types/notification'
 
 interface NotificationCenterProps {
-  className?: string;
+  className?: string
 }
 
 export const NotificationCenter: React.FC<NotificationCenterProps> = ({ className = '' }) => {
-  const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
+  const navigate = useNavigate()
+  const [isOpen, setIsOpen] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const {
     notifications,
     unreadCount,
@@ -26,67 +27,67 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
     markAsRead,
     updateSettings,
     sendTestNotification,
-  } = useNotificationStore();
+  } = useNotificationStore()
 
   useEffect(() => {
-    loadNotifications();
-    loadUnreadCount();
-  }, []);
+    loadNotifications()
+    loadUnreadCount()
+  }, [])
 
   const handleNotificationClick = async (notification: Notification) => {
     if (!notification.isRead) {
-      await markAsRead(notification.id);
+      await markAsRead(notification.id)
     }
-    
+
     // 알림 타입에 따라 페이지 이동
     if (notification.referenceType === 'MESSAGE' && notification.referenceId) {
       // 메시지 상세 페이지로 이동
-      navigate(`/message/${notification.referenceId}`);
-      setIsOpen(false);
+      navigate(`/message/${notification.referenceId}`)
+      setIsOpen(false)
     }
-  };
+  }
 
   const handleTestNotification = async () => {
     try {
-      await sendTestNotification('테스트 알림', '이것은 테스트 알림입니다.');
+      await sendTestNotification('테스트 알림', '이것은 테스트 알림입니다.')
     } catch (error) {
-      console.error('테스트 알림 실패:', error);
+      console.error('테스트 알림 실패:', error)
     }
-  };
+  }
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'NEW_MESSAGE':
-        return '📧';
+        return '📧'
       case 'MESSAGE_STATUS_UPDATE':
-        return '📝';
+        return '📝'
       case 'MAILBOX_UPDATE':
-        return '📁';
+        return '📁'
       case 'FILTER_EXECUTED':
-        return '🔄';
+        return '🔄'
       case 'SYSTEM_ALERT':
-        return '⚠️';
+        return '⚠️'
       default:
-        return '💬';
+        return '💬'
     }
-  };
+  }
 
   const getNotificationTypeText = (type: string) => {
     switch (type) {
       case 'NEW_MESSAGE':
-        return '새 메일';
+        return '새 메일'
       case 'MESSAGE_STATUS_UPDATE':
-        return '메일 상태';
+        return '메일 상태'
       case 'MAILBOX_UPDATE':
-        return '메일함 업데이트';
+        return '메일함 업데이트'
       case 'FILTER_EXECUTED':
-        return '필터 실행';
+        return '필터 실행'
       case 'SYSTEM_ALERT':
-        return '시스템 알림';
+        return '시스템 알림'
       default:
-        return '알림';
+        return '알림'
     }
-  };
+  }
 
   return (
     <div className={`relative ${className}`}>
@@ -101,18 +102,21 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
         ) : (
           <BellIcon className="h-6 w-6" />
         )}
-        
+
         {/* 읽지 않은 알림 배지 */}
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center min-w-[20px]">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
-        
+
         {/* 연결 상태 표시 */}
-        <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
-          isConnected ? 'bg-green-500' : 'bg-red-500'
-        }`} title={isConnected ? '실시간 알림 연결됨' : '실시간 알림 연결 끊김'} />
+        <div
+          className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
+            isConnected ? 'bg-green-500' : 'bg-red-500'
+          }`}
+          title={isConnected ? '실시간 알림 연결됨' : '실시간 알림 연결 끊김'}
+        />
       </button>
 
       {/* 알림 드롭다운 */}
@@ -197,22 +201,22 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
                   >
                     <div className="flex items-start space-x-3">
                       <div className="flex-shrink-0">
-                        <span className="text-lg">
-                          {getNotificationIcon(notification.type)}
-                        </span>
+                        <span className="text-lg">{getNotificationIcon(notification.type)}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
-                          <p className={`text-sm font-medium truncate ${
-                            !notification.isRead ? 'text-gray-900' : 'text-gray-600'
-                          }`}>
+                          <p
+                            className={`text-sm font-medium truncate ${
+                              !notification.isRead ? 'text-gray-900' : 'text-gray-600'
+                            }`}
+                          >
                             {notification.title}
                           </p>
                           {!notification.isRead && (
                             <button
                               onClick={(e) => {
-                                e.stopPropagation();
-                                markAsRead(notification.id);
+                                e.stopPropagation()
+                                markAsRead(notification.id)
                               }}
                               className="ml-2 p-1 text-blue-600 hover:text-blue-800"
                               title="읽음 처리"
@@ -221,9 +225,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
                             </button>
                           )}
                         </div>
-                        <p className="text-sm text-gray-500 truncate">
-                          {notification.content}
-                        </p>
+                        <p className="text-sm text-gray-500 truncate">{notification.content}</p>
                         <div className="flex items-center justify-between mt-1">
                           <span className="text-xs text-gray-400">
                             {getNotificationTypeText(notification.type)}
@@ -248,9 +250,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
             <div className="p-4 border-t border-gray-200">
               <button
                 onClick={() => {
-                  setIsOpen(false);
+                  setIsOpen(false)
                   // 알림 페이지로 이동
-                  navigate('/notifications');
+                  navigate('/notifications')
                 }}
                 className="w-full text-center text-sm text-blue-600 hover:text-blue-800 font-medium"
               >
@@ -262,12 +264,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
       )}
 
       {/* 배경 클릭시 닫기 */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+      {isOpen && <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />}
     </div>
-  );
-};
+  )
+}

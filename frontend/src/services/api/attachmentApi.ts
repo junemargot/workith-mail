@@ -3,18 +3,14 @@
  * Phase 1 MVP용 MinIO 파일 업로드 기능
  */
 
-import { AxiosProgressEvent } from 'axios';
-import { apiClient } from '../api';
-import type { 
-  FileUploadRequest, 
-  FileUploadResponse, 
-  Attachment 
-} from '../../types/attachment';
+import type { AxiosProgressEvent } from 'axios'
+import type { Attachment, FileUploadRequest, FileUploadResponse } from '../../types/attachment'
+import { apiClient } from '../api'
 
 /**
  * 파일 업로드 진행률 콜백 타입
  */
-export type UploadProgressCallback = (progress: number) => void;
+export type UploadProgressCallback = (progress: number) => void
 
 /**
  * 첨부파일 API 클라이언트
@@ -30,21 +26,21 @@ export const attachmentApi = {
       const response = await apiClient.get(`/attachments/${attachmentId}/download`, {
         responseType: 'blob', // 바이너리 데이터로 받기
         withCredentials: true, // 쿠키/인증 정보 포함
-      });
+      })
 
       // Blob 생성 및 다운로드
-      const blob = new Blob([response.data], { type: response.headers['content-type'] });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename || 'download';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      const blob = new Blob([response.data], { type: response.headers['content-type'] })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename || 'download'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
     } catch (error) {
-      console.error('File download failed:', error);
-      throw error;
+      console.error('File download failed:', error)
+      throw error
     }
   },
   /**
@@ -57,12 +53,12 @@ export const attachmentApi = {
     fileRequest: FileUploadRequest,
     onProgress?: UploadProgressCallback
   ): Promise<FileUploadResponse> => {
-    const formData = new FormData();
-    formData.append('file', fileRequest.file);
-    
+    const formData = new FormData()
+    formData.append('file', fileRequest.file)
+
     // 폴더 경로가 있으면 추가
     if (fileRequest.folder) {
-      formData.append('folder', fileRequest.folder);
+      formData.append('folder', fileRequest.folder)
     }
 
     try {
@@ -73,37 +69,34 @@ export const attachmentApi = {
         // 업로드 진행률 추적
         onUploadProgress: (progressEvent: AxiosProgressEvent) => {
           if (progressEvent.total && onProgress) {
-            const percentCompleted = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            onProgress(percentCompleted);
+            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+            onProgress(percentCompleted)
           }
         },
-      });
+      })
 
       // 백엔드 ApiResponse 구조 처리
       if (response.data && response.data.success) {
         return {
           success: true,
           message: response.data.message,
-          attachment: response.data.data // ApiResponse의 data 필드에 실제 첨부파일 정보가 있음
-        };
+          attachment: response.data.data, // ApiResponse의 data 필드에 실제 첨부파일 정보가 있음
+        }
       } else {
         return {
           success: false,
           message: response.data?.message || '파일 업로드에 실패했습니다.',
-        };
+        }
       }
     } catch (error: any) {
       // 에러 처리 및 사용자 친화적 메시지 반환
-      const errorMessage = error.response?.data?.message || 
-                          error.message || 
-                          '파일 업로드 중 오류가 발생했습니다.';
-      
+      const errorMessage =
+        error.response?.data?.message || error.message || '파일 업로드 중 오류가 발생했습니다.'
+
       return {
         success: false,
         message: errorMessage,
-      };
+      }
     }
   },
 
@@ -120,16 +113,16 @@ export const attachmentApi = {
     onProgress?: (fileIndex: number, progress: number) => void
   ): Promise<FileUploadResponse[]> => {
     const uploadPromises = files.map((file, index) => {
-      const fileRequest: FileUploadRequest = { file, folder };
-      const progressCallback = onProgress 
+      const fileRequest: FileUploadRequest = { file, folder }
+      const progressCallback = onProgress
         ? (progress: number) => onProgress(index, progress)
-        : undefined;
-      
-      return attachmentApi.uploadFile(fileRequest, progressCallback);
-    });
+        : undefined
+
+      return attachmentApi.uploadFile(fileRequest, progressCallback)
+    })
 
     // 모든 파일 업로드를 병렬로 처리
-    return Promise.all(uploadPromises);
+    return Promise.all(uploadPromises)
   },
 
   /**
@@ -139,11 +132,11 @@ export const attachmentApi = {
    */
   getAttachmentsByMessage: async (messageId: string): Promise<Attachment[]> => {
     try {
-      const response = await apiClient.get<Attachment[]>(`/attachments/message/${messageId}`);
-      return response.data;
+      const response = await apiClient.get<Attachment[]>(`/attachments/message/${messageId}`)
+      return response.data
     } catch (error) {
-      console.error('첨부파일 목록 조회 실패:', error);
-      return [];
+      console.error('첨부파일 목록 조회 실패:', error)
+      return []
     }
   },
 
@@ -155,8 +148,8 @@ export const attachmentApi = {
   downloadAttachment: async (attachmentId: string): Promise<Blob> => {
     const response = await apiClient.get(`/attachments/download/${attachmentId}`, {
       responseType: 'blob',
-    });
-    return response.data;
+    })
+    return response.data
   },
 
   /**
@@ -165,8 +158,10 @@ export const attachmentApi = {
    * @returns 다운로드 URL
    */
   getDownloadUrl: async (attachmentId: string): Promise<string> => {
-    const response = await apiClient.get<{ downloadUrl: string }>(`/attachments/${attachmentId}/download-url`);
-    return response.data.downloadUrl;
+    const response = await apiClient.get<{ downloadUrl: string }>(
+      `/attachments/${attachmentId}/download-url`
+    )
+    return response.data.downloadUrl
   },
 
   /**
@@ -176,11 +171,11 @@ export const attachmentApi = {
    */
   deleteAttachment: async (attachmentId: string): Promise<boolean> => {
     try {
-      await apiClient.delete(`/attachments/${attachmentId}`);
-      return true;
+      await apiClient.delete(`/attachments/${attachmentId}`)
+      return true
     } catch (error) {
-      console.error('첨부파일 삭제 실패:', error);
-      return false;
+      console.error('첨부파일 삭제 실패:', error)
+      return false
     }
   },
 
@@ -191,11 +186,11 @@ export const attachmentApi = {
    */
   getAttachmentInfo: async (attachmentId: string): Promise<Attachment | null> => {
     try {
-      const response = await apiClient.get<Attachment>(`/attachments/${attachmentId}`);
-      return response.data;
+      const response = await apiClient.get<Attachment>(`/attachments/${attachmentId}`)
+      return response.data
     } catch (error) {
-      console.error('첨부파일 정보 조회 실패:', error);
-      return null;
+      console.error('첨부파일 정보 조회 실패:', error)
+      return null
     }
   },
 
@@ -205,13 +200,13 @@ export const attachmentApi = {
    * @returns 첨부파일 목록과 페이징 정보
    */
   getUserAttachments: async (params?: {
-    page?: number;
-    size?: number;
-    sortBy?: string;
-    sortDir?: 'asc' | 'desc';
+    page?: number
+    size?: number
+    sortBy?: string
+    sortDir?: 'asc' | 'desc'
   }) => {
-    const response = await apiClient.get('/attachments', { params });
-    return response.data;
+    const response = await apiClient.get('/attachments', { params })
+    return response.data
   },
 
   /**
@@ -223,17 +218,17 @@ export const attachmentApi = {
   searchAttachments: async (
     keyword: string,
     params?: {
-      page?: number;
-      size?: number;
-      mimeType?: string;
+      page?: number
+      size?: number
+      mimeType?: string
     }
   ) => {
     const response = await apiClient.get('/attachments/search', {
-      params: { keyword, ...params }
-    });
-    return response.data;
+      params: { keyword, ...params },
+    })
+    return response.data
   },
-};
+}
 
 /**
  * 파일 업로드 유틸리티 함수들
@@ -246,7 +241,7 @@ export const fileUploadUtils = {
    * @returns 유효성 검사 결과
    */
   validateFileSize: (file: File, maxSize: number = 10 * 1024 * 1024): boolean => {
-    return file.size <= maxSize;
+    return file.size <= maxSize
   },
 
   /**
@@ -257,17 +252,17 @@ export const fileUploadUtils = {
    */
   validateFileType: (file: File, allowedTypes?: string[]): boolean => {
     if (!allowedTypes || allowedTypes.length === 0) {
-      return true; // 제한이 없으면 모든 타입 허용
+      return true // 제한이 없으면 모든 타입 허용
     }
-    
-    return allowedTypes.some(pattern => {
+
+    return allowedTypes.some((pattern) => {
       if (pattern.includes('*')) {
         // 와일드카드 패턴 처리 (예: image/*)
-        const [type] = pattern.split('/');
-        return file.type.startsWith(type + '/');
+        const [type] = pattern.split('/')
+        return file.type.startsWith(type + '/')
       }
-      return file.type === pattern;
-    });
+      return file.type === pattern
+    })
   },
 
   /**
@@ -278,22 +273,22 @@ export const fileUploadUtils = {
    */
   generateUniqueFilename: (filename: string, existingFiles: string[]): string => {
     if (!existingFiles.includes(filename)) {
-      return filename;
+      return filename
     }
 
-    const dotIndex = filename.lastIndexOf('.');
-    const name = dotIndex > 0 ? filename.substring(0, dotIndex) : filename;
-    const extension = dotIndex > 0 ? filename.substring(dotIndex) : '';
+    const dotIndex = filename.lastIndexOf('.')
+    const name = dotIndex > 0 ? filename.substring(0, dotIndex) : filename
+    const extension = dotIndex > 0 ? filename.substring(dotIndex) : ''
 
-    let counter = 1;
-    let newFilename = `${name}_${counter}${extension}`;
+    let counter = 1
+    let newFilename = `${name}_${counter}${extension}`
 
     while (existingFiles.includes(newFilename)) {
-      counter++;
-      newFilename = `${name}_${counter}${extension}`;
+      counter++
+      newFilename = `${name}_${counter}${extension}`
     }
 
-    return newFilename;
+    return newFilename
   },
 
   /**
@@ -303,8 +298,8 @@ export const fileUploadUtils = {
    */
   createPreviewUrl: (file: File): string | null => {
     if (!file.type.startsWith('image/')) {
-      return null;
+      return null
     }
-    return URL.createObjectURL(file);
+    return URL.createObjectURL(file)
   },
-};
+}

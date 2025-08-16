@@ -1,14 +1,14 @@
-import React from 'react';
-import { X } from 'lucide-react';
+import { X } from 'lucide-react'
+import type React from 'react'
 
 interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  className?: string;
+  isOpen: boolean
+  onClose: () => void
+  title: string
+  children: React.ReactNode
+  footer?: React.ReactNode
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
+  className?: string
 }
 
 export default function Modal({
@@ -20,7 +20,7 @@ export default function Modal({
   size = 'lg',
   className = '',
 }: ModalProps) {
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   const sizeClasses = {
     sm: 'max-w-md',
@@ -28,7 +28,7 @@ export default function Modal({
     lg: 'max-w-4xl',
     xl: 'max-w-6xl',
     full: 'max-w-full mx-4',
-  };
+  }
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -59,15 +59,11 @@ export default function Modal({
           <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
 
           {/* Footer */}
-          {footer && (
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
-              {footer}
-            </div>
-          )}
+          {footer && <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">{footer}</div>}
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 // 모달 푸터 버튼 그룹 컴포넌트
@@ -75,14 +71,10 @@ export function ModalFooter({
   children,
   className = '',
 }: {
-  children: React.ReactNode;
-  className?: string;
+  children: React.ReactNode
+  className?: string
 }) {
-  return (
-    <div className={`flex items-center justify-end space-x-3 ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`flex items-center justify-end space-x-3 ${className}`}>{children}</div>
 }
 
 // 모달 취소 버튼
@@ -90,8 +82,8 @@ export function ModalCancelButton({
   onClick,
   children = '취소',
 }: {
-  onClick: () => void;
-  children?: React.ReactNode;
+  onClick: () => void
+  children?: React.ReactNode
 }) {
   return (
     <button
@@ -101,7 +93,7 @@ export function ModalCancelButton({
     >
       {children}
     </button>
-  );
+  )
 }
 
 // 모달 확인 버튼
@@ -112,16 +104,16 @@ export function ModalConfirmButton({
   children = '확인',
   variant = 'primary',
 }: {
-  onClick?: () => void;
-  disabled?: boolean;
-  loading?: boolean;
-  children?: React.ReactNode;
-  variant?: 'primary' | 'danger';
+  onClick?: () => void
+  disabled?: boolean
+  loading?: boolean
+  children?: React.ReactNode
+  variant?: 'primary' | 'danger'
 }) {
   const variantClasses = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white',
     danger: 'bg-red-600 hover:bg-red-700 text-white',
-  };
+  }
 
   return (
     <button
@@ -132,5 +124,5 @@ export function ModalConfirmButton({
     >
       {loading ? '처리 중...' : children}
     </button>
-  );
+  )
 }

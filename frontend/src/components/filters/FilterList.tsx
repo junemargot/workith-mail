@@ -1,29 +1,30 @@
-import React, { useState } from 'react';
-import { 
-  Power, 
-  Edit, 
-  Trash2, 
-  Copy, 
-  Download, 
-  ChevronUp, 
+import {
   ChevronDown,
-  Play,
-  Pause,
+  ChevronUp,
+  Copy,
+  Download,
+  Edit,
+  GripVertical,
   MoreVertical,
-  GripVertical
-} from 'lucide-react';
-import { FilterSummary } from '../../types/filter';
+  Pause,
+  Play,
+  Power,
+  Trash2,
+} from 'lucide-react'
+import type React from 'react'
+import { useState } from 'react'
+import type { FilterSummary } from '../../types/filter'
 
 interface FilterListProps {
-  filters: FilterSummary[];
-  selectedFilters: string[];
-  onSelectionChange: (selectedIds: string[]) => void;
-  onEdit: (filterId: string) => void;
-  onDelete: (filterId: string) => void;
-  onToggle: (filterId: string) => void;
-  onCopy: (filterId: string) => void;
-  onExport: (filterId: string) => void;
-  onPriorityUpdate: (filterId: string, newPriority: number) => void;
+  filters: FilterSummary[]
+  selectedFilters: string[]
+  onSelectionChange: (selectedIds: string[]) => void
+  onEdit: (filterId: string) => void
+  onDelete: (filterId: string) => void
+  onToggle: (filterId: string) => void
+  onCopy: (filterId: string) => void
+  onExport: (filterId: string) => void
+  onPriorityUpdate: (filterId: string, newPriority: number) => void
 }
 
 const FilterList: React.FC<FilterListProps> = ({
@@ -37,109 +38,107 @@ const FilterList: React.FC<FilterListProps> = ({
   onExport,
   onPriorityUpdate,
 }) => {
-  const [draggedFilter, setDraggedFilter] = useState<string | null>(null);
-  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [draggedFilter, setDraggedFilter] = useState<string | null>(null)
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      onSelectionChange(filters.map(f => f.id));
+      onSelectionChange(filters.map((f) => f.id))
     } else {
-      onSelectionChange([]);
+      onSelectionChange([])
     }
-  };
+  }
 
   const handleSelectFilter = (filterId: string, checked: boolean) => {
     if (checked) {
-      onSelectionChange([...selectedFilters, filterId]);
+      onSelectionChange([...selectedFilters, filterId])
     } else {
-      onSelectionChange(selectedFilters.filter(id => id !== filterId));
+      onSelectionChange(selectedFilters.filter((id) => id !== filterId))
     }
-  };
+  }
 
   const handleDragStart = (e: React.DragEvent, filterId: string) => {
-    setDraggedFilter(filterId);
-    e.dataTransfer.effectAllowed = 'move';
-  };
+    setDraggedFilter(filterId)
+    e.dataTransfer.effectAllowed = 'move'
+  }
 
   const handleDragOver = (e: React.DragEvent, filterId: string) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
     if (draggedFilter && draggedFilter !== filterId) {
-      setDropTarget(filterId);
+      setDropTarget(filterId)
     }
-  };
+  }
 
   const handleDrop = (e: React.DragEvent, targetFilterId: string) => {
-    e.preventDefault();
-    
+    e.preventDefault()
+
     if (!draggedFilter || draggedFilter === targetFilterId) {
-      setDraggedFilter(null);
-      setDropTarget(null);
-      return;
+      setDraggedFilter(null)
+      setDropTarget(null)
+      return
     }
 
-    const draggedFilterObj = filters.find(f => f.id === draggedFilter);
-    const targetFilterObj = filters.find(f => f.id === targetFilterId);
+    const draggedFilterObj = filters.find((f) => f.id === draggedFilter)
+    const targetFilterObj = filters.find((f) => f.id === targetFilterId)
 
     if (draggedFilterObj && targetFilterObj) {
       // 우선순위 업데이트
-      onPriorityUpdate(draggedFilter, targetFilterObj.priority);
+      onPriorityUpdate(draggedFilter, targetFilterObj.priority)
     }
 
-    setDraggedFilter(null);
-    setDropTarget(null);
-  };
+    setDraggedFilter(null)
+    setDropTarget(null)
+  }
 
   const handlePriorityChange = (filterId: string, direction: 'up' | 'down') => {
-    const filterIndex = filters.findIndex(f => f.id === filterId);
-    if (filterIndex === -1) return;
+    const filterIndex = filters.findIndex((f) => f.id === filterId)
+    if (filterIndex === -1) return
 
-    let newPriority: number;
+    let newPriority: number
     if (direction === 'up' && filterIndex > 0) {
-      newPriority = filters[filterIndex - 1].priority;
+      newPriority = filters[filterIndex - 1].priority
     } else if (direction === 'down' && filterIndex < filters.length - 1) {
-      newPriority = filters[filterIndex + 1].priority;
+      newPriority = filters[filterIndex + 1].priority
     } else {
-      return;
+      return
     }
 
-    onPriorityUpdate(filterId, newPriority);
-  };
+    onPriorityUpdate(filterId, newPriority)
+  }
 
   const formatLastExecuted = (dateString?: string) => {
-    if (!dateString) return '실행 안됨';
-    
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffDays = Math.floor(diffHours / 24);
+    if (!dateString) return '실행 안됨'
+
+    const date = new Date(dateString)
+    const now = new Date()
+    const diffMs = now.getTime() - date.getTime()
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60))
+    const diffDays = Math.floor(diffHours / 24)
 
     if (diffDays > 7) {
-      return date.toLocaleDateString();
+      return date.toLocaleDateString()
     } else if (diffDays > 0) {
-      return `${diffDays}일 전`;
+      return `${diffDays}일 전`
     } else if (diffHours > 0) {
-      return `${diffHours}시간 전`;
+      return `${diffHours}시간 전`
     } else {
-      return '방금 전';
+      return '방금 전'
     }
-  };
+  }
 
   if (filters.length === 0) {
     return (
       <div className="text-center py-12">
         <Power className="mx-auto h-12 w-12 text-gray-400" />
         <h3 className="mt-2 text-sm font-medium text-gray-900">필터가 없습니다</h3>
-        <p className="mt-1 text-sm text-gray-500">
-          새 필터를 만들어 메일을 자동으로 분류해보세요.
-        </p>
+        <p className="mt-1 text-sm text-gray-500">새 필터를 만들어 메일을 자동으로 분류해보세요.</p>
       </div>
-    );
+    )
   }
 
-  const allSelected = filters.length > 0 && selectedFilters.length === filters.length;
-  const someSelected = selectedFilters.length > 0 && selectedFilters.length < filters.length;
+  const allSelected = filters.length > 0 && selectedFilters.length === filters.length
+  const someSelected = selectedFilters.length > 0 && selectedFilters.length < filters.length
 
   return (
     <div className="bg-white shadow rounded-lg">
@@ -150,8 +149,8 @@ const FilterList: React.FC<FilterListProps> = ({
             <input
               type="checkbox"
               checked={allSelected}
-              ref={input => {
-                if (input) input.indeterminate = someSelected;
+              ref={(input) => {
+                if (input) input.indeterminate = someSelected
               }}
               onChange={(e) => handleSelectAll(e.target.checked)}
               className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
@@ -160,9 +159,7 @@ const FilterList: React.FC<FilterListProps> = ({
               필터 목록 ({filters.length}개)
             </span>
           </div>
-          <div className="text-sm text-gray-500">
-            우선순위 순으로 정렬됨
-          </div>
+          <div className="text-sm text-gray-500">우선순위 순으로 정렬됨</div>
         </div>
       </div>
 
@@ -190,19 +187,22 @@ const FilterList: React.FC<FilterListProps> = ({
                   onChange={(e) => handleSelectFilter(filter.id, e.target.checked)}
                   className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
-                
+
                 <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
-                
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2">
                     {/* 필터 상태 표시 */}
-                    <div className={`
+                    <div
+                      className={`
                       flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium
-                      ${filter.isActive 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-800'
+                      ${
+                        filter.isActive
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-gray-100 text-gray-800'
                       }
-                    `}>
+                    `}
+                    >
                       {filter.isActive ? (
                         <Play className="h-3 w-3" />
                       ) : (
@@ -217,16 +217,12 @@ const FilterList: React.FC<FilterListProps> = ({
                     </span>
 
                     {/* 필터명 */}
-                    <h3 className="text-sm font-medium text-gray-900 truncate">
-                      {filter.name}
-                    </h3>
+                    <h3 className="text-sm font-medium text-gray-900 truncate">{filter.name}</h3>
                   </div>
 
                   {/* 설명 */}
                   {filter.description && (
-                    <p className="mt-1 text-sm text-gray-500 truncate">
-                      {filter.description}
-                    </p>
+                    <p className="mt-1 text-sm text-gray-500 truncate">{filter.description}</p>
                   )}
 
                   {/* 조건 및 액션 개수, 통계 */}
@@ -311,7 +307,7 @@ const FilterList: React.FC<FilterListProps> = ({
         ))}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default FilterList;
+export default FilterList

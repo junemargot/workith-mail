@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { X, Play, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
-import { FilterTestRequest, FilterTestResult } from '../../types/filter';
-import { filterApi } from '../../services/filterApi';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { AlertCircle, CheckCircle, Play, X, XCircle } from 'lucide-react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { filterApi } from '../../services/filterApi'
+import { FilterTestRequest, type FilterTestResult } from '../../types/filter'
+import LoadingSpinner from '../ui/LoadingSpinner'
 
 interface FilterTestProps {
-  filterId: string;
-  onClose: () => void;
+  filterId: string
+  onClose: () => void
 }
 
 // 임시 메시지 목록 (실제로는 API에서 가져와야 함)
@@ -20,7 +21,7 @@ const MOCK_MESSAGES = [
     toAddresses: ['user@company.com'],
     receivedAt: '2024-01-15T10:30:00Z',
     hasAttachments: false,
-    importance: 'HIGH'
+    importance: 'HIGH',
   },
   {
     id: '2',
@@ -31,7 +32,7 @@ const MOCK_MESSAGES = [
     toAddresses: ['user@company.com'],
     receivedAt: '2024-01-15T09:15:00Z',
     hasAttachments: false,
-    importance: 'NORMAL'
+    importance: 'NORMAL',
   },
   {
     id: '3',
@@ -42,7 +43,7 @@ const MOCK_MESSAGES = [
     toAddresses: ['user@company.com'],
     receivedAt: '2024-01-15T08:45:00Z',
     hasAttachments: true,
-    importance: 'HIGH'
+    importance: 'HIGH',
   },
   {
     id: '4',
@@ -53,7 +54,7 @@ const MOCK_MESSAGES = [
     toAddresses: ['all@company.com'],
     receivedAt: '2024-01-14T17:30:00Z',
     hasAttachments: false,
-    importance: 'LOW'
+    importance: 'LOW',
   },
   {
     id: '5',
@@ -64,46 +65,46 @@ const MOCK_MESSAGES = [
     toAddresses: ['user@company.com'],
     receivedAt: '2024-01-14T16:20:00Z',
     hasAttachments: false,
-    importance: 'NORMAL'
-  }
-];
+    importance: 'NORMAL',
+  },
+]
 
 const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
-  const [selectedMessageId, setSelectedMessageId] = useState<string>('');
-  const [testResult, setTestResult] = useState<FilterTestResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [selectedMessageId, setSelectedMessageId] = useState<string>('')
+  const [testResult, setTestResult] = useState<FilterTestResult | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleTest = async () => {
     if (!selectedMessageId) {
-      setError('테스트할 메시지를 선택해주세요.');
-      return;
+      setError('테스트할 메시지를 선택해주세요.')
+      return
     }
 
     try {
-      setLoading(true);
-      setError(null);
-      
+      setLoading(true)
+      setError(null)
+
       const result = await filterApi.testFilter(filterId, {
-        messageId: selectedMessageId
-      });
-      
-      setTestResult(result);
+        messageId: selectedMessageId,
+      })
+
+      setTestResult(result)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '테스트 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '테스트 중 오류가 발생했습니다.')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const getSelectedMessage = () => {
-    return MOCK_MESSAGES.find(m => m.id === selectedMessageId);
-  };
+    return MOCK_MESSAGES.find((m) => m.id === selectedMessageId)
+  }
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString('ko-KR');
-  };
+    const date = new Date(dateString)
+    return date.toLocaleString('ko-KR')
+  }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -111,10 +112,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
         {/* 헤더 */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-lg font-medium text-gray-900">필터 테스트</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -126,14 +124,15 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             <div>
               <h3 className="text-md font-medium text-gray-900 mb-3">테스트할 메시지 선택</h3>
               <div className="space-y-3">
-                {MOCK_MESSAGES.map(message => (
+                {MOCK_MESSAGES.map((message) => (
                   <label
                     key={message.id}
                     className={`
                       block p-4 border rounded-lg cursor-pointer transition-colors
-                      ${selectedMessageId === message.id 
-                        ? 'border-blue-500 bg-blue-50' 
-                        : 'border-gray-200 hover:border-gray-300'
+                      ${
+                        selectedMessageId === message.id
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-gray-300'
                       }
                     `}
                   >
@@ -156,22 +155,29 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                               📎 첨부
                             </span>
                           )}
-                          <span className={`
+                          <span
+                            className={`
                             inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
-                            ${message.importance === 'HIGH' ? 'bg-red-100 text-red-800' :
-                              message.importance === 'LOW' ? 'bg-gray-100 text-gray-800' :
-                              'bg-blue-100 text-blue-800'}
-                          `}>
-                            {message.importance === 'HIGH' ? '높음' :
-                             message.importance === 'LOW' ? '낮음' : '보통'}
+                            ${
+                              message.importance === 'HIGH'
+                                ? 'bg-red-100 text-red-800'
+                                : message.importance === 'LOW'
+                                  ? 'bg-gray-100 text-gray-800'
+                                  : 'bg-blue-100 text-blue-800'
+                            }
+                          `}
+                          >
+                            {message.importance === 'HIGH'
+                              ? '높음'
+                              : message.importance === 'LOW'
+                                ? '낮음'
+                                : '보통'}
                           </span>
                         </div>
                         <div className="text-sm text-gray-600 mb-1">
                           <strong>발신자:</strong> {message.fromName} ({message.fromAddress})
                         </div>
-                        <div className="text-xs text-gray-500 truncate">
-                          {message.bodyText}
-                        </div>
+                        <div className="text-xs text-gray-500 truncate">{message.bodyText}</div>
                         <div className="text-xs text-gray-400 mt-2">
                           {formatDate(message.receivedAt)}
                         </div>
@@ -190,9 +196,9 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
               <div className="bg-gray-50 rounded-lg p-4">
                 <h4 className="text-sm font-medium text-gray-900 mb-3">선택된 메시지 상세 정보</h4>
                 {(() => {
-                  const message = getSelectedMessage();
-                  if (!message) return null;
-                  
+                  const message = getSelectedMessage()
+                  if (!message) return null
+
                   return (
                     <div className="grid grid-cols-2 gap-4 text-xs">
                       <div>
@@ -213,7 +219,9 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                       </div>
                       <div>
                         <span className="font-medium text-gray-700">첨부파일:</span>
-                        <div className="mt-1 text-gray-600">{message.hasAttachments ? '있음' : '없음'}</div>
+                        <div className="mt-1 text-gray-600">
+                          {message.hasAttachments ? '있음' : '없음'}
+                        </div>
                       </div>
                       <div>
                         <span className="font-medium text-gray-700">수신일시:</span>
@@ -224,7 +232,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                         <div className="mt-1 text-gray-600">{message.bodyText}</div>
                       </div>
                     </div>
-                  );
+                  )
                 })()}
               </div>
             )}
@@ -243,14 +251,17 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             {testResult && (
               <div className="bg-white border border-gray-200 rounded-lg p-4">
                 <h4 className="text-md font-medium text-gray-900 mb-3">테스트 결과</h4>
-                
-                <div className={`
+
+                <div
+                  className={`
                   flex items-center p-4 rounded-lg mb-4
-                  ${testResult.matched 
-                    ? 'bg-green-50 border border-green-200' 
-                    : 'bg-yellow-50 border border-yellow-200'
+                  ${
+                    testResult.matched
+                      ? 'bg-green-50 border border-green-200'
+                      : 'bg-yellow-50 border border-yellow-200'
                   }
-                `}>
+                `}
+                >
                   {testResult.matched ? (
                     <CheckCircle className="h-6 w-6 text-green-600 mr-3" />
                   ) : (
@@ -260,9 +271,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                     <div className="font-medium">
                       {testResult.matched ? '필터 조건에 일치함' : '필터 조건에 일치하지 않음'}
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">
-                      {testResult.reason}
-                    </div>
+                    <div className="text-sm text-gray-600 mt-1">{testResult.reason}</div>
                   </div>
                 </div>
 
@@ -330,7 +339,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default FilterTest;
+export default FilterTest

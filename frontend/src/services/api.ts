@@ -1,7 +1,7 @@
-import axios, { AxiosInstance } from 'axios'
-import { useAuthStore } from '../stores/authStore'
+import axios, { type AxiosInstance } from 'axios'
 import toast from 'react-hot-toast'
-import type { SendMessageRequest, ReplyRequest, ForwardRequest } from '../stores/mailStore'
+import { useAuthStore } from '../stores/authStore'
+import type { ForwardRequest, ReplyRequest, SendMessageRequest } from '../stores/mailStore'
 
 export interface MockLoginRequest {
   email: string
@@ -11,7 +11,7 @@ export interface MockLoginRequest {
 // Base API client
 const createApiClient = (): AxiosInstance => {
   const client = axios.create({
-    baseURL: '/api/v1',  // Vite proxy를 통해 요청 (프론트엔드 포트 사용)
+    baseURL: '/api/v1', // Vite proxy를 통해 요청 (프론트엔드 포트 사용)
     timeout: 10000,
     headers: {
       'Content-Type': 'application/json',
@@ -25,18 +25,18 @@ const createApiClient = (): AxiosInstance => {
       // Zustand store에서 토큰 가져오기 (persist 미들웨어가 localStorage와 동기화)
       const authState = useAuthStore.getState()
       const token = authState.token
-      
+
       // 디버깅을 위한 로그
       console.log(`[API Request] ${config.method?.toUpperCase()} ${config.url}`, {
         hasToken: !!token,
         tokenPreview: token ? `${token.substring(0, 20)}...` : null,
-        isAuthenticated: authState.isAuthenticated
+        isAuthenticated: authState.isAuthenticated,
       })
-      
+
       if (token) {
         config.headers.Authorization = `Bearer ${token}`
       }
-      
+
       return config
     },
     (error) => Promise.reject(error)
@@ -57,10 +57,10 @@ const createApiClient = (): AxiosInstance => {
       // 401 에러이고, 재시도하지 않은 경우에만 토큰 갱신 시도
       if (error.response?.status === 401 && !originalRequest._retry) {
         const refreshToken = authStore.refreshToken
-        
+
         if (refreshToken) {
           originalRequest._retry = true
-          
+
           try {
             await authStore.refreshAuth()
             // store에서 새 토큰 가져오기
@@ -102,31 +102,30 @@ export const authApi = {
     // 백엔드로 직접 연결 (OAuth2는 proxy를 통하지 않음)
     window.location.href = 'http://localhost:8082/api/v1/oauth2/authorization/google'
   },
-  
-  mockLogin: (loginData: MockLoginRequest) =>
-    apiClient.post('/auth/mock-login', loginData),
-  
-  logout: () =>
-    apiClient.post('/auth/logout'),
-  
-  refreshToken: (refreshToken: string) =>
-    apiClient.post('/auth/refresh', { refreshToken }),
-  
-  getMe: () =>
-    apiClient.get('/auth/me'),
+
+  mockLogin: (loginData: MockLoginRequest) => apiClient.post('/auth/mock-login', loginData),
+
+  logout: () => apiClient.post('/auth/logout'),
+
+  refreshToken: (refreshToken: string) => apiClient.post('/auth/refresh', { refreshToken }),
+
+  getMe: () => apiClient.get('/auth/me'),
 }
 
 // Mail API
 export const mailApi = {
-  getMailboxes: () =>
-    apiClient.get('/mailboxes'),
-  
-  getMessages: (params?: { mailboxId?: string; page?: number; size?: number; sortBy?: string; sortDir?: string }) =>
-    apiClient.get('/messages', { params }),
-  
-  getMessage: (messageId: string) =>
-    apiClient.get(`/messages/${messageId}`),
-  
+  getMailboxes: () => apiClient.get('/mailboxes'),
+
+  getMessages: (params?: {
+    mailboxId?: string
+    page?: number
+    size?: number
+    sortBy?: string
+    sortDir?: string
+  }) => apiClient.get('/messages', { params }),
+
+  getMessage: (messageId: string) => apiClient.get(`/messages/${messageId}`),
+
   sendMessage: (message: SendMessageRequest) =>
     apiClient.post('/messages', {
       subject: message.subject,
@@ -139,7 +138,7 @@ export const mailApi = {
       importance: message.importance || 'NORMAL',
       attachmentIds: message.attachmentIds || [], // MinIO 업로드 완료된 첨부파일 ID 목록
     }),
-  
+
   saveDraft: (message: SendMessageRequest) =>
     apiClient.post('/messages/drafts', {
       subject: message.subject,
@@ -185,45 +184,41 @@ export const mailApi = {
       priority: forward.priority || 3,
       importance: forward.importance || 'NORMAL',
     }),
-  
+
   markAsRead: (messageId: string, isRead: boolean = true) =>
     apiClient.patch(`/messages/${messageId}/read?isRead=${isRead}`),
-  
+
   toggleStar: (messageId: string, isStarred: boolean) =>
     apiClient.patch(`/messages/${messageId}/star?isStarred=${isStarred}`),
-  
+
   moveMessage: (messageId: string, targetMailboxId: string) =>
     apiClient.patch(`/messages/${messageId}/move?targetMailboxId=${targetMailboxId}`),
-  
+
   deleteMessage: (messageId: string, permanent: boolean = false) =>
     apiClient.delete(`/messages/${messageId}?permanent=${permanent}`),
-  
+
   searchMessages: (keyword: string, params?: { page?: number; size?: number }) =>
     apiClient.get('/messages/search', { params: { keyword, ...params } }),
-  
+
   getUnreadMessages: (params?: { page?: number; size?: number }) =>
     apiClient.get('/messages/unread', { params }),
-  
+
   getStarredMessages: (params?: { page?: number; size?: number }) =>
     apiClient.get('/messages/starred', { params }),
-  
+
   getMessagesWithAttachments: (params?: { page?: number; size?: number }) =>
     apiClient.get('/messages/attachments', { params }),
-  
-  getUnreadCount: () =>
-    apiClient.get('/messages/count/unread'),
+
+  getUnreadCount: () => apiClient.get('/messages/count/unread'),
 }
 
 // User API
 export const userApi = {
-  getProfile: () =>
-    apiClient.get('/users/profile'),
-  
-  updateProfile: (profile: any) =>
-    apiClient.put('/users/profile', profile),
-  
-  searchUsers: (query: string) =>
-    apiClient.get('/users/search', { params: { q: query } }),
+  getProfile: () => apiClient.get('/users/profile'),
+
+  updateProfile: (profile: any) => apiClient.put('/users/profile', profile),
+
+  searchUsers: (query: string) => apiClient.get('/users/search', { params: { q: query } }),
 }
 
 // Attachment API
@@ -232,22 +227,21 @@ export const attachmentApi = {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('messageId', messageId)
-    
+
     return apiClient.post('/attachments/upload', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     })
   },
-  
+
   getAttachmentsByMessage: (messageId: string) =>
     apiClient.get(`/attachments/message/${messageId}`),
-  
+
   downloadAttachment: (attachmentId: string) =>
     apiClient.get(`/attachments/download/${attachmentId}`, { responseType: 'blob' }),
-  
-  deleteAttachment: (attachmentId: string) =>
-    apiClient.delete(`/attachments/${attachmentId}`),
+
+  deleteAttachment: (attachmentId: string) => apiClient.delete(`/attachments/${attachmentId}`),
 }
 
 export default apiClient

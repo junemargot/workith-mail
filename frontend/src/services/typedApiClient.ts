@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 API 클라이언트
- * 
+ *
  * 이 파일은 OpenAPI 스펙에서 자동 생성된 타입과 기존 Axios 기반 apiClient를 통합하여
  * 완전한 타입 안전성을 제공하는 API 클라이언트를 구현합니다.
- * 
+ *
  * 주요 특징:
  * - OpenAPI 스펙 기반 타입 안전성
  * - 기존 인증 및 인터셉터 로직 유지
@@ -11,27 +11,27 @@
  * - 한글 에러 메시지 지원
  */
 
-import { AxiosResponse } from 'axios'
-import { apiClient } from './api'
+import type { AxiosResponse } from 'axios'
 import type {
-  ApiResponse,
   ApiErrorResponse,
-  PageRequest,
-  PageResponse,
+  ApiResponse,
   FileUploadResponse,
   MultipartUploadInitResponse,
-  TokenInfo
+  PageRequest,
+  PageResponse,
+  TokenInfo,
 } from '@/types/generated/common'
+import { apiClient } from './api'
 
 // 생성된 타입들을 import (백엔드가 실행되면 자동 생성됨)
-// import type { 
-//   MessageDto, 
-//   UserDto, 
+// import type {
+//   MessageDto,
+//   UserDto,
 //   MailboxDto,
 //   AttachmentDto,
 //   SendMessageRequest,
 //   ReplyRequest,
-//   ForwardRequest 
+//   ForwardRequest
 // } from '@/types/generated'
 
 /**
@@ -145,8 +145,10 @@ class ApiResponseHelper {
    * @param response Axios 응답 객체
    * @returns 페이지네이션 데이터
    */
-  static extractPageData<T>(response: AxiosResponse<ApiResponse<PageResponse<T>>>): PageResponse<T> {
-    return this.extractData(response)
+  static extractPageData<T>(
+    response: AxiosResponse<ApiResponse<PageResponse<T>>>
+  ): PageResponse<T> {
+    return ApiResponseHelper.extractData(response)
   }
 
   /**
@@ -158,7 +160,7 @@ class ApiResponseHelper {
     if (error.response?.data?.message) {
       return error.response.data.message
     }
-    
+
     const status = error.response?.status
     switch (status) {
       case 400:
@@ -232,7 +234,7 @@ export const typedAuthApi = {
   getMe: async (): Promise<UserDto> => {
     const response = await apiClient.get<ApiResponse<UserDto>>('/auth/me')
     return ApiResponseHelper.extractData(response)
-  }
+  },
 }
 
 /**
@@ -253,12 +255,16 @@ export const typedMailApi = {
    * @param params 조회 조건
    * @returns 페이지네이션된 메시지 목록
    */
-  getMessages: async (params?: PageRequest & { 
-    mailboxId?: string 
-    sortBy?: string 
-    sortDir?: string 
-  }): Promise<PageResponse<MessageDto>> => {
-    const response = await apiClient.get<ApiResponse<PageResponse<MessageDto>>>('/messages', { params })
+  getMessages: async (
+    params?: PageRequest & {
+      mailboxId?: string
+      sortBy?: string
+      sortDir?: string
+    }
+  ): Promise<PageResponse<MessageDto>> => {
+    const response = await apiClient.get<ApiResponse<PageResponse<MessageDto>>>('/messages', {
+      params,
+    })
     return ApiResponseHelper.extractPageData(response)
   },
 
@@ -287,9 +293,9 @@ export const typedMailApi = {
       bodyHtml: message.bodyHtml || message.body,
       priority: message.priority || 3,
       importance: message.importance || 'NORMAL',
-      attachmentIds: message.attachmentIds || []
+      attachmentIds: message.attachmentIds || [],
     }
-    
+
     const response = await apiClient.post<ApiResponse<MessageDto>>('/messages', requestData)
     return ApiResponseHelper.extractData(response)
   },
@@ -309,7 +315,7 @@ export const typedMailApi = {
       bodyHtml: message.bodyHtml || message.body,
       priority: message.priority || 3,
       importance: message.importance || 'NORMAL',
-      attachmentIds: message.attachmentIds || []
+      attachmentIds: message.attachmentIds || [],
     }
 
     const response = await apiClient.post<ApiResponse<MessageDto>>('/messages/drafts', requestData)
@@ -328,7 +334,7 @@ export const typedMailApi = {
       bodyText: reply.bodyText,
       bodyHtml: reply.bodyHtml || reply.bodyText,
       priority: reply.priority || 3,
-      importance: reply.importance || 'NORMAL'
+      importance: reply.importance || 'NORMAL',
     })
     return ApiResponseHelper.extractData(response)
   },
@@ -345,7 +351,7 @@ export const typedMailApi = {
       bodyText: reply.bodyText,
       bodyHtml: reply.bodyHtml || reply.bodyText,
       priority: reply.priority || 3,
-      importance: reply.importance || 'NORMAL'
+      importance: reply.importance || 'NORMAL',
     })
     return ApiResponseHelper.extractData(response)
   },
@@ -365,7 +371,7 @@ export const typedMailApi = {
       bodyText: forward.bodyText,
       bodyHtml: forward.bodyHtml || forward.bodyText,
       priority: forward.priority || 3,
-      importance: forward.importance || 'NORMAL'
+      importance: forward.importance || 'NORMAL',
     })
     return ApiResponseHelper.extractData(response)
   },
@@ -412,10 +418,16 @@ export const typedMailApi = {
    * @param params 페이지네이션 파라미터
    * @returns 검색된 메시지 목록
    */
-  searchMessages: async (keyword: string, params?: PageRequest): Promise<PageResponse<MessageDto>> => {
-    const response = await apiClient.get<ApiResponse<PageResponse<MessageDto>>>('/messages/search', { 
-      params: { keyword, ...params } 
-    })
+  searchMessages: async (
+    keyword: string,
+    params?: PageRequest
+  ): Promise<PageResponse<MessageDto>> => {
+    const response = await apiClient.get<ApiResponse<PageResponse<MessageDto>>>(
+      '/messages/search',
+      {
+        params: { keyword, ...params },
+      }
+    )
     return ApiResponseHelper.extractPageData(response)
   },
 
@@ -426,7 +438,7 @@ export const typedMailApi = {
   getUnreadCount: async (): Promise<number> => {
     const response = await apiClient.get<ApiResponse<{ count: number }>>('/messages/count/unread')
     return ApiResponseHelper.extractData(response).count
-  }
+  },
 }
 
 /**
@@ -445,12 +457,16 @@ export const typedAttachmentApi = {
     if (messageId) {
       formData.append('messageId', messageId)
     }
-    
-    const response = await apiClient.post<ApiResponse<AttachmentDto>>('/attachments/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+
+    const response = await apiClient.post<ApiResponse<AttachmentDto>>(
+      '/attachments/upload',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
       }
-    })
+    )
     return ApiResponseHelper.extractData(response)
   },
 
@@ -460,7 +476,9 @@ export const typedAttachmentApi = {
    * @returns 첨부파일 목록
    */
   getAttachmentsByMessage: async (messageId: string): Promise<AttachmentDto[]> => {
-    const response = await apiClient.get<ApiResponse<AttachmentDto[]>>(`/attachments/message/${messageId}`)
+    const response = await apiClient.get<ApiResponse<AttachmentDto[]>>(
+      `/attachments/message/${messageId}`
+    )
     return ApiResponseHelper.extractData(response)
   },
 
@@ -470,8 +488,8 @@ export const typedAttachmentApi = {
    * @returns 파일 Blob
    */
   downloadAttachment: async (attachmentId: string): Promise<Blob> => {
-    const response = await apiClient.get(`/attachments/download/${attachmentId}`, { 
-      responseType: 'blob' 
+    const response = await apiClient.get(`/attachments/download/${attachmentId}`, {
+      responseType: 'blob',
     })
     return response.data
   },
@@ -482,7 +500,7 @@ export const typedAttachmentApi = {
    */
   deleteAttachment: async (attachmentId: string): Promise<void> => {
     await apiClient.delete(`/attachments/${attachmentId}`)
-  }
+  },
 }
 
 /**
@@ -514,11 +532,11 @@ export const typedUserApi = {
    * @returns 검색된 사용자 목록
    */
   searchUsers: async (query: string): Promise<UserDto[]> => {
-    const response = await apiClient.get<ApiResponse<UserDto[]>>('/users/search', { 
-      params: { q: query } 
+    const response = await apiClient.get<ApiResponse<UserDto[]>>('/users/search', {
+      params: { q: query },
     })
     return ApiResponseHelper.extractData(response)
-  }
+  },
 }
 
 /**
@@ -530,7 +548,7 @@ export const typedApi = {
   mail: typedMailApi,
   attachment: typedAttachmentApi,
   user: typedUserApi,
-  helper: ApiResponseHelper
+  helper: ApiResponseHelper,
 }
 
 export default typedApi

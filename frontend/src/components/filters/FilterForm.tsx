@@ -1,182 +1,192 @@
-import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2, Save, TestTube } from 'lucide-react';
-import { 
-  FilterMetadata, 
-  FilterFormData, 
-  FilterCondition, 
-  FilterAction,
-  Filter 
-} from '../../types/filter';
-import { filterApi } from '../../services/filterApi';
-import ConditionBuilder from './ConditionBuilder';
-import ActionBuilder from './ActionBuilder';
-import FilterTest from './FilterTest';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { Plus, Save, TestTube, Trash2, X } from 'lucide-react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { filterApi } from '../../services/filterApi'
+import {
+  Filter,
+  type FilterAction,
+  type FilterCondition,
+  type FilterFormData,
+  type FilterMetadata,
+} from '../../types/filter'
+import LoadingSpinner from '../ui/LoadingSpinner'
+import ActionBuilder from './ActionBuilder'
+import ConditionBuilder from './ConditionBuilder'
+import FilterTest from './FilterTest'
 
 interface FilterFormProps {
-  filterId?: string | null;
-  metadata: FilterMetadata;
-  onClose: () => void;
-  onSuccess: () => void;
+  filterId?: string | null
+  metadata: FilterMetadata
+  onClose: () => void
+  onSuccess: () => void
 }
 
-const FilterForm: React.FC<FilterFormProps> = ({
-  filterId,
-  metadata,
-  onClose,
-  onSuccess,
-}) => {
+const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, onSuccess }) => {
   const [formData, setFormData] = useState<FilterFormData>({
     name: '',
     description: '',
     isActive: true,
     applyToExisting: false,
-    conditions: [{ conditionType: '', operator: '', value: '', caseSensitive: false, isRegex: false }],
+    conditions: [
+      { conditionType: '', operator: '', value: '', caseSensitive: false, isRegex: false },
+    ],
     actions: [{ actionType: '', actionValue: '', sortOrder: 0 }],
-  });
+  })
 
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showTest, setShowTest] = useState(false);
+  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [showTest, setShowTest] = useState(false)
 
-  const isEditing = !!filterId;
+  const isEditing = !!filterId
 
   useEffect(() => {
     if (isEditing && filterId) {
-      loadFilter();
+      loadFilter()
     }
-  }, [filterId, isEditing]);
+  }, [filterId, isEditing])
 
   const loadFilter = async () => {
-    if (!filterId) return;
+    if (!filterId) return
 
     try {
-      setLoading(true);
-      const filter = await filterApi.getFilter(filterId);
-      
+      setLoading(true)
+      const filter = await filterApi.getFilter(filterId)
+
       setFormData({
         name: filter.name,
         description: filter.description || '',
         isActive: filter.isActive,
         applyToExisting: filter.applyToExisting || false,
-        conditions: filter.conditions.length > 0 ? filter.conditions : 
-          [{ conditionType: '', operator: '', value: '', caseSensitive: false, isRegex: false }],
-        actions: filter.actions.length > 0 ? filter.actions : 
-          [{ actionType: '', actionValue: '', sortOrder: 0 }],
-      });
+        conditions:
+          filter.conditions.length > 0
+            ? filter.conditions
+            : [
+                {
+                  conditionType: '',
+                  operator: '',
+                  value: '',
+                  caseSensitive: false,
+                  isRegex: false,
+                },
+              ],
+        actions:
+          filter.actions.length > 0
+            ? filter.actions
+            : [{ actionType: '', actionValue: '', sortOrder: 0 }],
+      })
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터를 불러오는 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터를 불러오는 중 오류가 발생했습니다.')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
+    e.preventDefault()
+
     // 유효성 검사
     if (!formData.name.trim()) {
-      setError('필터 이름을 입력해주세요.');
-      return;
+      setError('필터 이름을 입력해주세요.')
+      return
     }
 
-    if (formData.conditions.some(c => !c.conditionType || !c.operator)) {
-      setError('모든 조건을 완성해주세요.');
-      return;
+    if (formData.conditions.some((c) => !c.conditionType || !c.operator)) {
+      setError('모든 조건을 완성해주세요.')
+      return
     }
 
-    if (formData.actions.some(a => !a.actionType)) {
-      setError('모든 액션을 완성해주세요.');
-      return;
+    if (formData.actions.some((a) => !a.actionType)) {
+      setError('모든 액션을 완성해주세요.')
+      return
     }
 
     try {
-      setSaving(true);
-      setError(null);
+      setSaving(true)
+      setError(null)
 
       const request = {
         name: formData.name.trim(),
         description: formData.description.trim() || undefined,
         isActive: formData.isActive,
         applyToExisting: formData.applyToExisting,
-        conditions: formData.conditions.filter(c => c.conditionType && c.operator),
-        actions: formData.actions.filter(a => a.actionType),
-      };
-
-      if (isEditing && filterId) {
-        await filterApi.updateFilter(filterId, request);
-      } else {
-        await filterApi.createFilter(request);
+        conditions: formData.conditions.filter((c) => c.conditionType && c.operator),
+        actions: formData.actions.filter((a) => a.actionType),
       }
 
-      onSuccess();
+      if (isEditing && filterId) {
+        await filterApi.updateFilter(filterId, request)
+      } else {
+        await filterApi.createFilter(request)
+      }
+
+      onSuccess()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 저장 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '필터 저장 중 오류가 발생했습니다.')
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
-  };
+  }
 
   const handleAddCondition = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       conditions: [
         ...prev.conditions,
-        { conditionType: '', operator: '', value: '', caseSensitive: false, isRegex: false }
-      ]
-    }));
-  };
+        { conditionType: '', operator: '', value: '', caseSensitive: false, isRegex: false },
+      ],
+    }))
+  }
 
   const handleRemoveCondition = (index: number) => {
-    if (formData.conditions.length <= 1) return;
-    
-    setFormData(prev => ({
+    if (formData.conditions.length <= 1) return
+
+    setFormData((prev) => ({
       ...prev,
-      conditions: prev.conditions.filter((_, i) => i !== index)
-    }));
-  };
+      conditions: prev.conditions.filter((_, i) => i !== index),
+    }))
+  }
 
   const handleConditionChange = (index: number, condition: FilterCondition) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      conditions: prev.conditions.map((c, i) => i === index ? condition : c)
-    }));
-  };
+      conditions: prev.conditions.map((c, i) => (i === index ? condition : c)),
+    }))
+  }
 
   const handleAddAction = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       actions: [
         ...prev.actions,
-        { actionType: '', actionValue: '', sortOrder: prev.actions.length }
-      ]
-    }));
-  };
+        { actionType: '', actionValue: '', sortOrder: prev.actions.length },
+      ],
+    }))
+  }
 
   const handleRemoveAction = (index: number) => {
-    if (formData.actions.length <= 1) return;
-    
-    setFormData(prev => ({
+    if (formData.actions.length <= 1) return
+
+    setFormData((prev) => ({
       ...prev,
-      actions: prev.actions.filter((_, i) => i !== index)
-    }));
-  };
+      actions: prev.actions.filter((_, i) => i !== index),
+    }))
+  }
 
   const handleActionChange = (index: number, action: FilterAction) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      actions: prev.actions.map((a, i) => i === index ? action : a)
-    }));
-  };
+      actions: prev.actions.map((a, i) => (i === index ? action : a)),
+    }))
+  }
 
   const handleTestFilter = () => {
     if (!isEditing || !filterId) {
-      setError('필터를 먼저 저장한 후 테스트할 수 있습니다.');
-      return;
+      setError('필터를 먼저 저장한 후 테스트할 수 있습니다.')
+      return
     }
-    setShowTest(true);
-  };
+    setShowTest(true)
+  }
 
   if (loading) {
     return (
@@ -185,7 +195,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
           <LoadingSpinner />
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -196,10 +206,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
           <h2 className="text-lg font-medium text-gray-900">
             {isEditing ? '필터 수정' : '새 필터 만들기'}
           </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -217,7 +224,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
             {/* 기본 정보 */}
             <div className="space-y-4">
               <h3 className="text-md font-medium text-gray-900">기본 정보</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -226,7 +233,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
                   <input
                     type="text"
                     value={formData.name}
-                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="예: 스팸 메일 필터링"
                     required
@@ -238,7 +245,9 @@ const FilterForm: React.FC<FilterFormProps> = ({
                     <input
                       type="checkbox"
                       checked={formData.isActive}
-                      onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, isActive: e.target.checked }))
+                      }
                       className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <span className="ml-2 text-sm text-gray-700">필터 활성화</span>
@@ -248,7 +257,9 @@ const FilterForm: React.FC<FilterFormProps> = ({
                     <input
                       type="checkbox"
                       checked={formData.applyToExisting}
-                      onChange={(e) => setFormData(prev => ({ ...prev, applyToExisting: e.target.checked }))}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, applyToExisting: e.target.checked }))
+                      }
                       className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                     <span className="ml-2 text-sm text-gray-700">기존 메일에도 적용</span>
@@ -257,12 +268,12 @@ const FilterForm: React.FC<FilterFormProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  설명
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">설명</label>
                 <textarea
                   value={formData.description}
-                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={2}
                   placeholder="필터에 대한 설명을 입력하세요..."
@@ -288,9 +299,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
                 {formData.conditions.map((condition, index) => (
                   <div key={index} className="border border-gray-200 rounded-lg p-4">
                     <div className="flex items-start justify-between mb-3">
-                      <span className="text-sm font-medium text-gray-700">
-                        조건 {index + 1}
-                      </span>
+                      <span className="text-sm font-medium text-gray-700">조건 {index + 1}</span>
                       {formData.conditions.length > 1 && (
                         <button
                           type="button"
@@ -301,18 +310,21 @@ const FilterForm: React.FC<FilterFormProps> = ({
                         </button>
                       )}
                     </div>
-                    
+
                     <ConditionBuilder
                       condition={condition}
                       metadata={metadata}
-                      onChange={(updatedCondition) => handleConditionChange(index, updatedCondition)}
+                      onChange={(updatedCondition) =>
+                        handleConditionChange(index, updatedCondition)
+                      }
                     />
                   </div>
                 ))}
               </div>
 
               <div className="text-xs text-gray-500 bg-gray-50 p-3 rounded-md">
-                <strong>조건 조합:</strong> 모든 조건이 일치하는 메일에만 액션이 적용됩니다. (AND 조건)
+                <strong>조건 조합:</strong> 모든 조건이 일치하는 메일에만 액션이 적용됩니다. (AND
+                조건)
               </div>
             </div>
 
@@ -334,9 +346,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
                 {formData.actions.map((action, index) => (
                   <div key={index} className="border border-gray-200 rounded-lg p-4">
                     <div className="flex items-start justify-between mb-3">
-                      <span className="text-sm font-medium text-gray-700">
-                        액션 {index + 1}
-                      </span>
+                      <span className="text-sm font-medium text-gray-700">액션 {index + 1}</span>
                       {formData.actions.length > 1 && (
                         <button
                           type="button"
@@ -347,7 +357,7 @@ const FilterForm: React.FC<FilterFormProps> = ({
                         </button>
                       )}
                     </div>
-                    
+
                     <ActionBuilder
                       action={action}
                       metadata={metadata}
@@ -361,7 +371,6 @@ const FilterForm: React.FC<FilterFormProps> = ({
                 <strong>액션 실행:</strong> 모든 액션이 순서대로 실행됩니다.
               </div>
             </div>
-
           </form>
         </div>
 
@@ -408,14 +417,11 @@ const FilterForm: React.FC<FilterFormProps> = ({
 
         {/* 필터 테스트 모달 */}
         {showTest && filterId && (
-          <FilterTest
-            filterId={filterId}
-            onClose={() => setShowTest(false)}
-          />
+          <FilterTest filterId={filterId} onClose={() => setShowTest(false)} />
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default FilterForm;
+export default FilterForm

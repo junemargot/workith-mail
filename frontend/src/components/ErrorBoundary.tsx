@@ -1,56 +1,56 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, type ErrorInfo, type ReactNode } from 'react'
 
 interface Props {
-  children: ReactNode;
-  fallback?: ReactNode;
+  children: ReactNode
+  fallback?: ReactNode
 }
 
 interface State {
-  hasError: boolean;
-  error: Error | null;
-  errorInfo: ErrorInfo | null;
+  hasError: boolean
+  error: Error | null
+  errorInfo: ErrorInfo | null
 }
 
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
-    super(props);
+    super(props)
     this.state = {
       hasError: false,
       error: null,
-      errorInfo: null
-    };
+      errorInfo: null,
+    }
   }
 
   static getDerivedStateFromError(error: Error): State {
     return {
       hasError: true,
       error,
-      errorInfo: null
-    };
+      errorInfo: null,
+    }
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    console.error('ErrorBoundary caught an error:', error, errorInfo)
     this.setState({
       error,
-      errorInfo
-    });
+      errorInfo,
+    })
   }
 
   handleReset = () => {
     this.setState({
       hasError: false,
       error: null,
-      errorInfo: null
-    });
+      errorInfo: null,
+    })
     // 페이지 새로고침
-    window.location.href = '/';
-  };
+    window.location.href = '/'
+  }
 
   render() {
     if (this.state.hasError) {
       if (this.props.fallback) {
-        return this.props.fallback;
+        return this.props.fallback
       }
 
       return (
@@ -74,13 +74,10 @@ class ErrorBoundary extends Component<Props, State> {
                 </svg>
               </div>
 
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                문제가 발생했습니다
-              </h1>
-              
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">문제가 발생했습니다</h1>
+
               <p className="text-gray-600 mb-6">
-                예기치 않은 오류가 발생했습니다. 
-                불편을 드려 죄송합니다.
+                예기치 않은 오류가 발생했습니다. 불편을 드려 죄송합니다.
               </p>
 
               {/* Error Details (개발 환경에서만 표시) */}
@@ -93,9 +90,7 @@ class ErrorBoundary extends Component<Props, State> {
                     <div className="mt-2 text-xs text-gray-600">
                       <p className="font-mono mb-2">{this.state.error.toString()}</p>
                       {this.state.errorInfo && (
-                        <pre className="overflow-x-auto">
-                          {this.state.errorInfo.componentStack}
-                        </pre>
+                        <pre className="overflow-x-auto">{this.state.errorInfo.componentStack}</pre>
                       )}
                     </div>
                   </details>
@@ -110,7 +105,7 @@ class ErrorBoundary extends Component<Props, State> {
                 >
                   홈으로 돌아가기
                 </button>
-                
+
                 <button
                   onClick={() => window.location.reload()}
                   className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -122,10 +117,7 @@ class ErrorBoundary extends Component<Props, State> {
               {/* Support Link */}
               <p className="mt-6 text-xs text-gray-500">
                 계속해서 문제가 발생하면{' '}
-                <a
-                  href="mailto:support@workith.com"
-                  className="text-blue-600 hover:text-blue-500"
-                >
+                <a href="mailto:support@workith.com" className="text-blue-600 hover:text-blue-500">
                   지원팀에 문의
                 </a>
                 해주세요.
@@ -133,11 +125,11 @@ class ErrorBoundary extends Component<Props, State> {
             </div>
           </div>
         </div>
-      );
+      )
     }
 
-    return this.props.children;
+    return this.props.children
   }
 }
 
-export default ErrorBoundary;
+export default ErrorBoundary

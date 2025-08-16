@@ -1,13 +1,13 @@
-import React from 'react';
-import { WifiIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import { useNotificationStore } from '../../stores/notificationStore';
+import { ExclamationTriangleIcon, WifiIcon } from '@heroicons/react/24/outline'
+import type React from 'react'
+import { useNotificationStore } from '../../stores/notificationStore'
 
 interface ConnectionStatusProps {
-  className?: string;
+  className?: string
 }
 
 export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ className = '' }) => {
-  const { isConnected } = useNotificationStore();
+  const { isConnected } = useNotificationStore()
 
   if (isConnected) {
     return (
@@ -15,7 +15,7 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ className = 
         <WifiIcon className="h-4 w-4" />
         <span className="text-xs font-medium">실시간 연결됨</span>
       </div>
-    );
+    )
   }
 
   return (
@@ -23,5 +23,5 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ className = 
       <ExclamationTriangleIcon className="h-4 w-4" />
       <span className="text-xs font-medium">연결 끊김</span>
     </div>
-  );
-};
+  )
+}

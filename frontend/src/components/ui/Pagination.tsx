@@ -1,13 +1,13 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import React from 'react'
 
 interface PaginationProps {
-  currentPage: number;
-  totalPages: number;
-  totalItems: number;
-  itemsPerPage: number;
-  onPageChange: (page: number) => void;
-  onItemsPerPageChange?: (size: number) => void;
+  currentPage: number
+  totalPages: number
+  totalItems: number
+  itemsPerPage: number
+  onPageChange: (page: number) => void
+  onItemsPerPageChange?: (size: number) => void
 }
 
 export default function Pagination({
@@ -18,51 +18,51 @@ export default function Pagination({
   onPageChange,
   onItemsPerPageChange,
 }: PaginationProps) {
-  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
-  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
   // 페이지 번호 생성
   const getPageNumbers = () => {
-    const pages: (number | string)[] = [];
-    const maxPagesToShow = 7;
-    
+    const pages: (number | string)[] = []
+    const maxPagesToShow = 7
+
     if (totalPages <= maxPagesToShow) {
       // 총 페이지가 7개 이하면 모두 표시
       for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
+        pages.push(i)
       }
     } else {
       // 현재 페이지 중심으로 표시
       if (currentPage <= 3) {
         // 시작 부분
         for (let i = 1; i <= 5; i++) {
-          pages.push(i);
+          pages.push(i)
         }
-        pages.push('...');
-        pages.push(totalPages);
+        pages.push('...')
+        pages.push(totalPages)
       } else if (currentPage >= totalPages - 2) {
         // 끝 부분
-        pages.push(1);
-        pages.push('...');
+        pages.push(1)
+        pages.push('...')
         for (let i = totalPages - 4; i <= totalPages; i++) {
-          pages.push(i);
+          pages.push(i)
         }
       } else {
         // 중간 부분
-        pages.push(1);
-        pages.push('...');
+        pages.push(1)
+        pages.push('...')
         for (let i = currentPage - 1; i <= currentPage + 1; i++) {
-          pages.push(i);
+          pages.push(i)
         }
-        pages.push('...');
-        pages.push(totalPages);
+        pages.push('...')
+        pages.push(totalPages)
       }
     }
-    
-    return pages;
-  };
 
-  const pageNumbers = getPageNumbers();
+    return pages
+  }
+
+  const pageNumbers = getPageNumbers()
 
   return (
     <div className="flex items-center justify-between px-6 py-4 bg-white border-t border-gray-200">
@@ -82,7 +82,7 @@ export default function Pagination({
             </>
           )}
         </p>
-        
+
         {onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
             <label className="text-sm text-gray-600">페이지당:</label>
@@ -138,25 +138,23 @@ export default function Pagination({
                 <span key={`ellipsis-${index}`} className="px-3 py-2 text-sm text-gray-500">
                   ...
                 </span>
-              );
+              )
             }
-            
-            const pageNum = page as number;
-            const isActive = pageNum === currentPage;
-            
+
+            const pageNum = page as number
+            const isActive = pageNum === currentPage
+
             return (
               <button
                 key={pageNum}
                 onClick={() => onPageChange(pageNum)}
                 className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-700 hover:bg-gray-100'
+                  isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
                 {pageNum}
               </button>
-            );
+            )
           })}
         </div>
 
@@ -189,5 +187,5 @@ export default function Pagination({
         </button>
       </div>
     </div>
-  );
+  )
 }

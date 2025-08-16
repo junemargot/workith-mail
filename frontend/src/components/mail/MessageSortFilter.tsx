@@ -1,28 +1,28 @@
-import React from 'react';
-import { ChevronDown, ArrowUpDown, Filter as FilterIcon } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Filter as FilterIcon } from 'lucide-react'
+import React from 'react'
 
 export interface SortOption {
-  field: 'receivedAt' | 'subject' | 'from' | 'size';
-  direction: 'asc' | 'desc';
+  field: 'receivedAt' | 'subject' | 'from' | 'size'
+  direction: 'asc' | 'desc'
 }
 
 export interface FilterOption {
-  unread?: boolean;
-  starred?: boolean;
-  hasAttachment?: boolean;
+  unread?: boolean
+  starred?: boolean
+  hasAttachment?: boolean
   dateRange?: {
-    start?: Date;
-    end?: Date;
-  };
+    start?: Date
+    end?: Date
+  }
 }
 
 interface MessageSortFilterProps {
-  sortOption: SortOption;
-  filterOption: FilterOption;
-  onSortChange: (sort: SortOption) => void;
-  onFilterChange: (filter: FilterOption) => void;
-  totalCount: number;
-  filteredCount?: number;
+  sortOption: SortOption
+  filterOption: FilterOption
+  onSortChange: (sort: SortOption) => void
+  onFilterChange: (filter: FilterOption) => void
+  totalCount: number
+  filteredCount?: number
 }
 
 export default function MessageSortFilter({
@@ -33,15 +33,15 @@ export default function MessageSortFilter({
   totalCount,
   filteredCount,
 }: MessageSortFilterProps) {
-  const [showSortMenu, setShowSortMenu] = React.useState(false);
-  const [showFilterMenu, setShowFilterMenu] = React.useState(false);
+  const [showSortMenu, setShowSortMenu] = React.useState(false)
+  const [showFilterMenu, setShowFilterMenu] = React.useState(false)
 
   const sortOptions = [
     { field: 'receivedAt', label: '날짜' },
     { field: 'subject', label: '제목' },
     { field: 'from', label: '발신자' },
     { field: 'size', label: '크기' },
-  ] as const;
+  ] as const
 
   const handleSortSelect = (field: SortOption['field']) => {
     if (sortOption.field === field) {
@@ -49,25 +49,25 @@ export default function MessageSortFilter({
       onSortChange({
         field,
         direction: sortOption.direction === 'asc' ? 'desc' : 'asc',
-      });
+      })
     } else {
       // 다른 필드 클릭 시
       onSortChange({
         field,
         direction: field === 'receivedAt' ? 'desc' : 'asc',
-      });
+      })
     }
-    setShowSortMenu(false);
-  };
+    setShowSortMenu(false)
+  }
 
   const handleFilterToggle = (key: keyof FilterOption) => {
     onFilterChange({
       ...filterOption,
       [key]: !filterOption[key],
-    });
-  };
+    })
+  }
 
-  const activeFilterCount = Object.values(filterOption).filter(v => v === true).length;
+  const activeFilterCount = Object.values(filterOption).filter((v) => v === true).length
 
   return (
     <div className="flex items-center justify-between px-6 py-3 bg-gray-50 border-b border-gray-200">
@@ -79,7 +79,7 @@ export default function MessageSortFilter({
             className="flex items-center px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             <ArrowUpDown className="w-4 h-4 mr-2" />
-            정렬: {sortOptions.find(o => o.field === sortOption.field)?.label}
+            정렬: {sortOptions.find((o) => o.field === sortOption.field)?.label}
             {sortOption.direction === 'desc' ? ' ↓' : ' ↑'}
             <ChevronDown className="w-4 h-4 ml-2" />
           </button>
@@ -138,7 +138,7 @@ export default function MessageSortFilter({
                   />
                   <span className="ml-2 text-sm text-gray-700">읽지 않은 메일만</span>
                 </label>
-                
+
                 <label className="flex items-center">
                   <input
                     type="checkbox"
@@ -148,7 +148,7 @@ export default function MessageSortFilter({
                   />
                   <span className="ml-2 text-sm text-gray-700">별표 메일만</span>
                 </label>
-                
+
                 <label className="flex items-center">
                   <input
                     type="checkbox"
@@ -190,5 +190,5 @@ export default function MessageSortFilter({
         )}
       </div>
     </div>
-  );
+  )
 }

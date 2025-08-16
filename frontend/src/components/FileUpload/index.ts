@@ -3,31 +3,25 @@
  * Phase 1 MVP용 파일 업로드 컴포넌트들을 한 곳에서 내보내기
  */
 
-// 메인 컴포넌트
-export { default as FileUpload } from './FileUpload';
-export { FileUpload as FileUploadComponent } from './FileUpload';
-
-// 개별 컴포넌트들
-export { FileItem, FileList } from './FileItem';
-export { default as FileItemComponent } from './FileItem';
-
+export type { UploadProgressCallback } from '../../services/api/attachmentApi'
+// API 관련 (re-export)
+export { attachmentApi, fileUploadUtils } from '../../services/api/attachmentApi'
 // 타입 정의들 (re-export)
 export type {
-  FileUploadProps,
+  Attachment,
   FileItemProps,
   FileUploadItem,
-  UploadStatus,
-  Attachment,
+  FileUploadProps,
   FileUploadRequest,
   FileUploadResponse,
-} from '../../types/attachment';
-
-// API 관련 (re-export)
-export { attachmentApi, fileUploadUtils } from '../../services/api/attachmentApi';
-export type { UploadProgressCallback } from '../../services/api/attachmentApi';
-
+  UploadStatus,
+} from '../../types/attachment'
 // 유틸리티 함수들 (re-export)
 export {
   formatFileSize,
   getFileIconType,
-} from '../../types/attachment';
+} from '../../types/attachment'
+// 개별 컴포넌트들
+export { default as FileItemComponent, FileItem, FileList } from './FileItem'
+// 메인 컴포넌트
+export { default as FileUpload, FileUpload as FileUploadComponent } from './FileUpload'

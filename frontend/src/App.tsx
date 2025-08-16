@@ -1,22 +1,20 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { useAuthStore } from './stores/authStore'
 import { useEffect, useState } from 'react'
-
-// Pages
-import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
-import MailboxPage from './pages/MailboxPage'
-import ComposePage from './pages/ComposePage'
-import MessageDetailPage from './pages/MessageDetailPage'
-import FiltersPage from './pages/FiltersPage'
-import NotificationsPage from './pages/NotificationsPage'
-import TemplatesPage from './pages/TemplatesPage'
-import SignaturesPage from './pages/SignaturesPage'
-
+import { Navigate, Route, Routes } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
+import Layout from './components/Layout'
 // Components
 import LoadingSpinner from './components/ui/LoadingSpinner'
-import Layout from './components/Layout'
-import ErrorBoundary from './components/ErrorBoundary'
+import ComposePage from './pages/ComposePage'
+import DashboardPage from './pages/DashboardPage'
+import FiltersPage from './pages/FiltersPage'
+// Pages
+import LoginPage from './pages/LoginPage'
+import MailboxPage from './pages/MailboxPage'
+import MessageDetailPage from './pages/MessageDetailPage'
+import NotificationsPage from './pages/NotificationsPage'
+import SignaturesPage from './pages/SignaturesPage'
+import TemplatesPage from './pages/TemplatesPage'
+import { useAuthStore } from './stores/authStore'
 
 function App() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -37,7 +35,7 @@ function App() {
         setAuthInitialized(true)
       }
     }
-    
+
     initialize()
   }, [])
 

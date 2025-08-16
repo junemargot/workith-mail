@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
 import { useNotificationStore } from '../stores/notificationStore'
-import { NotificationCenter } from './ui/NotificationCenter'
 import { ConnectionStatus } from './ui/ConnectionStatus'
+import { NotificationCenter } from './ui/NotificationCenter'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -24,7 +24,7 @@ export default function Layout({ children }: LayoutProps) {
     userName: user?.name,
     userEmail: user?.email,
     hasToken: !!token,
-    isAuthenticated
+    isAuthenticated,
   })
 
   // WebSocket 연결 관리
@@ -32,7 +32,7 @@ export default function Layout({ children }: LayoutProps) {
     if (token) {
       connect()
     }
-    
+
     return () => {
       disconnect()
     }
@@ -57,16 +57,18 @@ export default function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-gray-50 flex">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-40 bg-black bg-opacity-50 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Mobile sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out md:hidden ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
+      <div
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out md:hidden ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">
           <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
             <div className="flex items-center justify-between flex-shrink-0 px-4">
@@ -76,11 +78,16 @@ export default function Layout({ children }: LayoutProps) {
                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none md:hidden"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
-            
+
             {/* Compose Button */}
             <div className="mt-5 px-2">
               <Link
@@ -112,7 +119,7 @@ export default function Layout({ children }: LayoutProps) {
                 )
               })}
             </nav>
-            
+
             {/* 연결 상태 표시 */}
             <div className="px-2 mb-4">
               <ConnectionStatus />
@@ -129,9 +136,7 @@ export default function Layout({ children }: LayoutProps) {
                 <p className="text-sm font-medium text-gray-900 truncate">
                   {user?.name || '알 수 없는 사용자'}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
-                  {user?.email || '이메일 없음'}
-                </p>
+                <p className="text-xs text-gray-500 truncate">{user?.email || '이메일 없음'}</p>
               </div>
               <button
                 onClick={handleLogout}
@@ -139,7 +144,12 @@ export default function Layout({ children }: LayoutProps) {
                 title="로그아웃"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                  />
                 </svg>
               </button>
             </div>
@@ -154,7 +164,7 @@ export default function Layout({ children }: LayoutProps) {
             <div className="flex items-center flex-shrink-0 px-4">
               <span className="text-xl font-bold text-primary">📧 Workith Mail</span>
             </div>
-            
+
             {/* Compose Button */}
             <div className="mt-5 px-2">
               <Link
@@ -184,7 +194,7 @@ export default function Layout({ children }: LayoutProps) {
                 )
               })}
             </nav>
-            
+
             {/* 연결 상태 표시 */}
             <div className="px-2 mb-4">
               <ConnectionStatus />
@@ -201,9 +211,7 @@ export default function Layout({ children }: LayoutProps) {
                 <p className="text-sm font-medium text-gray-900 truncate">
                   {user?.name || '알 수 없는 사용자'}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
-                  {user?.email || '이메일 없음'}
-                </p>
+                <p className="text-xs text-gray-500 truncate">{user?.email || '이메일 없음'}</p>
               </div>
               <button
                 onClick={handleLogout}
@@ -211,7 +219,12 @@ export default function Layout({ children }: LayoutProps) {
                 title="로그아웃"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                  />
                 </svg>
               </button>
             </div>
@@ -242,14 +255,12 @@ export default function Layout({ children }: LayoutProps) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            
+
             {/* Page title - Optional */}
             <div className="flex-1 md:block hidden">
-              <h1 className="text-lg font-medium text-gray-900">
-                {/* 페이지별 타이틀 */}
-              </h1>
+              <h1 className="text-lg font-medium text-gray-900">{/* 페이지별 타이틀 */}</h1>
             </div>
-            
+
             {/* Notification Center */}
             <div className="flex items-center space-x-4">
               <NotificationCenter />
@@ -259,9 +270,7 @@ export default function Layout({ children }: LayoutProps) {
 
         <main className="flex-1">
           <div className="py-6">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
-              {children}
-            </div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">{children}</div>
           </div>
         </main>
       </div>

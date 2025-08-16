@@ -51,6 +51,9 @@ web_modules/
 # Optional eslint cache
 .eslintcache
 
+# Biome.js cache
+.biome/
+
 # Optional stylelint cache
 .stylelintcache
 
@@ -194,7 +197,7 @@ logs/
 *~
 
 # 에디터 설정 (팀에서 공유하지 않는 경우)
-.vscode/settings.json
+# .vscode/settings.json  # Biome.js 설정을 위해 주석 처리
 .vscode/launch.json
 .vscode/tasks.json
 

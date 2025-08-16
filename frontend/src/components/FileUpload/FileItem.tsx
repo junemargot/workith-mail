@@ -3,124 +3,117 @@
  * 업로드된 파일의 정보와 상태를 표시하는 개별 아이템
  */
 
-import React from 'react';
-import { 
-  CheckCircle, 
-  XCircle, 
-  AlertCircle, 
-  RotateCcw, 
-  X,
-  FileText,
-  FileImage,
-  FileVideo,
-  FileAudio,
+import {
+  AlertCircle,
   Archive,
-  File
-} from 'lucide-react';
-import { cn } from '../../lib/utils';
-import type { FileItemProps } from '../../types/attachment';
-import { formatFileSize, getFileIconType } from '../../types/attachment';
+  CheckCircle,
+  File,
+  FileAudio,
+  FileImage,
+  FileText,
+  FileVideo,
+  RotateCcw,
+  X,
+  XCircle,
+} from 'lucide-react'
+import type React from 'react'
+import { cn } from '../../lib/utils'
+import type { FileItemProps } from '../../types/attachment'
+import { formatFileSize, getFileIconType } from '../../types/attachment'
 
 /**
  * 파일 타입에 따른 아이콘 반환
  */
 const getFileIcon = (filename: string, className?: string) => {
-  const iconType = getFileIconType(filename);
-  const iconProps = { className: cn('w-5 h-5', className) };
+  const iconType = getFileIconType(filename)
+  const iconProps = { className: cn('w-5 h-5', className) }
 
   switch (iconType) {
     case 'image':
-      return <FileImage {...iconProps} className={cn(iconProps.className, 'text-green-500')} />;
+      return <FileImage {...iconProps} className={cn(iconProps.className, 'text-green-500')} />
     case 'video':
-      return <FileVideo {...iconProps} className={cn(iconProps.className, 'text-red-500')} />;
+      return <FileVideo {...iconProps} className={cn(iconProps.className, 'text-red-500')} />
     case 'audio':
-      return <FileAudio {...iconProps} className={cn(iconProps.className, 'text-purple-500')} />;
+      return <FileAudio {...iconProps} className={cn(iconProps.className, 'text-purple-500')} />
     case 'archive':
-      return <Archive {...iconProps} className={cn(iconProps.className, 'text-orange-500')} />;
+      return <Archive {...iconProps} className={cn(iconProps.className, 'text-orange-500')} />
     case 'document':
     case 'spreadsheet':
     case 'presentation':
     case 'pdf':
     case 'text':
-      return <FileText {...iconProps} className={cn(iconProps.className, 'text-blue-500')} />;
+      return <FileText {...iconProps} className={cn(iconProps.className, 'text-blue-500')} />
     default:
-      return <File {...iconProps} className={cn(iconProps.className, 'text-gray-500')} />;
+      return <File {...iconProps} className={cn(iconProps.className, 'text-gray-500')} />
   }
-};
+}
 
 /**
  * 업로드 상태에 따른 아이콘 반환
  */
 const getStatusIcon = (status: string, className?: string) => {
-  const iconProps = { className: cn('w-5 h-5', className) };
+  const iconProps = { className: cn('w-5 h-5', className) }
 
   switch (status) {
     case 'success':
-      return <CheckCircle {...iconProps} className={cn(iconProps.className, 'text-green-500')} />;
+      return <CheckCircle {...iconProps} className={cn(iconProps.className, 'text-green-500')} />
     case 'error':
-      return <XCircle {...iconProps} className={cn(iconProps.className, 'text-red-500')} />;
+      return <XCircle {...iconProps} className={cn(iconProps.className, 'text-red-500')} />
     case 'uploading':
       return (
-        <div className={cn('w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin', className)} />
-      );
+        <div
+          className={cn(
+            'w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin',
+            className
+          )}
+        />
+      )
     default:
-      return <AlertCircle {...iconProps} className={cn(iconProps.className, 'text-yellow-500')} />;
+      return <AlertCircle {...iconProps} className={cn(iconProps.className, 'text-yellow-500')} />
   }
-};
+}
 
 /**
  * FileItem 컴포넌트
  */
-export const FileItem: React.FC<FileItemProps> = ({
-  item,
-  onRemove,
-  onRetry,
-}) => {
-  const { file, status, progress, error } = item;
+export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) => {
+  const { file, status, progress, error } = item
 
   /**
    * 파일 삭제 핸들러
    */
   const handleRemove = () => {
-    onRemove(item.id);
-  };
+    onRemove(item.id)
+  }
 
   /**
    * 재시도 핸들러
    */
   const handleRetry = () => {
     if (onRetry) {
-      onRetry(item.id);
+      onRetry(item.id)
     }
-  };
+  }
 
   return (
-    <div className={cn(
-      'flex items-center gap-3 p-3 bg-gray-50 rounded-lg border transition-colors',
-      {
+    <div
+      className={cn('flex items-center gap-3 p-3 bg-gray-50 rounded-lg border transition-colors', {
         'border-green-200 bg-green-50': status === 'success',
         'border-red-200 bg-red-50': status === 'error',
         'border-blue-200 bg-blue-50': status === 'uploading',
         'border-gray-200': status === 'pending',
-      }
-    )}>
+      })}
+    >
       {/* 파일 아이콘 */}
-      <div className="flex-shrink-0">
-        {getFileIcon(file.name)}
-      </div>
+      <div className="flex-shrink-0">{getFileIcon(file.name)}</div>
 
       {/* 파일 정보 */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p 
-            className="text-sm font-medium text-gray-900 truncate" 
-            title={file.name}
-          >
+          <p className="text-sm font-medium text-gray-900 truncate" title={file.name}>
             {file.name}
           </p>
-          <span className="text-xs text-gray-500 flex-shrink-0">
-            {formatFileSize(file.size)}
-          </span>
+          <span className="text-xs text-gray-500 flex-shrink-0">{formatFileSize(file.size)}</span>
         </div>
 
         {/* 진행률 바 (업로드 중일 때만 표시) */}
@@ -128,31 +121,21 @@ export const FileItem: React.FC<FileItemProps> = ({
           <div className="mt-2">
             <div className="flex items-center gap-2">
               <div className="flex-1 bg-gray-200 rounded-full h-2">
-                <div 
+                <div
                   className="bg-blue-500 h-2 rounded-full transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <span className="text-xs text-gray-600 font-medium">
-                {progress}%
-              </span>
+              <span className="text-xs text-gray-600 font-medium">{progress}%</span>
             </div>
           </div>
         )}
 
         {/* 에러 메시지 */}
-        {status === 'error' && error && (
-          <p className="mt-1 text-xs text-red-600">
-            {error}
-          </p>
-        )}
+        {status === 'error' && error && <p className="mt-1 text-xs text-red-600">{error}</p>}
 
         {/* 성공 메시지 */}
-        {status === 'success' && (
-          <p className="mt-1 text-xs text-green-600">
-            업로드 완료
-          </p>
-        )}
+        {status === 'success' && <p className="mt-1 text-xs text-green-600">업로드 완료</p>}
       </div>
 
       {/* 상태 아이콘 및 액션 버튼 */}
@@ -183,42 +166,32 @@ export const FileItem: React.FC<FileItemProps> = ({
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
 /**
  * 파일 목록 컴포넌트
  * 여러 파일 아이템을 리스트로 표시
  */
 interface FileListProps {
-  items: Array<Parameters<typeof FileItem>[0]['item']>;
-  onRemove: (id: string) => void;
-  onRetry?: (id: string) => void;
-  className?: string;
+  items: Array<Parameters<typeof FileItem>[0]['item']>
+  onRemove: (id: string) => void
+  onRetry?: (id: string) => void
+  className?: string
 }
 
-export const FileList: React.FC<FileListProps> = ({
-  items,
-  onRemove,
-  onRetry,
-  className,
-}) => {
+export const FileList: React.FC<FileListProps> = ({ items, onRemove, onRetry, className }) => {
   if (items.length === 0) {
-    return null;
+    return null
   }
 
   return (
     <div className={cn('space-y-2', className)}>
       {items.map((item) => (
-        <FileItem
-          key={item.id}
-          item={item}
-          onRemove={onRemove}
-          onRetry={onRetry}
-        />
+        <FileItem key={item.id} item={item} onRemove={onRemove} onRetry={onRetry} />
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default FileItem;
+export default FileItem
