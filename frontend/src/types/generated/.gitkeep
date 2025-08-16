@@ -1,0 +1,14 @@
+# Generated Types Directory
+
+이 디렉토리는 OpenAPI 스펙에서 자동 생성된 TypeScript 타입 정의를 포함합니다.
+
+## 자동 생성되는 파일들:
+- `schema.ts` - 순수 TypeScript 타입 정의 (openapi-typescript)
+- `services/` - API 서비스 클라이언트 코드 (openapi-typescript-codegen)
+- `models/` - 데이터 모델 타입 정의
+
+## 수동 관리 파일들:
+- `index.ts` - 진입점 파일
+- `common.ts` - 공통 타입 정의
+
+자동 생성된 파일들은 수동으로 편집하지 마세요.

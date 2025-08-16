@@ -1,0 +1,65 @@
+# Workith Mail - Terraform 환경 변수 예시 파일
+# 실제 사용시 terraform.tfvars로 복사하여 민감한 정보 입력
+
+# 기본 프로젝트 설정
+project_name = "workith-mail"
+environment  = "dev"
+aws_region   = "ap-northeast-2"
+
+# 네트워크 설정
+vpc_cidr             = "10.0.0.0/16"
+public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.11.0/24", "10.0.12.0/24"]
+
+# EC2 인스턴스 설정 (비용 최적화)
+instance_type    = "t4g.small"
+key_pair_name    = "workith-mail-dev"
+root_volume_size = 20
+root_volume_type = "gp3"
+
+# 보안 설정 (개발팀 IP로 변경 필요)
+allowed_ssh_cidrs = [
+  # "123.456.789.0/32",  # 개발자 1 IP
+  # "123.456.789.1/32",  # 개발자 2 IP
+  # "123.456.789.2/32",  # 개발자 3 IP
+  # "123.456.789.3/32",  # 개발자 4 IP
+  # "123.456.789.4/32",  # 개발자 5 IP
+  "0.0.0.0/0"  # 임시 설정 - 보안상 위험하므로 실제 IP로 변경 필요
+]
+
+# 도메인 설정
+domain_name = "workith.com"
+subdomain   = "dev"
+
+# 민감한 정보 - 실제 값으로 변경 필요
+google_client_id     = "your-google-client-id.apps.googleusercontent.com"
+google_client_secret = "your-google-client-secret"
+jwt_secret          = "your-super-secure-jwt-secret-minimum-512-bits-required"
+
+# 데이터베이스 비밀번호
+db_password    = "workith_db_secure_2024!"
+redis_password = "workith_redis_secure_2024!"
+
+# MinIO 설정
+minio_access_key = "workith_minio_admin"
+minio_secret_key = "workith_minio_secure_2024!"
+
+# 모니터링 설정
+grafana_password = "workith_grafana_2024!"
+
+# 스케줄링 설정 (비용 절약)
+auto_shutdown_enabled = true
+work_days            = ["MON", "TUE", "WED", "THU", "FRI"]
+work_start_hour_utc  = 0   # KST 09:00
+work_end_hour_utc    = 10  # KST 19:00
+
+# 추가 태그
+additional_tags = {
+  Team         = "Development"
+  Owner        = "DevOps"
+  CostCenter   = "Engineering"
+  Backup       = "Daily"
+  Monitoring   = "CloudWatch"
+  Application  = "WorkithMail"
+  Version      = "1.0.0"
+}

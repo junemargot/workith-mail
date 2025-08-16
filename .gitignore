@@ -1,0 +1,154 @@
+# =============================================================================
+# Workith Mail 프로젝트 루트 .gitignore
+# =============================================================================
+
+# ===============================
+# 환경 설정 파일
+# ===============================
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# ===============================
+# OS 관련 파일
+# ===============================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===============================
+# IDE 관련 파일
+# ===============================
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ===============================
+# 로그 파일
+# ===============================
+logs/
+*.log
+*.log.*
+
+# ===============================
+# Docker 관련
+# ===============================
+# Docker Compose override 파일
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Docker 볼륨 데이터
+/docker-data/
+/postgres-data/
+/redis-data/
+/minio-data/
+
+# ===============================
+# 백업 파일
+# ===============================
+*.bak
+*.backup
+*.old
+*.orig
+
+# ===============================
+# 임시 파일
+# ===============================
+*.tmp
+*.temp
+
+# ===============================
+# 배포 관련
+# ===============================
+# Terraform 상태 파일
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform.lock.hcl
+
+# AWS 관련
+.aws/
+
+# 배포 스크립트 실행 결과
+/deployment-logs/
+
+# ===============================
+# 문서 관련
+# ===============================
+# 자동 생성된 문서
+/docs/generated/
+
+# ===============================
+# 테스트 관련
+# ===============================
+# 테스트 결과
+/test-results/
+/test-reports/
+
+# ===============================
+# 압축 파일
+# ===============================
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# ===============================
+# 프로젝트별 제외 설정
+# ===============================
+# 샘플 데이터
+sample-data/
+test-data/
+
+# 성능 테스트 결과
+/performance-results/
+
+# SSL 인증서 (개발용)
+*.pem
+*.crt
+*.key
+*.p12
+*.jks
+
+# ===============================
+# 유지해야 할 파일들
+# ===============================
+# 예시 파일들은 유지
+!.env.example
+!docker-compose.yml
+!docker-compose.aws.yml
+
+# 문서 파일들은 유지
+!README.md
+!CLAUDE.md
+!*.md

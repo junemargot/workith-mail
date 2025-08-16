@@ -1,0 +1,209 @@
+spring:
+  application:
+    name: workith-mail
+
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mail_db
+    username: mail_user
+    password: mail_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: mail_redis_password
+      timeout: 3000ms
+      jedis:
+        pool:
+          max-active: 10
+          max-idle: 8
+          min-idle: 2
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:your-google-client-secret}
+            scope:
+              - email
+              - profile
+            redirect-uri: "{baseUrl}/oauth2/callback/{registrationId}"
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+      enabled: true
+
+  mail:
+    host: localhost
+    port: 1025
+    username: 
+    password: 
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+        debug: true
+
+server:
+  port: 8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,mappings
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.workith.mail: INFO
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/workith-mail.log
+
+# Swagger/OpenAPI 3.0 설정
+springdoc:
+  api-docs:
+    path: /api-docs                      # API 문서 JSON 경로
+    enabled: true                        # API 문서 생성 활성화
+  swagger-ui:
+    path: /swagger-ui.html              # Swagger UI 경로
+    enabled: true                       # Swagger UI 활성화
+    display-request-duration: true      # 요청 소요시간 표시
+    groups-order: DESC                  # 태그 그룹 정렬 순서
+    operations-sorter: method           # 작업 정렬 방식 (method 기준)
+    tags-sorter: alpha                  # 태그 정렬 방식 (알파벳 순)
+    try-it-out-enabled: true           # Try it out 기능 활성화
+    filter: true                       # 검색 필터 활성화
+    persist-authorization: true         # 인증 정보 유지
+    show-extensions: true              # 확장 속성 표시
+    show-common-extensions: true       # 공통 확장 속성 표시
+  show-actuator: false                 # Actuator 엔드포인트 표시 안함
+  default-consumes-media-type: application/json   # 기본 Content-Type
+  default-produces-media-type: application/json   # 기본 Accept Type
+  writer-with-default-pretty-printer: true        # JSON 출력 포맷팅
+  # 패키지 스캔 설정
+  packages-to-scan: com.workith.mail.controller
+  # 경로 매칭 설정
+  paths-to-match: /api/v1/**
+
+jwt:
+  secret: ${JWT_SECRET:workith-mail-jwt-secret-key-for-development-environment-please-change-in-production-minimum-512-bits-required}
+  expiration: 86400000 # 24 hours in milliseconds
+  refresh-expiration: 604800000 # 7 days in milliseconds
+
+app:
+  cors:
+    allowed-origins: "http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:5173"
+    allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+  upload:
+    dir: uploads
+    max-file-size: 50MB
+    max-request-size: 100MB
+  # MinIO 설정 - Phase 1 MVP 파일 업로드 서비스
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin123}
+    bucket-name: ${MINIO_BUCKET_NAME:workith-mail-attachments}
+    # Phase 1 제한 사항
+    max-file-size: 10MB  # Phase 1은 10MB 제한
+    pre-signed-url-expiry: 3600  # 1시간 (초 단위)
+    connection-timeout: 5000  # 연결 타임아웃 (밀리초)
+    read-timeout: 10000  # 읽기 타임아웃 (밀리초)
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# 개발 환경 Swagger 설정
+springdoc:
+  swagger-ui:
+    enabled: true                       # 개발 환경에서는 Swagger UI 활성화
+    doc-expansion: none                 # API 문서 기본 펼침 상태
+    default-models-expand-depth: 2      # 모델 기본 펼침 깊이
+    default-model-expand-depth: 2       # 모델 상세 펼침 깊이
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+
+logging:
+  level:
+    com.workith.mail: WARN
+    org.springframework.security: WARN
+
+# 운영 환경 Swagger 설정 (보안을 위해 비활성화)
+springdoc:
+  api-docs:
+    enabled: false                      # 운영 환경에서는 API 문서 비활성화
+  swagger-ui:
+    enabled: false                      # 운영 환경에서는 Swagger UI 비활성화

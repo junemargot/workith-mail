@@ -1,0 +1,211 @@
+# Workith Mail - AWS Dev 환경 설정
+# 단일 EC2 인스턴스 기반 개발 환경 최적화
+
+spring:
+  config:
+    activate:
+      on-profile: aws-dev
+
+  # 데이터베이스 설정 (Docker 컨테이너 내부 통신)
+  datasource:
+    url: jdbc:postgresql://postgres:5432/mail_db
+    username: mail_user
+    password: ${DB_PASSWORD:mail_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10        # 개발 환경 최적화
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      pool-name: "WorkithMailDevHikariCP"
+
+  # JPA 설정
+  jpa:
+    hibernate:
+      ddl-auto: update             # 개발 환경에서는 자동 스키마 업데이트
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false            # 로그 볼륨 감소
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  # Redis 설정 (세션 및 캐시)
+  data:
+    redis:
+      host: redis
+      port: 6379
+      password: ${REDIS_PASSWORD:mail_redis_password}
+      timeout: 3000ms
+      jedis:
+        pool:
+          max-active: 5            # 개발 환경 최적화
+          max-idle: 3
+          min-idle: 1
+
+  # OAuth2 설정
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+            redirect-uri: "https://dev.workith.com/oauth2/callback/{registrationId}"
+
+  # Flyway 마이그레이션
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    clean-disabled: false          # 개발 환경에서는 clean 허용
+
+  # 파일 업로드 설정
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+      enabled: true
+
+  # 메일 설정 (MailHog 사용)
+  mail:
+    host: mailhog
+    port: 1025
+    username: 
+    password: 
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+        debug: false               # 운영 환경에서는 디버그 비활성화
+
+# 서버 설정
+server:
+  port: 8082
+  # 에러 페이지 설정
+  error:
+    include-message: on_param      # 개발 환경에서는 상세 에러 메시지 표시
+    include-stacktrace: on_param
+    include-binding-errors: on_param
+
+# 관리 엔드포인트 설정
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,mappings,env,loggers
+  endpoint:
+    health:
+      show-details: always         # 개발 환경에서는 상세 헬스 정보 표시
+    loggers:
+      enabled: true               # 로그 레벨 동적 변경 허용
+
+# 로깅 설정
+logging:
+  level:
+    com.workith.mail: DEBUG        # 애플리케이션 로그 디버그 레벨
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: INFO        # SQL 로그 (필요시)
+    org.springframework.boot.autoconfigure: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%logger{36}] - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%logger{36}] - %msg%n"
+  file:
+    name: /app/logs/workith-mail-dev.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB
+
+# Swagger/OpenAPI 설정 (개발 환경에서 활성화)
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    display-request-duration: true
+    groups-order: DESC
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
+    persist-authorization: true
+    doc-expansion: none
+    default-models-expand-depth: 2
+
+# JWT 설정
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000           # 24시간 (개발 환경)
+  refresh-expiration: 604800000  # 7일
+
+# 애플리케이션 설정
+app:
+  # CORS 설정 (개발 환경 허용)
+  cors:
+    allowed-origins: "https://dev.workith.com,https://*.workith.com,http://localhost:3000,http://localhost:5173"
+    allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600
+
+  # 파일 업로드 설정
+  upload:
+    dir: /app/uploads
+    max-file-size: 50MB
+    max-request-size: 100MB
+
+  # MinIO 설정
+  minio:
+    endpoint: http://minio:9000
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin123}
+    bucket-name: workith-mail-attachments-dev
+    max-file-size: 50MB          # 개발 환경에서는 50MB 허용
+    pre-signed-url-expiry: 3600
+    connection-timeout: 5000
+    read-timeout: 10000
+
+# 개발 환경 특화 설정
+dev:
+  # 개발용 테스트 데이터 생성 활성화
+  test-data:
+    enabled: true
+    user-count: 5                # 테스트 사용자 5명 생성
+    message-count: 50            # 테스트 메시지 50개 생성
+
+  # 개발용 기능 활성화
+  features:
+    debug-mode: true
+    sql-logging: false           # SQL 로깅 비활성화 (성능)
+    api-docs: true               # API 문서 활성화
+    actuator-expose-all: true    # 모든 Actuator 엔드포인트 노출
+
+  # 성능 모니터링
+  monitoring:
+    enabled: true
+    metrics-export: true
+    tracing-enabled: false       # 개발 환경에서는 트레이싱 비활성화
+
+# 외부 서비스 설정
+external:
+  # 알림 서비스 (개발 환경에서는 비활성화)
+  notification:
+    enabled: false
+    
+  # 백업 서비스 (개발 환경에서는 비활성화)
+  backup:
+    enabled: false

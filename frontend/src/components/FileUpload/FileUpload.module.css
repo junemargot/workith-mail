@@ -1,0 +1,259 @@
+/**
+ * FileUpload 컴포넌트 전용 스타일
+ * Tailwind CSS와 함께 사용되는 커스텀 스타일
+ */
+
+/* 드래그 앤 드롭 영역 기본 스타일 */
+.dropzone {
+  @apply relative border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer transition-all duration-200;
+}
+
+/* 드래그 오버 상태 */
+.dropzone.dragOver {
+  @apply border-blue-500 bg-blue-50;
+}
+
+/* 드래그 활성 상태 */
+.dropzone.dragActive {
+  @apply border-blue-600 bg-blue-100 scale-[1.02];
+}
+
+/* 비활성 상태 */
+.dropzone.disabled {
+  @apply border-gray-200 bg-gray-50 cursor-not-allowed opacity-60;
+}
+
+/* 에러 상태 */
+.dropzone.error {
+  @apply border-red-300 bg-red-50;
+}
+
+/* 파일 입력 필드 (숨김) */
+.fileInput {
+  @apply absolute inset-0 w-full h-full opacity-0 cursor-pointer;
+}
+
+/* 드롭존 콘텐츠 */
+.dropzoneContent {
+  @apply flex flex-col items-center gap-4;
+}
+
+/* 업로드 아이콘 */
+.uploadIcon {
+  @apply w-12 h-12 text-gray-400 transition-colors;
+}
+
+.dropzone.dragActive .uploadIcon {
+  @apply text-blue-500;
+}
+
+.dropzone.disabled .uploadIcon {
+  @apply text-gray-300;
+}
+
+/* 업로드 텍스트 */
+.uploadText {
+  @apply text-lg font-medium text-gray-700;
+}
+
+.dropzone.dragActive .uploadText {
+  @apply text-blue-700;
+}
+
+.dropzone.disabled .uploadText {
+  @apply text-gray-400;
+}
+
+/* 서브 텍스트 */
+.uploadSubtext {
+  @apply text-sm text-gray-500;
+}
+
+.dropzone.disabled .uploadSubtext {
+  @apply text-gray-400;
+}
+
+/* 업로드 버튼 */
+.uploadButton {
+  @apply inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors;
+}
+
+.uploadButton:disabled {
+  @apply bg-gray-400 cursor-not-allowed hover:bg-gray-400;
+}
+
+/* 파일 목록 컨테이너 */
+.fileList {
+  @apply mt-6 space-y-3;
+}
+
+/* 파일 아이템 */
+.fileItem {
+  @apply flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 shadow-sm;
+}
+
+.fileItem.uploading {
+  @apply border-blue-200 bg-blue-50;
+}
+
+.fileItem.success {
+  @apply border-green-200 bg-green-50;
+}
+
+.fileItem.error {
+  @apply border-red-200 bg-red-50;
+}
+
+/* 파일 아이콘 */
+.fileIcon {
+  @apply flex-shrink-0 w-8 h-8 text-gray-500;
+}
+
+/* 파일 정보 */
+.fileInfo {
+  @apply flex-1 min-w-0;
+}
+
+.fileName {
+  @apply text-sm font-medium text-gray-900 truncate;
+}
+
+.fileSize {
+  @apply text-xs text-gray-500;
+}
+
+/* 진행률 바 */
+.progressBar {
+  @apply w-full bg-gray-200 rounded-full h-2 mt-2;
+}
+
+.progressFill {
+  @apply bg-blue-600 h-2 rounded-full transition-all duration-300;
+}
+
+/* 상태 아이콘 */
+.statusIcon {
+  @apply flex-shrink-0 w-5 h-5;
+}
+
+.statusIcon.success {
+  @apply text-green-500;
+}
+
+.statusIcon.error {
+  @apply text-red-500;
+}
+
+.statusIcon.uploading {
+  @apply text-blue-500 animate-spin;
+}
+
+/* 액션 버튼 */
+.actionButton {
+  @apply p-1 text-gray-400 hover:text-red-500 transition-colors rounded;
+}
+
+.actionButton:hover {
+  @apply bg-gray-100;
+}
+
+/* 에러 메시지 */
+.errorMessage {
+  @apply mt-2 text-xs text-red-600;
+}
+
+/* 업로드 통계 */
+.uploadStats {
+  @apply flex items-center justify-between text-sm text-gray-600 mt-4 pt-4 border-t border-gray-200;
+}
+
+/* 애니메이션 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fileItem {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* 반응형 스타일 */
+@media (max-width: 640px) {
+  .dropzone {
+    @apply p-6;
+  }
+
+  .uploadIcon {
+    @apply w-10 h-10;
+  }
+
+  .uploadText {
+    @apply text-base;
+  }
+
+  .fileItem {
+    @apply p-2 gap-2;
+  }
+
+  .dropzoneContent {
+    @apply gap-3;
+  }
+}
+
+/* 다크 모드 지원 (선택사항) */
+@media (prefers-color-scheme: dark) {
+  .dropzone {
+    @apply border-gray-600 bg-gray-800;
+  }
+
+  .dropzone.dragOver {
+    @apply border-blue-400 bg-blue-900;
+  }
+
+  .dropzone.dragActive {
+    @apply border-blue-300 bg-blue-800;
+  }
+
+  .uploadText {
+    @apply text-gray-300;
+  }
+
+  .uploadSubtext {
+    @apply text-gray-400;
+  }
+
+  .fileItem {
+    @apply bg-gray-800 border-gray-600;
+  }
+
+  .fileName {
+    @apply text-gray-100;
+  }
+}
+
+/* 커스텀 스크롤바 (파일 목록이 길 때) */
+.fileListContainer {
+  @apply max-h-96 overflow-y-auto;
+}
+
+.fileListContainer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fileListContainer::-webkit-scrollbar-track {
+  @apply bg-gray-100 rounded;
+}
+
+.fileListContainer::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded;
+}
+
+.fileListContainer::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}

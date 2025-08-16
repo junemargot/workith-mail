@@ -1,0 +1,352 @@
+# =============================================================================
+# Spring Boot 백엔드 프로젝트 .gitignore
+# Java 17 + Spring Boot 3.1 + Gradle
+# =============================================================================
+
+# ===============================
+# Java 컴파일 관련
+# ===============================
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# ===============================
+# Gradle 빌드 관련
+# ===============================
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Gradle daemon 및 캐시
+.gradle
+gradle-app.setting
+!gradle-wrapper.jar
+
+# ===============================
+# Maven 빌드 관련 (혼재 프로젝트 대비)
+# ===============================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ===============================
+# IDE 관련 파일 (IntelliJ IDEA)
+# ===============================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+# ===============================
+# IDE 관련 파일 (Eclipse)
+# ===============================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+# ===============================
+# IDE 관련 파일 (VS Code)
+# ===============================
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# ===============================
+# IDE 관련 파일 (NetBeans)
+# ===============================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ===============================
+# Spring Boot 관련
+# ===============================
+# Spring Boot DevTools restart files
+.restart
+
+# Spring Boot pid file
+spring-boot-starter-*.pid
+
+# Spring Boot JAR 파일
+*.original
+
+# ===============================
+# 로그 파일
+# ===============================
+logs/
+*.log
+*.log.*
+*.gz
+*.tmp
+/logs/
+
+# Logback 관련
+logback-spring.xml.bak
+
+# ===============================
+# 환경 설정 파일 (민감한 정보)
+# ===============================
+# 로컬 환경 설정
+application-local.yml
+application-local.yaml
+application-local.properties
+application-dev-local.yml
+application-dev-local.yaml
+application-dev-local.properties
+
+# 환경 변수 파일
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# 설정 백업 파일
+*.properties.bak
+*.yml.bak
+*.yaml.bak
+
+# ===============================
+# 데이터베이스 관련
+# ===============================
+# H2 데이터베이스 파일
+*.db
+*.mv.db
+*.trace.db
+
+# SQL dump 파일
+*.sql.bak
+dump.sql
+
+# ===============================
+# 보안 관련 파일
+# ===============================
+# 인증서 및 키 파일
+*.p12
+*.jks
+*.keystore
+*.truststore
+*.pem
+*.crt
+*.key
+
+# JWT 비밀키 파일
+jwt-secret.txt
+*.secret
+
+# ===============================
+# 캐시 및 임시 파일
+# ===============================
+# 임시 파일
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# 썸네일 캐시
+.DS_Store?
+ehthumbs.db
+Thumbs.db
+
+# ===============================
+# OS 관련 파일
+# ===============================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===============================
+# 테스트 관련
+# ===============================
+# 테스트 결과 파일
+/test-results/
+/test-output/
+*.testlog
+
+# 코드 커버리지 리포트
+/coverage/
+jacoco.exec
+*.exec
+
+# ===============================
+# 문서 및 리포트
+# ===============================
+# JavaDoc
+/javadoc/
+
+# 정적 분석 리포트
+/reports/
+checkstyle-result.xml
+spotbugs.xml
+pmd.xml
+
+# ===============================
+# 패키지 관리자 관련
+# ===============================
+# Yarn (Frontend가 있는 경우)
+.yarn/
+.pnp.*
+
+# npm (Frontend가 있는 경우)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===============================
+# Docker 관련
+# ===============================
+# Docker Compose override 파일
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# ===============================
+# 클라우드 관련
+# ===============================
+# AWS
+.aws/
+
+# GCP
+.gcp/
+
+# Azure
+.azure/
+
+# ===============================
+# 개발 도구 관련
+# ===============================
+# JProfiler
+*.jprofiler
+
+# YourKit
+*.yk
+
+# JMeter
+*.jmx.bak
+
+# ===============================
+# 백업 파일
+# ===============================
+*.bak
+*.backup
+*.old
+*.orig
+
+# ===============================
+# 압축 파일 (임시)
+# ===============================
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# ===============================
+# 프로젝트별 추가 설정
+# ===============================
+# Workith Mail 프로젝트 특화 설정
+
+# MinIO 개발용 데이터
+/minio-data/
+
+# 첨부파일 임시 저장소
+/temp-uploads/
+/uploads/
+
+# 메일 템플릿 백업
+/templates/backup/
+
+# 테스트 데이터
+/test-data/
+sample-*.json
+dummy-*.csv
+
+# 성능 테스트 결과
+/performance-results/
+jmeter-results/
+
+# API 문서 생성 파일
+/api-docs/generated/
+
+# 배포 관련 임시 파일
+/deploy/temp/
+release-notes-*.md
+
+# ===============================
+# 추가 예외 설정
+# ===============================
+# 유지해야 할 특정 파일들은 여기에 ! 로 예외 처리
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# ===============================
+# 끝
+# ===============================

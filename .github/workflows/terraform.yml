@@ -1,0 +1,360 @@
+# Workith Mail - Terraform 인프라 배포 워크플로우
+# AWS 인프라 자동 프로비저닝 및 관리
+
+name: 'Terraform Infrastructure'
+
+on:
+  # Terraform 파일 변경시 실행
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'terraform/**'
+  
+  # Pull Request 시 계획만 실행
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'terraform/**'
+  
+  # 수동 실행
+  workflow_dispatch:
+    inputs:
+      terraform_action:
+        description: 'Terraform 작업 선택'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+      environment:
+        description: '대상 환경'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+# 환경 변수
+env:
+  TF_VERSION: '1.6.0'
+  AWS_REGION: ap-northeast-2
+  TF_VAR_aws_region: ap-northeast-2
+
+# 권한 설정
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+jobs:
+  # Terraform 검증
+  terraform-validate:
+    name: 'Terraform 검증'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 'Checkout 코드'
+        uses: actions/checkout@v4
+
+      - name: 'Terraform 설치'
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: 'Terraform 포맷 검사'
+        working-directory: terraform
+        run: terraform fmt -check -recursive
+
+      - name: 'Terraform 초기화'
+        working-directory: terraform
+        run: terraform init -backend=false
+
+      - name: 'Terraform 검증'
+        working-directory: terraform
+        run: terraform validate
+
+      - name: 'tflint 설치 및 실행'
+        working-directory: terraform
+        run: |
+          curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
+          tflint --init
+          tflint
+
+  # Terraform 계획 (Plan)
+  terraform-plan:
+    name: 'Terraform 계획'
+    runs-on: ubuntu-latest
+    needs: terraform-validate
+    if: github.event_name == 'pull_request' || github.event.inputs.terraform_action == 'plan'
+    
+    env:
+      TF_WORKSPACE: ${{ github.event.inputs.environment || 'dev' }}
+    
+    steps:
+      - name: 'Checkout 코드'
+        uses: actions/checkout@v4
+
+      - name: 'AWS 자격 증명 설정'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: 'Terraform 설치'
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: '환경 변수 파일 생성'
+        working-directory: terraform
+        run: |
+          cat > terraform.tfvars << EOF
+          # 기본 설정
+          project_name = "workith-mail"
+          environment = "${{ env.TF_WORKSPACE }}"
+          aws_region = "${{ env.AWS_REGION }}"
+          
+          # 인스턴스 설정
+          instance_type = "t4g.small"
+          key_pair_name = "workith-mail-${{ env.TF_WORKSPACE }}"
+          
+          # 도메인 설정
+          domain_name = "workith.com"
+          subdomain = "${{ env.TF_WORKSPACE }}"
+          
+          # 보안 설정 (임시 - 실제 환경에서는 팀 IP로 변경)
+          allowed_ssh_cidrs = ["0.0.0.0/0"]
+          
+          # 민감한 정보 (GitHub Secrets에서 주입)
+          google_client_id = "${{ secrets.GOOGLE_CLIENT_ID }}"
+          google_client_secret = "${{ secrets.GOOGLE_CLIENT_SECRET }}"
+          jwt_secret = "${{ secrets.JWT_SECRET }}"
+          db_password = "${{ secrets.DB_PASSWORD }}"
+          redis_password = "${{ secrets.REDIS_PASSWORD }}"
+          minio_access_key = "${{ secrets.MINIO_ACCESS_KEY }}"
+          minio_secret_key = "${{ secrets.MINIO_SECRET_KEY }}"
+          grafana_password = "${{ secrets.GRAFANA_PASSWORD }}"
+          EOF
+
+      - name: 'Terraform 초기화'
+        working-directory: terraform
+        run: terraform init
+
+      - name: 'Terraform 계획 생성'
+        working-directory: terraform
+        run: |
+          terraform plan \
+            -var-file="terraform.tfvars" \
+            -out=tfplan \
+            -detailed-exitcode
+        continue-on-error: true
+        id: plan
+
+      - name: '계획 결과 요약'
+        working-directory: terraform
+        run: |
+          echo "## Terraform 계획 결과" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ "${{ steps.plan.outcome }}" = "success" ]; then
+            echo "✅ 계획이 성공적으로 생성되었습니다." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ 계획 생성 중 오류가 발생했습니다." >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 변경 사항" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          terraform show -no-color tfplan | head -50 >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: 'PR 코멘트 작성'
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const planOutput = fs.readFileSync('terraform/tfplan', 'utf8');
+            
+            const output = `## Terraform 계획 결과
+            
+            **환경:** \`${{ env.TF_WORKSPACE }}\`
+            **결과:** ${{ steps.plan.outcome == 'success' && '✅ 성공' || '❌ 실패' }}
+            
+            <details>
+            <summary>계획 상세 내용</summary>
+            
+            \`\`\`
+            ${planOutput.substring(0, 2000)}${planOutput.length > 2000 ? '\n... (생략됨)' : ''}
+            \`\`\`
+            
+            </details>
+            
+            **다음 단계:** 변경사항을 확인한 후 메인 브랜치로 머지하면 자동으로 적용됩니다.
+            `;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: output
+            });
+
+  # Terraform 적용 (Apply)
+  terraform-apply:
+    name: 'Terraform 적용'
+    runs-on: ubuntu-latest
+    needs: terraform-validate
+    if: |
+      (github.ref == 'refs/heads/main' && github.event_name == 'push') ||
+      (github.ref == 'refs/heads/develop' && github.event_name == 'push') ||
+      github.event.inputs.terraform_action == 'apply'
+    environment: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'prod' || 'dev') }}
+    
+    env:
+      TF_WORKSPACE: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'prod' || 'dev') }}
+    
+    steps:
+      - name: 'Checkout 코드'
+        uses: actions/checkout@v4
+
+      - name: 'AWS 자격 증명 설정'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: 'Terraform 설치'
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: '환경 변수 파일 생성'
+        working-directory: terraform
+        run: |
+          cat > terraform.tfvars << EOF
+          # 기본 설정
+          project_name = "workith-mail"
+          environment = "${{ env.TF_WORKSPACE }}"
+          aws_region = "${{ env.AWS_REGION }}"
+          
+          # 인스턴스 설정
+          instance_type = "t4g.small"
+          key_pair_name = "workith-mail-${{ env.TF_WORKSPACE }}"
+          
+          # 도메인 설정
+          domain_name = "workith.com"
+          subdomain = "${{ env.TF_WORKSPACE }}"
+          
+          # 보안 설정
+          allowed_ssh_cidrs = ["0.0.0.0/0"]
+          
+          # 민감한 정보
+          google_client_id = "${{ secrets.GOOGLE_CLIENT_ID }}"
+          google_client_secret = "${{ secrets.GOOGLE_CLIENT_SECRET }}"
+          jwt_secret = "${{ secrets.JWT_SECRET }}"
+          db_password = "${{ secrets.DB_PASSWORD }}"
+          redis_password = "${{ secrets.REDIS_PASSWORD }}"
+          minio_access_key = "${{ secrets.MINIO_ACCESS_KEY }}"
+          minio_secret_key = "${{ secrets.MINIO_SECRET_KEY }}"
+          grafana_password = "${{ secrets.GRAFANA_PASSWORD }}"
+          EOF
+
+      - name: 'Terraform 초기화'
+        working-directory: terraform
+        run: terraform init
+
+      - name: 'Terraform 적용'
+        working-directory: terraform
+        run: |
+          terraform apply \
+            -var-file="terraform.tfvars" \
+            -auto-approve
+        id: apply
+
+      - name: '적용 결과 요약'
+        working-directory: terraform
+        run: |
+          echo "## Terraform 적용 결과" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ 인프라가 성공적으로 배포되었습니다!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 배포된 리소스" >> $GITHUB_STEP_SUMMARY
+          terraform output -json | jq -r 'to_entries[] | "- **\(.key)**: \(.value.value)"' >> $GITHUB_STEP_SUMMARY
+
+      - name: '출력 값 저장'
+        working-directory: terraform
+        run: |
+          terraform output -json > terraform-outputs.json
+          
+          # 주요 정보 추출
+          INSTANCE_IP=$(terraform output -raw instance_public_ip)
+          APP_URL=$(terraform output -raw application_url)
+          SSH_COMMAND=$(terraform output -raw ssh_connection_command)
+          
+          echo "INSTANCE_IP=$INSTANCE_IP" >> $GITHUB_ENV
+          echo "APP_URL=$APP_URL" >> $GITHUB_ENV
+          echo "SSH_COMMAND=$SSH_COMMAND" >> $GITHUB_ENV
+
+      - name: '배포 완료 알림'
+        run: |
+          echo "🎉 ${{ env.TF_WORKSPACE }} 환경 인프라 배포 완료!"
+          echo "🌐 애플리케이션 URL: ${{ env.APP_URL }}"
+          echo "🖥️  서버 IP: ${{ env.INSTANCE_IP }}"
+          echo "🔐 SSH 접속: ${{ env.SSH_COMMAND }}"
+
+  # Terraform 파괴 (Destroy) - 수동 실행만
+  terraform-destroy:
+    name: 'Terraform 파괴'
+    runs-on: ubuntu-latest
+    if: github.event.inputs.terraform_action == 'destroy'
+    environment: ${{ github.event.inputs.environment }}
+    
+    env:
+      TF_WORKSPACE: ${{ github.event.inputs.environment }}
+    
+    steps:
+      - name: '⚠️ 파괴 작업 경고'
+        run: |
+          echo "::warning::이 작업은 모든 인프라를 삭제합니다!"
+          echo "환경: ${{ env.TF_WORKSPACE }}"
+          echo "5초 후 진행됩니다..."
+          sleep 5
+
+      - name: 'Checkout 코드'
+        uses: actions/checkout@v4
+
+      - name: 'AWS 자격 증명 설정'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: 'Terraform 설치'
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: 'Terraform 초기화'
+        working-directory: terraform
+        run: terraform init
+
+      - name: 'Terraform 파괴'
+        working-directory: terraform
+        run: terraform destroy -auto-approve
+
+      - name: '파괴 완료 알림'
+        run: |
+          echo "💥 ${{ env.TF_WORKSPACE }} 환경 인프라가 삭제되었습니다."
+          echo "모든 리소스가 제거되었는지 AWS 콘솔에서 확인해주세요."

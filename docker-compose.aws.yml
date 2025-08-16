@@ -1,0 +1,314 @@
+# Workith Mail - AWS Dev Environment Docker Compose
+# 단일 EC2 t4g.small 인스턴스에서 실행되는 모든 서비스 구성
+# 비용 최적화를 위한 메모리 및 리소스 제한 설정
+
+version: '3.8'
+
+services:
+  # Nginx 리버스 프록시 (SSL 터미네이션 및 로드밸런싱)
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: workith-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - nginx_logs:/var/log/nginx
+    networks:
+      - workith-network
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.2'
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend (React SPA)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: workith-mail-frontend:latest
+    container_name: workith-frontend
+    environment:
+      - VITE_API_BASE_URL=https://dev.workith.com/api/v1
+      - VITE_WS_URL=wss://dev.workith.com/ws
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+          cpus: '0.1'
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Backend (Spring Boot)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: workith-mail-backend:latest
+    container_name: workith-backend
+    environment:
+      # 스프링 프로파일 설정
+      - SPRING_PROFILES_ACTIVE=aws-dev
+      
+      # 데이터베이스 연결 정보
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/mail_db
+      - SPRING_DATASOURCE_USERNAME=mail_user
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-mail_password}
+      
+      # Redis 연결 정보
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD:-mail_redis_password}
+      
+      # JWT 시크릿 키 (환경 변수로 관리)
+      - JWT_SECRET=${JWT_SECRET}
+      
+      # OAuth2 Google 설정
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      
+      # MinIO 연결 정보
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-minioadmin123}
+      - MINIO_BUCKET_NAME=workith-mail-attachments
+      
+      # JVM 메모리 설정 (t4g.small 최적화)
+      - JAVA_OPTS=-Xms256m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200
+    volumes:
+      - backend_logs:/app/logs
+    networks:
+      - workith-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1200M
+          cpus: '1.0'
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+
+  # PostgreSQL 15 데이터베이스
+  postgres:
+    image: postgres:15-alpine
+    container_name: workith-postgres
+    environment:
+      - POSTGRES_DB=mail_db
+      - POSTGRES_USER=mail_user
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-mail_password}
+      - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C
+      # 성능 최적화 설정 (t4g.small 환경)
+      - POSTGRES_SHARED_BUFFERS=128MB
+      - POSTGRES_EFFECTIVE_CACHE_SIZE=512MB
+      - POSTGRES_MAINTENANCE_WORK_MEM=32MB
+      - POSTGRES_CHECKPOINT_COMPLETION_TARGET=0.9
+      - POSTGRES_WAL_BUFFERS=16MB
+      - POSTGRES_DEFAULT_STATISTICS_TARGET=100
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+      - postgres_logs:/var/log/postgresql
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mail_user -d mail_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # Redis 7 (세션 및 캐시)
+  redis:
+    image: redis:7-alpine
+    container_name: workith-redis
+    command: >
+      redis-server 
+      --appendonly yes 
+      --requirepass ${REDIS_PASSWORD:-mail_redis_password}
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+    volumes:
+      - redis_data:/data
+      - redis_logs:/var/log/redis
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # MinIO 객체 스토리지 (파일 첨부)
+  minio:
+    image: minio/minio:latest
+    container_name: workith-minio
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-minioadmin123}
+      # 성능 최적화 설정
+      - MINIO_CACHE_DRIVES=/cache
+      - MINIO_CACHE_EXCLUDE="*.pdf"
+      - MINIO_CACHE_QUOTA=80
+      - MINIO_CACHE_AFTER=0
+      - MINIO_CACHE_WATERMARK_LOW=70
+      - MINIO_CACHE_WATERMARK_HIGH=90
+    volumes:
+      - minio_data:/data
+      - minio_cache:/cache
+      - minio_logs:/var/log/minio
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.4'
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # 개발 환경용 메일 서버 (MailHog)
+  mailhog:
+    image: mailhog/mailhog
+    container_name: workith-mailhog
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 32M
+          cpus: '0.1'
+
+  # 모니터링용 Prometheus (선택적)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: workith-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+    profiles:
+      - monitoring
+
+  # 로그 수집용 Grafana (선택적)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: workith-grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin123}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - workith-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.2'
+    profiles:
+      - monitoring
+
+# 볼륨 정의 (데이터 영속성)
+volumes:
+  # 애플리케이션 데이터
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  minio_data:
+    driver: local
+  minio_cache:
+    driver: local
+  
+  # 로그 데이터 (AWS CloudWatch 연동)
+  nginx_logs:
+    driver: local
+  backend_logs:
+    driver: local
+  postgres_logs:
+    driver: local
+  redis_logs:
+    driver: local
+  minio_logs:
+    driver: local
+  
+  # 모니터링 데이터
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+# 네트워크 정의
+networks:
+  workith-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+    driver_opts:
+      com.docker.network.bridge.name: workith-br0

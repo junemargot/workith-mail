@@ -1,0 +1,368 @@
+/**
+ * MinIO 파일 업로드 메인 컴포넌트
+ * Phase 1 MVP용 드래그 앤 드롭 및 파일 업로드 기능
+ */
+
+import React, { useCallback, useState, useMemo } from 'react';
+import { useDropzone, FileRejection } from 'react-dropzone';
+import { Upload, Plus, AlertCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { cn } from '../../lib/utils';
+import { FileList } from './FileItem';
+import { attachmentApi, fileUploadUtils } from '../../services/api/attachmentApi';
+import type { 
+  FileUploadProps, 
+  FileUploadItem, 
+  UploadStatus,
+  Attachment 
+} from '../../types/attachment';
+import styles from './FileUpload.module.css';
+
+/**
+ * UUIDv7 생성 함수 (간단한 버전)
+ */
+const generateId = (): string => {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+};
+
+/**
+ * FileUpload 메인 컴포넌트
+ */
+export const FileUpload: React.FC<FileUploadProps> = ({
+  onUploadComplete,
+  onUploadError,
+  maxFiles = 5,
+  maxFileSize = 10 * 1024 * 1024, // 10MB
+  acceptedFileTypes,
+  disabled = false,
+  className,
+}) => {
+  // 업로드 파일 목록 상태
+  const [uploadItems, setUploadItems] = useState<FileUploadItem[]>([]);
+  
+  // 업로드 중인 파일 수 계산
+  const uploadingCount = useMemo(() => 
+    uploadItems.filter(item => item.status === 'uploading').length, 
+    [uploadItems]
+  );
+
+  // 완료된 첨부파일 목록
+  const completedAttachments = useMemo(() =>
+    uploadItems
+      .filter(item => item.status === 'success' && item.attachment)
+      .map(item => item.attachment!),
+    [uploadItems]
+  );
+
+  /**
+   * 파일 추가 함수
+   */
+  const addFiles = useCallback((files: File[]) => {
+    const currentFileCount = uploadItems.length;
+    
+    // 최대 파일 수 제한 검사
+    if (currentFileCount + files.length > maxFiles) {
+      toast.error(`최대 ${maxFiles}개까지만 업로드할 수 있습니다.`);
+      return;
+    }
+
+    // 기존 파일명 목록 (중복 검사용)
+    const existingFileNames = uploadItems.map(item => item.file.name);
+
+    const newItems: FileUploadItem[] = files.map(file => {
+      // 파일 크기 검증
+      if (!fileUploadUtils.validateFileSize(file, maxFileSize)) {
+        toast.error(`${file.name}은(는) 파일 크기가 너무 큽니다. (최대: ${Math.round(maxFileSize / 1024 / 1024)}MB)`);
+        return null;
+      }
+
+      // 파일 타입 검증
+      if (!fileUploadUtils.validateFileType(file, acceptedFileTypes)) {
+        toast.error(`${file.name}은(는) 허용되지 않는 파일 형식입니다.`);
+        return null;
+      }
+
+      // 중복 파일명 처리
+      const uniqueFileName = fileUploadUtils.generateUniqueFilename(file.name, existingFileNames);
+      const finalFile = uniqueFileName !== file.name 
+        ? new File([file], uniqueFileName, { type: file.type })
+        : file;
+
+      existingFileNames.push(finalFile.name);
+
+      return {
+        id: generateId(),
+        file: finalFile,
+        status: 'pending' as UploadStatus,
+        progress: 0,
+      };
+    }).filter(Boolean) as FileUploadItem[];
+
+    if (newItems.length > 0) {
+      setUploadItems(prev => [...prev, ...newItems]);
+      // 자동으로 업로드 시작
+      newItems.forEach(item => uploadFile(item));
+    }
+  }, [uploadItems, maxFiles, maxFileSize, acceptedFileTypes]);
+
+  /**
+   * 개별 파일 업로드 함수
+   */
+  const uploadFile = useCallback(async (item: FileUploadItem) => {
+    // 업로드 상태로 변경
+    setUploadItems(prev => 
+      prev.map(i => i.id === item.id ? { ...i, status: 'uploading' } : i)
+    );
+
+    try {
+      const response = await attachmentApi.uploadFile(
+        { file: item.file },
+        (progress) => {
+          // 진행률 업데이트
+          setUploadItems(prev =>
+            prev.map(i => i.id === item.id ? { ...i, progress } : i)
+          );
+        }
+      );
+
+      if (response.success && response.attachment) {
+        // 업로드 성공
+        setUploadItems(prev =>
+          prev.map(i => 
+            i.id === item.id 
+              ? { ...i, status: 'success', progress: 100, attachment: response.attachment }
+              : i
+          )
+        );
+        
+        toast.success(`${item.file.name} 업로드 완료`);
+      } else {
+        // 업로드 실패
+        const errorMessage = response.message || '업로드에 실패했습니다.';
+        setUploadItems(prev =>
+          prev.map(i => 
+            i.id === item.id 
+              ? { ...i, status: 'error', error: errorMessage }
+              : i
+          )
+        );
+        
+        toast.error(`${item.file.name} 업로드 실패: ${errorMessage}`);
+        onUploadError?.(errorMessage);
+      }
+    } catch (error: any) {
+      const errorMessage = error.message || '업로드 중 오류가 발생했습니다.';
+      
+      setUploadItems(prev =>
+        prev.map(i => 
+          i.id === item.id 
+            ? { ...i, status: 'error', error: errorMessage }
+            : i
+        )
+      );
+      
+      toast.error(`${item.file.name} 업로드 실패: ${errorMessage}`);
+      onUploadError?.(errorMessage);
+    }
+  }, [onUploadError]);
+
+  /**
+   * 파일 제거 함수
+   */
+  const removeFile = useCallback((id: string) => {
+    setUploadItems(prev => prev.filter(item => item.id !== id));
+  }, []);
+
+  /**
+   * 파일 재시도 함수
+   */
+  const retryFile = useCallback((id: string) => {
+    const item = uploadItems.find(i => i.id === id);
+    if (item && item.status === 'error') {
+      uploadFile(item);
+    }
+  }, [uploadItems, uploadFile]);
+
+  /**
+   * 드롭존 설정
+   */
+  const onDrop = useCallback((acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
+    // 거부된 파일들에 대한 에러 메시지
+    rejectedFiles.forEach(rejection => {
+      const { file, errors } = rejection;
+      errors.forEach(error => {
+        switch (error.code) {
+          case 'file-too-large':
+            toast.error(`${file.name}은(는) 파일 크기가 너무 큽니다.`);
+            break;
+          case 'file-invalid-type':
+            toast.error(`${file.name}은(는) 허용되지 않는 파일 형식입니다.`);
+            break;
+          case 'too-many-files':
+            toast.error(`최대 ${maxFiles}개까지만 선택할 수 있습니다.`);
+            break;
+          default:
+            toast.error(`${file.name}: ${error.message}`);
+        }
+      });
+    });
+
+    // 허용된 파일들 추가
+    if (acceptedFiles.length > 0) {
+      addFiles(acceptedFiles);
+    }
+  }, [addFiles, maxFiles]);
+
+  /**
+   * react-dropzone 훅
+   */
+  const {
+    getRootProps,
+    getInputProps,
+    isDragActive,
+    isDragAccept,
+    isDragReject,
+    open
+  } = useDropzone({
+    onDrop,
+    accept: acceptedFileTypes ? 
+      acceptedFileTypes.reduce((acc, type) => ({ ...acc, [type]: [] }), {}) : 
+      undefined,
+    maxSize: maxFileSize,
+    maxFiles: maxFiles - uploadItems.length,
+    disabled: disabled || uploadingCount > 0,
+    noClick: true, // 클릭 비활성화 (버튼으로만 파일 선택)
+  });
+
+  /**
+   * 드롭존 스타일 클래스 계산
+   */
+  const dropzoneClassName = cn(
+    styles.dropzone,
+    {
+      [styles.dragActive]: isDragActive && isDragAccept,
+      [styles.dragOver]: isDragActive,
+      [styles.error]: isDragReject,
+      [styles.disabled]: disabled || uploadingCount > 0,
+    },
+    className
+  );
+
+  /**
+   * 이전 완료 개수 추적을 위한 ref
+   */
+  const prevCompletedCountRef = React.useRef(0);
+  
+  /**
+   * 업로드 완료 효과
+   */
+  React.useEffect(() => {
+    // 새로 완료된 첨부파일만 처리
+    if (completedAttachments.length > prevCompletedCountRef.current && uploadingCount === 0) {
+      const newAttachments = completedAttachments.slice(prevCompletedCountRef.current);
+      if (newAttachments.length > 0) {
+        onUploadComplete?.(newAttachments);
+        prevCompletedCountRef.current = completedAttachments.length;
+      }
+    }
+  }, [completedAttachments, uploadingCount, onUploadComplete]);
+
+  return (
+    <div className="w-full">
+      {/* 드래그 앤 드롭 영역 */}
+      <div {...getRootProps()} className={dropzoneClassName}>
+        <input {...getInputProps()} className={styles.fileInput} />
+        
+        <div className={styles.dropzoneContent}>
+          {/* 업로드 아이콘 */}
+          <Upload className={styles.uploadIcon} />
+          
+          {/* 안내 텍스트 */}
+          <div className="text-center">
+            <p className={styles.uploadText}>
+              {isDragActive 
+                ? '파일을 여기에 놓으세요' 
+                : '파일을 드래그하거나 버튼을 클릭하세요'
+              }
+            </p>
+            <p className={styles.uploadSubtext}>
+              최대 {maxFiles}개, 개당 {Math.round(maxFileSize / 1024 / 1024)}MB까지 업로드 가능
+              {acceptedFileTypes && acceptedFileTypes.length > 0 && (
+                <span className="block mt-1">
+                  허용 형식: {acceptedFileTypes.join(', ')}
+                </span>
+              )}
+            </p>
+          </div>
+
+          {/* 파일 선택 버튼 */}
+          <button
+            type="button"
+            onClick={open}
+            disabled={disabled || uploadingCount > 0 || uploadItems.length >= maxFiles}
+            className={styles.uploadButton}
+          >
+            <Plus className="w-4 h-4" />
+            파일 선택
+          </button>
+        </div>
+      </div>
+
+      {/* 업로드 진행 상태 */}
+      {uploadingCount > 0 && (
+        <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="flex items-center gap-2 text-blue-700">
+            <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm font-medium">
+              {uploadingCount}개 파일 업로드 중...
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* 파일 목록 */}
+      {uploadItems.length > 0 && (
+        <div className={cn(styles.fileListContainer, 'mt-6')}>
+          <FileList
+            items={uploadItems}
+            onRemove={removeFile}
+            onRetry={retryFile}
+            className={styles.fileList}
+          />
+        </div>
+      )}
+
+      {/* 업로드 통계 */}
+      {uploadItems.length > 0 && (
+        <div className={styles.uploadStats}>
+          <span>
+            총 {uploadItems.length}개 파일
+          </span>
+          <span>
+            완료: {uploadItems.filter(item => item.status === 'success').length}개 | 
+            실패: {uploadItems.filter(item => item.status === 'error').length}개
+          </span>
+        </div>
+      )}
+
+      {/* 에러 상태 안내 */}
+      {uploadItems.some(item => item.status === 'error') && (
+        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="flex items-start gap-2 text-red-700">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium">
+                일부 파일 업로드에 실패했습니다
+              </p>
+              <p className="text-xs mt-1">
+                실패한 파일의 재시도 버튼을 클릭하거나 파일을 다시 추가해주세요.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FileUpload;
