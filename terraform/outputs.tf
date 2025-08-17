@@ -54,6 +54,22 @@ output "ssh_security_group_id" {
   value       = module.security_groups.ssh_security_group_id
 }
 
+# ECR 레지스트리 정보
+output "ecr_backend_repository_url" {
+  description = "Backend ECR 저장소 URL"
+  value       = module.ecr.backend_repository_url
+}
+
+output "ecr_frontend_repository_url" {
+  description = "Frontend ECR 저장소 URL"
+  value       = module.ecr.frontend_repository_url
+}
+
+output "ecr_registry_id" {
+  description = "ECR 레지스트리 ID"
+  value       = module.ecr.registry_id
+}
+
 # DNS 정보
 output "application_url" {
   description = "애플리케이션 접근 URL"
