@@ -252,7 +252,7 @@ import type {
   MessageDto,
   AttachmentDto,
   SendMessageRequest,
-  ReplyRequest,
-  ForwardRequest,
+  // ReplyRequest, // 현재 사용되지 않음
+  // ForwardRequest, // 현재 사용되지 않음
   PageResponse
 } from './models'

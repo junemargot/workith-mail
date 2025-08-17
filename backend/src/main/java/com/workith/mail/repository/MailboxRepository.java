@@ -28,7 +28,7 @@ public interface MailboxRepository extends JpaRepository<Mailbox, UUID> {
     @Query("SELECT m FROM Mailbox m WHERE m.user.id = :userId AND m.type = :type")
     Optional<Mailbox> findUserMailboxByType(@Param("userId") UUID userId, @Param("type") MailboxType type);
 
-    @Query("SELECT SUM(m.messageCount) FROM Mailbox m WHERE m.user.id = :userId")
+    @Query("SELECT SUM(m.totalCount) FROM Mailbox m WHERE m.user.id = :userId")
     Long getTotalMessageCountByUserId(@Param("userId") UUID userId);
 
     @Query("SELECT SUM(m.unreadCount) FROM Mailbox m WHERE m.user.id = :userId")

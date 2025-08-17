@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { typedApi, type MessageDto, type MailboxDto } from '../services/typedApiClient'
+import { type MailboxDto, type MessageDto, typedApi } from '../services/typedApiClient'
+import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 // 백엔드 MessageDto를 기반으로 한 Message 타입 (호환성 유지)
 export interface Message {
@@ -167,29 +168,30 @@ export const useMailStore = create<MailStore>((set, get) => ({
         id: mailbox.id,
         name: mailbox.name,
         type: mailbox.type,
-        messageCount: mailbox.messageCount, // 백엔드 필드명과 일치
-        totalCount: mailbox.messageCount, // 호환성을 위해 totalCount도 설정
+        messageCount: mailbox.totalCount, // 백엔드 필드명 totalCount 사용
+        totalCount: mailbox.totalCount, // 표준 필드명
         unreadCount: mailbox.unreadCount,
         userId: mailbox.userId,
         parentId: mailbox.parentId,
-        children: mailbox.children?.map(child => ({
+        children: mailbox.children?.map((child) => ({
           id: child.id,
           name: child.name,
           type: child.type,
-          messageCount: child.messageCount, // 백엔드 필드명과 일치
-          totalCount: child.messageCount, // 호환성을 위해 totalCount도 설정
+          messageCount: child.totalCount, // 백엔드 필드명 totalCount 사용
+          totalCount: child.totalCount, // 표준 필드명
           unreadCount: child.unreadCount,
           userId: child.userId,
-          parentId: child.parentId
-        }))
+          parentId: child.parentId,
+        })),
       }))
       set({
         mailboxes,
         isLoading: false,
       })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'fetchMailboxes')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
     }
@@ -231,7 +233,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
         size: msg.sizeBytes,
         sizeBytes: msg.sizeBytes,
         createdAt: msg.createdAt,
-        updatedAt: msg.updatedAt
+        updatedAt: msg.updatedAt,
       }))
 
       set({
@@ -244,9 +246,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
         },
         isLoading: false,
       })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'fetchMessages')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
     }
@@ -295,9 +298,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
     try {
       await typedApi.mail.sendMessage(message)
       set({ isLoading: false })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'sendMessage')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
       throw error
@@ -310,9 +314,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
     try {
       await typedApi.mail.replyToMessage(reply)
       set({ isLoading: false })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'replyToMessage')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
       throw error
@@ -325,9 +330,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
     try {
       await typedApi.mail.replyAllToMessage(reply)
       set({ isLoading: false })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'replyAllToMessage')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
       throw error
@@ -340,9 +346,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
     try {
       await typedApi.mail.forwardMessage(forward)
       set({ isLoading: false })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'forwardMessage')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
       throw error
@@ -355,9 +362,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
     try {
       await typedApi.mail.saveDraft(message)
       set({ isLoading: false })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'saveDraft')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
       throw error
@@ -366,7 +374,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
   selectMessage: async (messageId: string) => {
     set({ isLoading: true, error: null })
-    
+
     try {
       const messageData = await typedApi.mail.getMessage(messageId)
       // MessageDto를 Message로 변환
@@ -397,7 +405,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
         size: messageData.sizeBytes,
         sizeBytes: messageData.sizeBytes,
         createdAt: messageData.createdAt,
-        updatedAt: messageData.updatedAt
+        updatedAt: messageData.updatedAt,
       }
       set({ selectedMessage, isLoading: false })
 
@@ -405,10 +413,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
       if (!selectedMessage.isRead) {
         await get().markAsRead(messageId)
       }
-    } catch (error: any) {
-      set({ 
-        error: typedApi.helper.handleError(error),
-        isLoading: false 
+    } catch (error) {
+      logError(error, 'selectMessage')
+      set({
+        error: extractErrorMessage(error),
+        isLoading: false,
       })
     }
   },
@@ -425,8 +434,9 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
       // 메일함의 읽지 않은 개수 업데이트
       get().fetchMailboxes()
-    } catch (error: any) {
-      set({ error: typedApi.helper.handleError(error) })
+    } catch (error) {
+      logError(error, 'markAsRead')
+      set({ error: extractErrorMessage(error) })
     }
   },
 
@@ -440,8 +450,9 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
       set({ messages })
       get().fetchMailboxes()
-    } catch (error: any) {
-      set({ error: typedApi.helper.handleError(error) })
+    } catch (error) {
+      logError(error, 'markAsUnread')
+      set({ error: extractErrorMessage(error) })
     }
   },
 
@@ -457,8 +468,9 @@ export const useMailStore = create<MailStore>((set, get) => ({
       )
 
       set({ messages })
-    } catch (error: any) {
-      set({ error: typedApi.helper.handleError(error) })
+    } catch (error) {
+      logError(error, 'toggleStar')
+      set({ error: extractErrorMessage(error) })
     }
   },
 
@@ -470,8 +482,9 @@ export const useMailStore = create<MailStore>((set, get) => ({
       set({ messages })
 
       get().fetchMailboxes()
-    } catch (error: any) {
-      set({ error: typedApi.helper.handleError(error) })
+    } catch (error) {
+      logError(error, 'deleteMessage')
+      set({ error: extractErrorMessage(error) })
     }
   },
 
@@ -509,7 +522,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
         size: msg.sizeBytes,
         sizeBytes: msg.sizeBytes,
         createdAt: msg.createdAt,
-        updatedAt: msg.updatedAt
+        updatedAt: msg.updatedAt,
       }))
 
       set({
@@ -522,9 +535,10 @@ export const useMailStore = create<MailStore>((set, get) => ({
         },
         isLoading: false,
       })
-    } catch (error: any) {
+    } catch (error) {
+      logError(error, 'searchMessages')
       set({
-        error: typedApi.helper.handleError(error),
+        error: extractErrorMessage(error),
         isLoading: false,
       })
     }

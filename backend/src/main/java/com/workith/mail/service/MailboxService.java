@@ -5,6 +5,7 @@ import com.workith.mail.domain.entity.User;
 import com.workith.mail.domain.enums.MailboxType;
 import com.workith.mail.dto.MailboxDto;
 import com.workith.mail.repository.MailboxRepository;
+import com.workith.mail.repository.MessageRepository;
 import com.workith.mail.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +24,13 @@ public class MailboxService {
 
     private final MailboxRepository mailboxRepository;
     private final UserRepository userRepository;
+    private final MessageRepository messageRepository;
 
     @Autowired
-    public MailboxService(MailboxRepository mailboxRepository, UserRepository userRepository) {
+    public MailboxService(MailboxRepository mailboxRepository, UserRepository userRepository, MessageRepository messageRepository) {
         this.mailboxRepository = mailboxRepository;
         this.userRepository = userRepository;
+        this.messageRepository = messageRepository;
     }
 
     /**
@@ -38,10 +41,32 @@ public class MailboxService {
         List<MailboxDto.Response> result = new ArrayList<>();
 
         for (Mailbox mailbox : rootMailboxes) {
-            result.add(toDto(mailbox, true));
+            MailboxDto.Response dto = toDto(mailbox, true);
+            // 실시간으로 메시지 개수 계산
+            updateMailboxCounts(dto);
+            result.add(dto);
         }
 
         return result;
+    }
+    
+    /**
+     * 메일함의 메시지 개수를 실시간으로 업데이트
+     */
+    private void updateMailboxCounts(MailboxDto.Response dto) {
+        // 메시지 개수 실시간 계산
+        long totalCount = messageRepository.countMessagesByMailboxId(dto.getId());
+        long unreadCount = messageRepository.countUnreadMessagesByMailboxId(dto.getId());
+        
+        dto.setTotalCount((int) totalCount);
+        dto.setUnreadCount((int) unreadCount);
+        
+        // 재귀적으로 하위 메일함도 업데이트
+        if (dto.getChildren() != null) {
+            for (MailboxDto.Response child : dto.getChildren()) {
+                updateMailboxCounts(child);
+            }
+        }
     }
 
     /**
@@ -91,7 +116,7 @@ public class MailboxService {
                 .type(request.getType())
                 .parent(parent)
                 .sortOrder(request.getSortOrder())
-                .messageCount(0)
+                .totalCount(0)
                 .unreadCount(0)
                 .build();
 
@@ -162,7 +187,7 @@ public class MailboxService {
         }
 
         // 메시지가 있는 메일함은 삭제 불가
-        if (mailbox.getMessageCount() > 0) {
+        if (mailbox.getTotalCount() > 0) {
             throw new IllegalArgumentException("메시지가 있는 메일함은 삭제할 수 없습니다");
         }
 
@@ -200,7 +225,7 @@ public class MailboxService {
                     .name("받은메일함")
                     .type(MailboxType.INBOX)
                     .sortOrder(1)
-                    .messageCount(0)
+                    .totalCount(0)
                     .unreadCount(0)
                     .build();
             mailboxesToCreate.add(inbox);
@@ -213,7 +238,7 @@ public class MailboxService {
                     .name("보낸메일함")
                     .type(MailboxType.SENT)
                     .sortOrder(2)
-                    .messageCount(0)
+                    .totalCount(0)
                     .unreadCount(0)
                     .build();
             mailboxesToCreate.add(sent);
@@ -226,7 +251,7 @@ public class MailboxService {
                     .name("임시보관함")
                     .type(MailboxType.DRAFTS)
                     .sortOrder(3)
-                    .messageCount(0)
+                    .totalCount(0)
                     .unreadCount(0)
                     .build();
             mailboxesToCreate.add(drafts);
@@ -239,7 +264,7 @@ public class MailboxService {
                     .name("휴지통")
                     .type(MailboxType.TRASH)
                     .sortOrder(4)
-                    .messageCount(0)
+                    .totalCount(0)
                     .unreadCount(0)
                     .build();
             mailboxesToCreate.add(trash);
@@ -281,7 +306,7 @@ public class MailboxService {
         dto.setName(mailbox.getName());
         dto.setType(mailbox.getType());
         dto.setParentId(mailbox.getParent() != null ? mailbox.getParent().getId() : null);
-        dto.setMessageCount(mailbox.getMessageCount());
+        dto.setTotalCount(mailbox.getTotalCount());
         dto.setUnreadCount(mailbox.getUnreadCount());
         dto.setSortOrder(mailbox.getSortOrder());
         dto.setCreatedAt(mailbox.getCreatedAt());

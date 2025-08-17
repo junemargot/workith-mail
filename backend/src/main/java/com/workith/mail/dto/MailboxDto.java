@@ -42,7 +42,7 @@ public class MailboxDto {
         private String name;
         private MailboxType type;
         private UUID parentId;
-        private Integer messageCount;
+        private Integer totalCount;
         private Integer unreadCount;
         private Integer sortOrder;
         private LocalDateTime createdAt;
@@ -68,8 +68,10 @@ public class MailboxDto {
         public UUID getParentId() { return parentId; }
         public void setParentId(UUID parentId) { this.parentId = parentId; }
 
-        public Integer getMessageCount() { return messageCount; }
-        public void setMessageCount(Integer messageCount) { this.messageCount = messageCount; }
+        public Integer getTotalCount() { return totalCount; }
+        public void setTotalCount(Integer totalCount) { 
+            this.totalCount = totalCount;
+        }
 
         public Integer getUnreadCount() { return unreadCount; }
         public void setUnreadCount(Integer unreadCount) { this.unreadCount = unreadCount; }

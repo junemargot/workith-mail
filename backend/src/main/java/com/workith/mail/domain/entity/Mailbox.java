@@ -31,9 +31,9 @@ public class Mailbox extends BaseEntity {
     @JoinColumn(name = "parent_id")
     private Mailbox parent;
 
-    @Column(name = "message_count", nullable = false)
+    @Column(name = "total_count", nullable = false)
     @Builder.Default
-    private Integer messageCount = 0;
+    private Integer totalCount = 0;
 
     @Column(name = "unread_count", nullable = false)
     @Builder.Default
@@ -73,13 +73,13 @@ public class Mailbox extends BaseEntity {
         return parent.getFullPath() + "/" + name;
     }
 
-    public void incrementMessageCount() {
-        this.messageCount++;
+    public void incrementTotalCount() {
+        this.totalCount++;
     }
 
-    public void decrementMessageCount() {
-        if (this.messageCount > 0) {
-            this.messageCount--;
+    public void decrementTotalCount() {
+        if (this.totalCount > 0) {
+            this.totalCount--;
         }
     }
 

@@ -119,6 +119,30 @@ docker-compose logs -f minio
 docker-compose exec minio mc admin info local
 ```
 
+### Terraform Infrastructure
+
+```bash
+# Initialize Terraform
+terraform init
+
+# Plan changes
+terraform plan
+
+# Apply changes
+terraform apply
+
+# View outputs
+terraform output
+
+# SSH to EC2 instance
+ssh -i ~/.ssh/workith-mail-dev.pem ec2-user@43.200.102.221
+# or using domain
+ssh -i ~/.ssh/workith-mail-dev.pem ec2-user@dev.workith.com
+
+# Check EC2 instance status
+aws ec2 describe-instances --instance-ids i-08379bd94005f2b90 --region ap-northeast-2
+```
+
 ### Database Management
 
 ```bash
@@ -269,12 +293,60 @@ Base URL: `http://localhost:8080/api/v1`
 - Async processing for email sending
 - Connection pooling for database connections
 
+## Reference for development
+
+### Common Rules
+
+- Korean comment on the code abundantly
+- Linter, formatter rules
+- dev, prod environment properly distinguished
+- The API schema between the backend and the front end is being unified in the Open API standard.
+
+### Backend Rules
+
+- Use gradle
+
+### Frontend Rules
+
+- The frontend server port is always 3001. If you are in use, kill the 3001 process and run it again
+- Use Typescript
+- Use Pnpm
+- Use uuidV7
+- Use Lucid icon
+- Don't use "any" type in frontend
+
+## Deployed Infrastructure
+
+### AWS Resources (Development Environment)
+- **EC2 Instance**: `i-08379bd94005f2b90` (t4g.small, ARM-based)
+- **Public IP**: `43.200.102.221`
+- **Domain**: `dev.workith.com`
+- **VPC**: `vpc-0cf549b5ba00bb1cf` (10.0.0.0/16)
+- **Region**: `ap-northeast-2` (Seoul)
+
+### Service URLs
+- **Application**: https://dev.workith.com
+- **MailHog UI**: http://43.200.102.221:8025
+- **MinIO Console**: http://43.200.102.221:9001
+- **Swagger API Docs**: https://dev.workith.com/swagger-ui.html
+
+### Cost Optimization
+- **Auto-shutdown**: Weekdays 09:00-19:00 KST only
+- **Lambda Scheduler**: Automatic start/stop
+- **Estimated Cost**: ~$12-15/month (weekday operation)
+
 ## Known Issues & TODOs
+
+### Current Deployment Issues
+- **EventBridge Cron Expression**: Invalid cron format for Lambda scheduler (needs fixing)
+- **SNS Topic**: Disabled due to insufficient permissions (CloudWatch alarms unavailable)
+- **DLM Backup Policy**: Disabled due to insufficient permissions (manual backups required)
+- **DynamoDB State Lock**: Not configured due to permissions (single developer environment OK)
 
 ### Phase 1 MVP
 
 - AWS SES integration for email delivery (포트 25 제한 우회)
-- MinIO-based file attachment system (완료 예정)
+- MinIO-based file attachment system
 - Search is basic SQL-based (Elasticsearch in Phase 2)
 - Mobile app not included (Phase 2)
 
@@ -287,15 +359,3 @@ Base URL: `http://localhost:8080/api/v1`
 - Mobile applications (Flutter)
 - Production Kubernetes deployment
 - MinIO intelligent tiering and advanced features
-
-- 코드에 한글 주석을 풍부하게 달기
-- 린터, 포매터 설정
-- java: gradle 선호
-- typescript 선호
-- pnpm 선호
-- uuidV7 선호
-- 아이콘은 lucid
-- dev, prd 환경 제대로 구분하기
-- fe에서 api 호출 시, typedApiClient를 사용하여 axios interceptor로 통신
-
-- 프론트엔드 서버 포트는 항상 3001로. 사용중이면 3001 사용하는 프로세스를 죽이고 다시 실행
