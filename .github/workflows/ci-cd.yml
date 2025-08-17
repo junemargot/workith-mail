@@ -115,7 +115,7 @@ jobs:
           distribution: ${{ env.JAVA_DISTRIBUTION }}
 
       - name: 'Gradle 캐시 설정'
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
@@ -142,13 +142,13 @@ jobs:
 
       - name: '테스트 결과 업로드'
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: backend-test-results
           path: backend/build/reports/tests/
 
       - name: 'JAR 파일 업로드'
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: backend-jar
           path: backend/build/libs/*.jar
@@ -175,7 +175,7 @@ jobs:
           version: latest
 
       - name: '의존성 캐시 설정'
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.pnpm-store
           key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
@@ -207,7 +207,7 @@ jobs:
           VITE_WS_URL: wss://dev.workith.com/ws
 
       - name: '빌드 결과 업로드'
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: frontend-build
           path: frontend/dist/
