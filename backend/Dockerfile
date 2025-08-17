@@ -32,8 +32,9 @@ ENV JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC"
 
 # 애플리케이션 사용자 생성 (보안 강화)
 # Debian/Ubuntu 기반 이미지용 명령어 사용
-RUN groupadd -g 1000 workith && \
-    useradd -u 1000 -g workith -m -s /bin/bash workith
+# GID/UID가 이미 존재할 수 있으므로 -f 옵션 사용
+RUN groupadd -f -g 1000 workith && \
+    useradd -u 1000 -g workith -m -s /bin/bash workith || true
 
 # 작업 디렉토리 설정
 WORKDIR /app
