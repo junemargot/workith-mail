@@ -432,19 +432,21 @@ export const useMailStore = create<MailStore>((set, get) => ({
         msg.id === messageId ? { ...msg, isRead: true } : msg
       )
 
-      // 메일함의 읽지 않은 개수를 로컬에서 업데이트
-      const message = get().messages.find((m) => m.id === messageId)
-      if (message && !message.isRead) {
-        const mailboxes = get().mailboxes.map((mailbox) => {
-          if (mailbox.id === message.mailboxId) {
-            return { ...mailbox, unreadCount: Math.max(0, mailbox.unreadCount - 1) }
+      // 메일함의 읽지 않은 개수를 로컬에서 직접 업데이트
+      const mailboxes = get().mailboxes.map((mailbox) => {
+        const messageInMailbox = messages.find(
+          (msg) => msg.mailboxId === mailbox.id && msg.id === messageId
+        )
+        if (messageInMailbox) {
+          return {
+            ...mailbox,
+            unreadCount: Math.max(0, mailbox.unreadCount - 1),
           }
-          return mailbox
-        })
-        set({ messages, mailboxes })
-      } else {
-        set({ messages })
-      }
+        }
+        return mailbox
+      })
+
+      set({ messages, mailboxes })
     } catch (error) {
       logError(error, 'markAsRead')
       set({ error: extractErrorMessage(error) })
@@ -459,19 +461,21 @@ export const useMailStore = create<MailStore>((set, get) => ({
         msg.id === messageId ? { ...msg, isRead: false } : msg
       )
 
-      // 메일함의 읽지 않은 개수를 로컬에서 업데이트
-      const message = get().messages.find((m) => m.id === messageId)
-      if (message && message.isRead) {
-        const mailboxes = get().mailboxes.map((mailbox) => {
-          if (mailbox.id === message.mailboxId) {
-            return { ...mailbox, unreadCount: mailbox.unreadCount + 1 }
+      // 메일함의 읽지 않은 개수를 로컬에서 직접 업데이트
+      const mailboxes = get().mailboxes.map((mailbox) => {
+        const messageInMailbox = messages.find(
+          (msg) => msg.mailboxId === mailbox.id && msg.id === messageId
+        )
+        if (messageInMailbox) {
+          return {
+            ...mailbox,
+            unreadCount: mailbox.unreadCount + 1,
           }
-          return mailbox
-        })
-        set({ messages, mailboxes })
-      } else {
-        set({ messages })
-      }
+        }
+        return mailbox
+      })
+
+      set({ messages, mailboxes })
     } catch (error) {
       logError(error, 'markAsUnread')
       set({ error: extractErrorMessage(error) })
@@ -503,26 +507,22 @@ export const useMailStore = create<MailStore>((set, get) => ({
       const deletedMessage = get().messages.find((msg) => msg.id === messageId)
       const messages = get().messages.filter((msg) => msg.id !== messageId)
 
-      // 메일함 카운트를 로컬에서 업데이트
-      const deletedMessage = get().messages.find((m) => m.id === messageId)
-      if (deletedMessage) {
-        const mailboxes = get().mailboxes.map((mailbox) => {
-          if (mailbox.id === deletedMessage.mailboxId) {
-            return {
-              ...mailbox,
-              messageCount: Math.max(0, mailbox.messageCount - 1),
-              totalCount: Math.max(0, mailbox.totalCount - 1),
-              unreadCount: deletedMessage.isRead
-                ? mailbox.unreadCount
-                : Math.max(0, mailbox.unreadCount - 1),
-            }
+      // 메일함의 메시지 개수를 로컬에서 직접 업데이트
+      const mailboxes = get().mailboxes.map((mailbox) => {
+        if (deletedMessage && deletedMessage.mailboxId === mailbox.id) {
+          return {
+            ...mailbox,
+            messageCount: Math.max(0, mailbox.messageCount - 1),
+            totalCount: Math.max(0, mailbox.totalCount - 1),
+            unreadCount: deletedMessage.isRead
+              ? mailbox.unreadCount
+              : Math.max(0, mailbox.unreadCount - 1),
           }
-          return mailbox
-        })
-        set({ messages, mailboxes })
-      } else {
-        set({ messages })
-      }
+        }
+        return mailbox
+      })
+
+      set({ messages, mailboxes })
     } catch (error) {
       logError(error, 'deleteMessage')
       set({ error: extractErrorMessage(error) })
