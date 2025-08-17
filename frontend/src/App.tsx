@@ -1,16 +1,15 @@
-// Testing pnpm hook
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 // Components
 import LoadingSpinner from './components/ui/LoadingSpinner'
+import AuthCallbackPage from './pages/AuthCallbackPage'
 import ComposePage from './pages/ComposePage'
 import DashboardPage from './pages/DashboardPage'
 import FiltersPage from './pages/FiltersPage'
 // Pages
 import LoginPage from './pages/LoginPage'
-import AuthCallbackPage from './pages/AuthCallbackPage'
 import MailboxPage from './pages/MailboxPage'
 import MessageDetailPage from './pages/MessageDetailPage'
 import NotificationsPage from './pages/NotificationsPage'
@@ -46,12 +45,17 @@ function App() {
     authInitialized,
     isLoading,
     isAuthenticated,
-    hasUser: !!user
+    hasUser: !!user,
   })
 
   // 인증 초기화 중이거나 로딩 중일 때 로딩 스피너 표시
   if (!authInitialized || isLoading) {
-    console.log('[App] Showing loading spinner - authInitialized:', authInitialized, 'isLoading:', isLoading)
+    console.log(
+      '[App] Showing loading spinner - authInitialized:',
+      authInitialized,
+      'isLoading:',
+      isLoading
+    )
     return (
       <div className="flex min-h-screen items-center justify-center">
         <LoadingSpinner size="large" />
