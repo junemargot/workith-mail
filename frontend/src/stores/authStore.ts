@@ -64,7 +64,7 @@ export const useAuthStore = create<AuthStore>()(
             expiresIn: tokenData.expiresIn,
           })
 
-          // 2. 토큰을 임시로 state에 설정 (사용자 정보 조회를 위해)
+          // 2. 토큰을 state에 설정하고 localStorage에 저장 대기
           set({
             token: tokenData.accessToken,
             refreshToken: tokenData.refreshToken,
@@ -73,13 +73,16 @@ export const useAuthStore = create<AuthStore>()(
             error: null,
           })
 
-          // 3. 설정된 토큰으로 사용자 정보 조회
+          // 3. state 업데이트가 완료되도록 짧은 대기
+          await new Promise(resolve => setTimeout(resolve, 100))
+
+          // 4. 설정된 토큰으로 사용자 정보 조회
           console.log('[Mock Login] Fetching user info from /auth/me...')
           const userData = await api.auth.getMe()
 
           console.log('[Mock Login] User data received:', userData)
 
-          // 4. 토큰과 사용자 정보 모두 포함하여 최종 상태 업데이트
+          // 5. 토큰과 사용자 정보 모두 포함하여 최종 상태 업데이트
           set({
             user: userData,
             token: tokenData.accessToken,

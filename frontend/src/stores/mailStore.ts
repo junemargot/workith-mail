@@ -431,10 +431,19 @@ export const useMailStore = create<MailStore>((set, get) => ({
         msg.id === messageId ? { ...msg, isRead: true } : msg
       )
 
-      set({ messages })
+      // 메일함의 읽지 않은 개수를 로컬에서 직접 업데이트
+      const mailboxes = get().mailboxes.map((mailbox) => {
+        const messageInMailbox = messages.find(msg => msg.mailboxId === mailbox.id && msg.id === messageId)
+        if (messageInMailbox) {
+          return {
+            ...mailbox,
+            unreadCount: Math.max(0, mailbox.unreadCount - 1)
+          }
+        }
+        return mailbox
+      })
 
-      // 메일함의 읽지 않은 개수 업데이트
-      get().fetchMailboxes()
+      set({ messages, mailboxes })
     } catch (error) {
       logError(error, 'markAsRead')
       set({ error: extractErrorMessage(error) })
@@ -449,8 +458,19 @@ export const useMailStore = create<MailStore>((set, get) => ({
         msg.id === messageId ? { ...msg, isRead: false } : msg
       )
 
-      set({ messages })
-      get().fetchMailboxes()
+      // 메일함의 읽지 않은 개수를 로컬에서 직접 업데이트
+      const mailboxes = get().mailboxes.map((mailbox) => {
+        const messageInMailbox = messages.find(msg => msg.mailboxId === mailbox.id && msg.id === messageId)
+        if (messageInMailbox) {
+          return {
+            ...mailbox,
+            unreadCount: mailbox.unreadCount + 1
+          }
+        }
+        return mailbox
+      })
+
+      set({ messages, mailboxes })
     } catch (error) {
       logError(error, 'markAsUnread')
       set({ error: extractErrorMessage(error) })
@@ -479,10 +499,23 @@ export const useMailStore = create<MailStore>((set, get) => ({
     try {
       await api.mail.deleteMessage(messageId)
 
+      const deletedMessage = get().messages.find((msg) => msg.id === messageId)
       const messages = get().messages.filter((msg) => msg.id !== messageId)
-      set({ messages })
+      
+      // 메일함의 메시지 개수를 로컬에서 직접 업데이트
+      const mailboxes = get().mailboxes.map((mailbox) => {
+        if (deletedMessage && deletedMessage.mailboxId === mailbox.id) {
+          return {
+            ...mailbox,
+            messageCount: Math.max(0, mailbox.messageCount - 1),
+            totalCount: Math.max(0, mailbox.totalCount - 1),
+            unreadCount: deletedMessage.isRead ? mailbox.unreadCount : Math.max(0, mailbox.unreadCount - 1)
+          }
+        }
+        return mailbox
+      })
 
-      get().fetchMailboxes()
+      set({ messages, mailboxes })
     } catch (error) {
       logError(error, 'deleteMessage')
       set({ error: extractErrorMessage(error) })

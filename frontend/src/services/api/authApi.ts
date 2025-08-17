@@ -42,7 +42,11 @@ class AuthApiService {
    */
   initiateGoogleLogin(): void {
     // 백엔드로 직접 연결 (OAuth2는 proxy를 통하지 않음)
-    window.location.href = 'http://localhost:8082/api/v1/oauth2/authorization/google'
+    // 현재 호스트 기반으로 동적 URL 생성
+    const backendUrl = window.location.hostname === 'localhost' 
+      ? 'http://localhost:8082' 
+      : `${window.location.protocol}//${window.location.hostname}`
+    window.location.href = `${backendUrl}/api/v1/oauth2/authorization/google`
   }
 
   /**

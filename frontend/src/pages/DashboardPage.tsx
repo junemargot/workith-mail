@@ -34,7 +34,7 @@ interface DashboardStats {
 export default function DashboardPage() {
   const navigate = useNavigate()
   const { user } = useAuthStore()
-  const { mailboxes, fetchMailboxes } = useMailStore()
+  const { mailboxes, fetchMailboxes, isLoading: isLoadingMailboxes } = useMailStore()
   const { unreadCount } = useNotificationStore()
   const [recentMessages, setRecentMessages] = useState<RecentMessage[]>([])
   const [stats, setStats] = useState<DashboardStats>({
@@ -44,6 +44,7 @@ export default function DashboardPage() {
     drafts: 0,
   })
   const [isLoadingRecent, setIsLoadingRecent] = useState(false)
+  const [isInitialized, setIsInitialized] = useState(false)
 
   const calculateStats = useCallback(() => {
     const totalMessages = mailboxes.reduce((sum, mailbox) => sum + (mailbox.messageCount || 0), 0)
@@ -88,17 +89,22 @@ export default function DashboardPage() {
     }
   }, [mailboxes])
 
+  // 초기 로드 시 한 번만 mailboxes를 가져옴
   useEffect(() => {
-    fetchMailboxes()
-  }, [fetchMailboxes])
+    if (!isInitialized) {
+      fetchMailboxes()
+      setIsInitialized(true)
+    }
+  }, []) // 의도적으로 빈 dependency 배열 사용 - 한 번만 실행
+  // eslint-disable-next-line react-hooks/exhaustive-deps
 
+  // mailboxes가 업데이트되면 통계 계산 및 최근 메시지 가져오기
   useEffect(() => {
-    calculateStats()
-    // Fetch recent messages only after mailboxes are loaded
     if (mailboxes.length > 0) {
+      calculateStats()
       fetchRecentMessages()
     }
-  }, [mailboxes]) // calculateStats와 fetchRecentMessages는 제거 - 무한 루프 방지
+  }, [mailboxes.length]) // mailboxes.length만 의존성으로 사용
   // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const getMailboxIcon = (type: string) => {
@@ -156,6 +162,18 @@ export default function DashboardPage() {
         navigate('/mailbox/inbox')
         break
     }
+  }
+
+  // 초기 로딩 상태 표시
+  if (isLoadingMailboxes && mailboxes.length === 0) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-gray-900 border-b-2"></div>
+          <p className="mt-4 text-gray-600">메일함을 불러오는 중...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
