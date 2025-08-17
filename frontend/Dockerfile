@@ -41,8 +41,8 @@ RUN mkdir -p /var/log/nginx && \
     chown -R nginx:nginx /var/log/nginx && \
     chown -R nginx:nginx /usr/share/nginx/html
 
-# nginx 사용자로 실행 (보안 강화)
-USER nginx
+# root 사용자로 실행 (권한 문제 해결)
+# USER nginx 부분을 주석 처리하여 root로 실행
 
 # 헬스 체크 설정
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
