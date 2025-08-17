@@ -1,6 +1,6 @@
 {
   "*.{ts,tsx}": [
-    "bash -c 'cd /Users/joonsung.um/dev/workith/workith-mail/frontend && pnpm run type-check'",
+    "bash -c 'pnpm run type-check'",
     "biome check --no-errors-on-unmatched --files-ignore-unknown=true"
   ],
   "*.{js,jsx,ts,tsx,json,css,md}": [
