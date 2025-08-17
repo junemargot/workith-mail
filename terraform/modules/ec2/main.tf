@@ -95,6 +95,33 @@ resource "aws_iam_role_policy" "ec2_policy" {
           "ecr:BatchGetImage"
         ]
         Resource = "*"
+      },
+      # AWS SES 이메일 발송 권한
+      {
+        Effect = "Allow"
+        Action = [
+          "ses:SendEmail",
+          "ses:SendRawEmail",
+          "ses:SendTemplatedEmail",
+          "ses:SendBulkTemplatedEmail",
+          "ses:GetSendQuota",
+          "ses:GetSendStatistics",
+          "ses:VerifyEmailIdentity",
+          "ses:GetIdentityVerificationAttributes",
+          "ses:ListIdentities",
+          "ses:GetAccountSendingEnabled"
+        ]
+        Resource = "*"
+      },
+      # SES Configuration Set 관리
+      {
+        Effect = "Allow"
+        Action = [
+          "ses:PutConfigurationSetEventDestination",
+          "ses:GetConfigurationSet",
+          "ses:DescribeConfigurationSet"
+        ]
+        Resource = "arn:aws:ses:${var.aws_region}:*:configuration-set/workith-mail-*"
       }
     ]
   })

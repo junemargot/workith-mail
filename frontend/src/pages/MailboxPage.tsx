@@ -12,7 +12,7 @@ import LoadingSpinner from '../components/ui/LoadingSpinner'
 import Pagination from '../components/ui/Pagination'
 import { type Message, useMailStore } from '../stores/mailStore'
 
-interface MailboxPageParams {
+interface MailboxPageParams extends Record<string, string | undefined> {
   folder: string
 }
 
@@ -25,9 +25,7 @@ export default function MailboxPage() {
     messages,
     isLoading,
     pagination,
-    fetchMessages,
     fetchMessagesByType,
-    fetchMailboxes,
     markAsRead,
     markAsUnread,
     toggleStar,
@@ -483,7 +481,7 @@ export default function MailboxPage() {
 
                 {/* Date */}
                 <div className="text-sm text-gray-500 text-right">
-                  {formatMessageDate(message.receivedAt || message.sentAt)}
+                  {formatMessageDate(message.receivedAt || message.sentAt || '')}
                 </div>
               </div>
             ))

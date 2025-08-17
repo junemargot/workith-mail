@@ -10,7 +10,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { mailApi } from '../services/api'
+import { typedApi } from '../services/typedApiClient'
 import { useAuthStore } from '../stores/authStore'
 import { useMailStore } from '../stores/mailStore'
 import { useNotificationStore } from '../stores/notificationStore'
@@ -62,13 +62,22 @@ export default function DashboardPage() {
     try {
       const inboxMailbox = mailboxes.find((m) => m.type === 'INBOX')
       if (inboxMailbox) {
-        const response = await mailApi.getMessages({
+        const responseData = await typedApi.mail.getMessages({
           mailboxId: inboxMailbox.id,
-          page: 1,
+          page: 0, // typedApi는 0-based
           size: 5,
         })
-        const messages = response.data.data?.content || response.data.content || []
-        setRecentMessages(messages.slice(0, 5))
+        const messagesData = responseData.content || []
+        // MessageDto를 RecentMessage로 변환
+        const recentMessages: RecentMessage[] = messagesData.slice(0, 5).map(msg => ({
+          id: msg.id,
+          subject: msg.subject,
+          from: msg.fromAddress,
+          fromAddress: msg.fromAddress,
+          receivedAt: msg.receivedAt || msg.createdAt || '',
+          isRead: msg.isRead
+        }))
+        setRecentMessages(recentMessages)
       }
     } catch (error) {
       console.error('Failed to fetch recent messages:', error)
@@ -78,8 +87,8 @@ export default function DashboardPage() {
   }
 
   const calculateStats = () => {
-    const totalMessages = mailboxes.reduce((sum, mailbox) => sum + mailbox.messageCount, 0)
-    const unreadMessages = mailboxes.reduce((sum, mailbox) => sum + mailbox.unreadCount, 0)
+    const totalMessages = mailboxes.reduce((sum, mailbox) => sum + (mailbox.messageCount || 0), 0)
+    const unreadMessages = mailboxes.reduce((sum, mailbox) => sum + (mailbox.unreadCount || 0), 0)
     const draftsMailbox = mailboxes.find((m) => m.type === 'DRAFTS')
     const drafts = draftsMailbox?.messageCount || 0
 
@@ -224,12 +233,12 @@ export default function DashboardPage() {
                   <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
                     {getMailboxDisplayName(mailbox.type, mailbox.name)}
                   </h3>
-                  <p className="text-sm text-gray-500">{mailbox.messageCount}개 메일</p>
+                  <p className="text-sm text-gray-500">{mailbox.messageCount || 0}개 메일</p>
                 </div>
               </div>
-              {mailbox.unreadCount > 0 && (
+              {(mailbox.unreadCount || 0) > 0 && (
                 <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded-full">
-                  {mailbox.unreadCount}
+                  {mailbox.unreadCount || 0}
                 </span>
               )}
             </div>

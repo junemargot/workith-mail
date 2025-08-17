@@ -1,4 +1,4 @@
-import React, { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
@@ -81,7 +81,7 @@ class ErrorBoundary extends Component<Props, State> {
               </p>
 
               {/* Error Details (개발 환경에서만 표시) */}
-              {process.env.NODE_ENV === 'development' && this.state.error && (
+              {(import.meta as any).env?.MODE === 'development' && this.state.error && (
                 <div className="mb-6 text-left">
                   <details className="bg-gray-100 rounded-lg p-4">
                     <summary className="cursor-pointer text-sm font-medium text-gray-700">

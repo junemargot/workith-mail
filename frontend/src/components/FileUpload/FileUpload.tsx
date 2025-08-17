@@ -8,7 +8,8 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import { cn } from '../../lib/utils'
-import { attachmentApi, fileUploadUtils } from '../../services/api/attachmentApi'
+import { fileUploadUtils } from '../../services/api/attachmentApi'
+import { typedApi } from '../../services/typedApiClient'
 import type {
   Attachment,
   FileUploadItem,
@@ -16,7 +17,18 @@ import type {
   UploadStatus,
 } from '../../types/attachment'
 import { FileList } from './FileItem'
-import styles from './FileUpload.module.css'
+// import styles from './FileUpload.module.css'
+
+/**
+ * 파일 크기를 읽기 쉬운 형태로 변환
+ */
+const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
 
 /**
  * UUIDv7 생성 함수 (간단한 버전)
@@ -30,12 +42,14 @@ const generateId = (): string => {
  */
 export const FileUpload: React.FC<FileUploadProps> = ({
   onUploadComplete,
+  onUploadSuccess,
   onUploadError,
   maxFiles = 5,
   maxFileSize = 10 * 1024 * 1024, // 10MB
   acceptedFileTypes,
   disabled = false,
   className,
+  messageId,
 }) => {
   // 업로드 파일 목록 상태
   const [uploadItems, setUploadItems] = useState<FileUploadItem[]>([])
@@ -128,32 +142,33 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       )
 
       try {
-        const response = await attachmentApi.uploadFile({ file: item.file }, (progress) => {
-          // 진행률 업데이트
-          setUploadItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, progress } : i)))
-        })
+        const response = await typedApi.attachment.uploadAttachment(item.file, messageId)
+        // 진행률을 100%로 설정 (typedApi는 progress callback 미지원)
+        setUploadItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, progress: 100 } : i)))
 
-        if (response.success && response.attachment) {
-          // 업로드 성공
-          setUploadItems((prev) =>
-            prev.map((i) =>
-              i.id === item.id
-                ? { ...i, status: 'success', progress: 100, attachment: response.attachment }
-                : i
-            )
-          )
-
-          toast.success(`${item.file.name} 업로드 완료`)
-        } else {
-          // 업로드 실패
-          const errorMessage = response.message || '업로드에 실패했습니다.'
-          setUploadItems((prev) =>
-            prev.map((i) => (i.id === item.id ? { ...i, status: 'error', error: errorMessage } : i))
-          )
-
-          toast.error(`${item.file.name} 업로드 실패: ${errorMessage}`)
-          onUploadError?.(errorMessage)
+        // typedApi는 직접 AttachmentDto를 반환 - Attachment 타입으로 변환
+        const attachment: Attachment = {
+          id: response.id,
+          displayName: response.originalName,
+          contentType: response.contentType,
+          formattedSize: formatFileSize(response.size),
+          downloadUrl: `/api/v1/attachments/${response.id}/download`,
+          createdAt: response.uploadedAt
         }
+        
+        // 업로드 성공
+        setUploadItems((prev) =>
+          prev.map((i) =>
+            i.id === item.id
+              ? { ...i, status: 'success', progress: 100, attachment }
+              : i
+          )
+        )
+
+        toast.success(`${item.file.name} 업로드 완료`)
+        
+        // 상위 컴포넌트에 성공 알림
+        onUploadSuccess?.(attachment)
       } catch (error: any) {
         const errorMessage = error.message || '업로드 중 오류가 발생했습니다.'
 

@@ -95,13 +95,13 @@ export class WebSocketService {
         })
         break
       case 'MESSAGE_STATUS_UPDATE':
-        toast.info(`📝 ${title}\n${content}`, {
+        toast(`📝 ${title}\n${content}`, {
           duration: 3000,
           position: 'top-right',
         })
         break
       case 'MAILBOX_UPDATE':
-        toast.info(`📁 ${title}\n${content}`, {
+        toast(`📁 ${title}\n${content}`, {
           duration: 3000,
           position: 'top-right',
         })

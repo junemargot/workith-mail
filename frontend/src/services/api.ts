@@ -129,11 +129,11 @@ export const mailApi = {
   sendMessage: (message: SendMessageRequest) =>
     apiClient.post('/messages', {
       subject: message.subject,
-      toAddresses: message.to,
-      ccAddresses: message.cc || [],
-      bccAddresses: message.bcc || [],
-      bodyText: message.body,
-      bodyHtml: message.bodyHtml || message.body,
+      toAddresses: message.toAddresses,
+      ccAddresses: message.ccAddresses || [],
+      bccAddresses: message.bccAddresses || [],
+      bodyText: message.bodyText,
+      bodyHtml: message.bodyHtml || message.bodyText,
       priority: message.priority || 3,
       importance: message.importance || 'NORMAL',
       attachmentIds: message.attachmentIds || [], // MinIO 업로드 완료된 첨부파일 ID 목록
@@ -142,11 +142,11 @@ export const mailApi = {
   saveDraft: (message: SendMessageRequest) =>
     apiClient.post('/messages/drafts', {
       subject: message.subject,
-      toAddresses: message.to,
-      ccAddresses: message.cc || [],
-      bccAddresses: message.bcc || [],
-      bodyText: message.body,
-      bodyHtml: message.bodyHtml || message.body,
+      toAddresses: message.toAddresses,
+      ccAddresses: message.ccAddresses || [],
+      bccAddresses: message.bccAddresses || [],
+      bodyText: message.bodyText,
+      bodyHtml: message.bodyHtml || message.bodyText,
       priority: message.priority || 3,
       importance: message.importance || 'NORMAL',
       attachmentIds: message.attachmentIds || [], // MinIO 업로드 완료된 첨부파일 ID 목록
@@ -175,9 +175,9 @@ export const mailApi = {
   forwardMessage: (forward: ForwardRequest) =>
     apiClient.post('/messages/forward', {
       originalMessageId: forward.originalMessageId,
-      toAddresses: forward.to,
-      ccAddresses: forward.cc || [],
-      bccAddresses: forward.bcc || [],
+      toAddresses: forward.toAddresses,
+      ccAddresses: forward.ccAddresses || [],
+      bccAddresses: forward.bccAddresses || [],
       subject: forward.subject,
       bodyText: forward.bodyText,
       bodyHtml: forward.bodyHtml || forward.bodyText,

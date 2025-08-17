@@ -19,7 +19,6 @@ export default function ComposePage() {
   // 템플릿 및 서명 스토어
   const {
     templates,
-    signatures: templateSignatures,
     loadTemplates,
     useTemplate,
   } = useTemplateStore()
@@ -27,11 +26,12 @@ export default function ComposePage() {
   const { signatures, defaultSignature, loadSignatures, loadDefaultSignature } = useSignatureStore()
 
   const [formData, setFormData] = useState<SendMessageRequest>({
-    to: [],
-    cc: [],
-    bcc: [],
+    toAddresses: [],
+    ccAddresses: [],
+    bccAddresses: [],
     subject: '',
-    body: '',
+    bodyText: '',
+    bodyHtml: '',
     priority: 3,
     importance: 'NORMAL',
   })
@@ -70,10 +70,10 @@ export default function ComposePage() {
 
   // 기본 서명 자동 삽입
   useEffect(() => {
-    if (defaultSignature && !formData.body.includes(defaultSignature.content)) {
+    if (defaultSignature && !formData.bodyText.includes(defaultSignature.content)) {
       setFormData((prev) => ({
         ...prev,
-        body: prev.body + '\n\n' + defaultSignature.content,
+        bodyText: prev.bodyText + '\n\n' + defaultSignature.content,
       }))
       setSelectedSignature(defaultSignature)
     }
@@ -141,7 +141,7 @@ export default function ComposePage() {
   // 서명 적용 함수
   const handleApplySignature = (signature: MailSignature) => {
     // 기존 서명 제거
-    let currentBody = formData.body
+    let currentBody = formData.bodyText
     if (selectedSignature) {
       currentBody = currentBody.replace(selectedSignature.content, '').trim()
     }
@@ -162,7 +162,7 @@ export default function ComposePage() {
     if (selectedSignature) {
       setFormData((prev) => ({
         ...prev,
-        body: prev.body.replace(selectedSignature.content, '').trim(),
+        bodyText: prev.bodyText.replace(selectedSignature.content, '').trim(),
       }))
       setSelectedSignature(null)
       toast.success('서명이 제거되었습니다.')
@@ -177,9 +177,15 @@ export default function ComposePage() {
       e.preventDefault()
       const input = e.currentTarget.value.trim()
       if (input && isValidEmail(input)) {
+        const fieldMap = {
+          'to': 'toAddresses',
+          'cc': 'ccAddresses',
+          'bcc': 'bccAddresses'
+        } as const
+        const field = fieldMap[type]
         setFormData((prev) => ({
           ...prev,
-          [type]: [...prev[type]!, input],
+          [field]: [...(prev[field] || []), input],
         }))
 
         if (type === 'to') setToInput('')
@@ -197,14 +203,20 @@ export default function ComposePage() {
   }
 
   const removeEmail = (email: string, type: 'to' | 'cc' | 'bcc') => {
+    const fieldMap = {
+      'to': 'toAddresses',
+      'cc': 'ccAddresses',
+      'bcc': 'bccAddresses'
+    } as const
+    const field = fieldMap[type]
     setFormData((prev) => ({
       ...prev,
-      [type]: prev[type]!.filter((e) => e !== email),
+      [field]: prev[field]?.filter((e) => e !== email) || [],
     }))
   }
 
   const handleSend = async () => {
-    if (formData.to.length === 0) {
+    if (formData.toAddresses.length === 0) {
       toast.error('받는 사람을 입력해주세요.')
       return
     }
@@ -214,7 +226,7 @@ export default function ComposePage() {
       return
     }
 
-    if (!formData.body.trim()) {
+    if (!formData.bodyText.trim()) {
       toast.error('내용을 입력해주세요.')
       return
     }
@@ -340,7 +352,7 @@ export default function ComposePage() {
             </label>
             <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
               <div className="flex flex-wrap gap-2 mb-2">
-                {formData.to.map((email, index) => (
+                {formData.toAddresses.map((email, index) => (
                   <span
                     key={index}
                     className="inline-flex items-center px-2 py-1 text-sm bg-blue-100 text-blue-800 rounded"
@@ -386,7 +398,7 @@ export default function ComposePage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">참조</label>
               <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {formData.cc?.map((email, index) => (
+                  {(formData.ccAddresses || []).map((email, index) => (
                     <span
                       key={index}
                       className="inline-flex items-center px-2 py-1 text-sm bg-gray-100 text-gray-800 rounded"
@@ -419,7 +431,7 @@ export default function ComposePage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">숨은참조</label>
               <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {formData.bcc?.map((email, index) => (
+                  {(formData.bccAddresses || []).map((email, index) => (
                     <span
                       key={index}
                       className="inline-flex items-center px-2 py-1 text-sm bg-gray-100 text-gray-800 rounded"
@@ -485,8 +497,8 @@ export default function ComposePage() {
               내용 <span className="text-red-500">*</span>
             </label>
             <textarea
-              value={formData.body}
-              onChange={(e) => setFormData((prev) => ({ ...prev, body: e.target.value }))}
+              value={formData.bodyText}
+              onChange={(e) => setFormData((prev) => ({ ...prev, bodyText: e.target.value }))}
               rows={12}
               className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
               placeholder="메일 내용을 입력하세요"

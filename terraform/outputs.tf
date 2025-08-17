@@ -151,6 +151,25 @@ output "security_configuration" {
   }
 }
 
+# SES 이메일 서비스 정보
+output "ses_configuration" {
+  description = "AWS SES 설정 정보"
+  value = {
+    configuration_set = module.ses.configuration_set_name
+    from_email       = module.ses.from_email
+    bounce_topic     = module.ses.bounce_topic_arn
+    complaint_topic  = module.ses.complaint_topic_arn
+    mode            = var.environment == "prod" ? "Production" : "Sandbox"
+    daily_limit     = var.environment == "prod" ? "50,000" : "200"
+    per_second_rate = var.environment == "prod" ? "50" : "14"
+  }
+}
+
+output "ses_dns_records" {
+  description = "DNS에 추가해야 할 SES 관련 레코드"
+  value       = module.ses.dns_records_to_add
+}
+
 # 백업 및 복구 정보
 output "backup_information" {
   description = "백업 및 복구 정보"

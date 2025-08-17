@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate, useParams } from 'react-router-dom'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import { attachmentApi } from '../services/api/attachmentApi'
+import { typedApi } from '../services/typedApiClient'
 import { useMailStore } from '../stores/mailStore'
 
 export default function MessageDetailPage() {
@@ -196,10 +196,10 @@ export default function MessageDetailPage() {
             </div>
 
             {(selectedMessage.ccAddresses || selectedMessage.cc) &&
-              (selectedMessage.ccAddresses || selectedMessage.cc).length > 0 && (
+              (selectedMessage.ccAddresses || selectedMessage.cc)!.length > 0 && (
                 <div className="flex items-center text-sm text-gray-600">
                   <span className="font-medium text-gray-900 mr-2">참조:</span>
-                  {(selectedMessage.ccAddresses || selectedMessage.cc).join(', ')}
+                  {(selectedMessage.ccAddresses || selectedMessage.cc)!.join(', ')}
                 </div>
               )}
 
@@ -264,7 +264,7 @@ export default function MessageDetailPage() {
                         try {
                           const filename =
                             attachment.displayName || attachment.filename || 'download'
-                          await attachmentApi.downloadFile(attachment.id, filename)
+                          await typedApi.attachment.downloadFile(attachment.id, filename)
                           toast.success('파일 다운로드가 시작되었습니다.')
                         } catch (error) {
                           toast.error('파일 다운로드에 실패했습니다.')
@@ -466,8 +466,8 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
     try {
       await forwardMessage({
         originalMessageId: message.id,
-        to: formData.to,
-        cc: formData.cc,
+        toAddresses: formData.to,
+        ccAddresses: formData.cc,
         subject: formData.subject,
         bodyText: formData.body,
       })

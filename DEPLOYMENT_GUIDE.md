@@ -22,12 +22,6 @@ GitHub 저장소 → Settings → Secrets and variables → Actions
 ```
 AWS_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY
-AWS_REGION=ap-northeast-2
-EC2_HOST=dev.workith.com
-EC2_USERNAME=ec2-user
-EC2_SSH_KEY=(EC2 인스턴스 SSH 키)
-DOCKER_HUB_USERNAME=(선택사항)
-DOCKER_HUB_TOKEN=(선택사항)
 ```
 
 ### Step 3: Terraform으로 인프라 배포 (20분)

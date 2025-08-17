@@ -76,6 +76,8 @@ export interface FileUploadResponse {
 export interface FileUploadProps {
   /** 업로드 완료 콜백 */
   onUploadComplete?: (attachments: Attachment[]) => void
+  /** 단일 파일 업로드 성공 콜백 */
+  onUploadSuccess?: (attachment: Attachment) => void
   /** 업로드 에러 콜백 */
   onUploadError?: (error: string) => void
   /** 최대 파일 수 (기본값: 5) */
@@ -88,6 +90,8 @@ export interface FileUploadProps {
   disabled?: boolean
   /** CSS 클래스명 */
   className?: string
+  /** 메시지 ID (업로드된 파일을 연결할 메시지) */
+  messageId?: string
 }
 
 /**

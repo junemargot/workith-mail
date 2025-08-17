@@ -78,12 +78,10 @@ spring:
       max-request-size: 50MB
       enabled: true
 
-  # 메일 설정 (실제 SMTP 서버)
+  # 메일 설정 (AWS SES 사용 - 운영 환경)
   mail:
-    host: ${SMTP_HOST:smtp.gmail.com}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USERNAME}
-    password: ${SMTP_PASSWORD}
+    # AWS SES로 우회하여 메일 발송 (포트 25 제한 회피)
+    provider: ses
     properties:
       mail:
         smtp:
@@ -210,6 +208,25 @@ prod:
     content-security-policy: true
     x-frame-options: DENY
     x-content-type-options: nosniff
+
+# AWS SES 설정 (운영 환경)
+aws:
+  ses:
+    region: ${AWS_SES_REGION:ap-northeast-2}
+    from-email: ${AWS_SES_FROM_EMAIL:noreply@workith.com}
+    from-name: "Workith Mail"
+    # 운영 환경에서는 프로덕션 모드
+    sandbox-mode: false
+    configuration-set: workith-mail-prod
+    max-send-rate: 50  # 초당 최대 발송 수 (프로덕션 제한)
+    max-send-quota: 50000  # 일일 최대 발송 수 (프로덕션 제한)
+    retry-attempts: 3
+    retry-delay: 1000  # 밀리초
+    # 이메일 도메인 검증 설정
+    verify-domain: workith.com
+    dkim-enabled: true
+    bounce-notifications: ${AWS_SES_BOUNCE_EMAIL:admin@workith.com}
+    complaint-notifications: ${AWS_SES_COMPLAINT_EMAIL:admin@workith.com}
 
 # 외부 서비스 설정 (운영 환경)
 external:

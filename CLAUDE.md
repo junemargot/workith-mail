@@ -62,6 +62,8 @@ Please respond to users in Korean (한국어) while maintaining internal reasoni
 
 # Run with specific profile
 ./gradlew bootRun --args='--spring.profiles.active=dev'
+./gradlew bootRun --args='--spring.profiles.active=aws-dev'  # AWS SES 사용
+./gradlew bootRun --args='--spring.profiles.active=aws-prod' # AWS SES 운영
 
 # Check dependencies
 ./gradlew dependencies
@@ -140,7 +142,9 @@ docker exec -it workith-mail-postgres psql -U mail_user -d mail_db
 The system follows a **microservices architecture** with the following core services:
 
 1. **Authentication Service**: Handles OAuth2.0 Google login, JWT token management, and session control via Redis
-2. **Mail Service**: Core email functionality including send, receive, and mailbox management
+2. **Mail Service**: Core email functionality using AWS SES for reliable delivery (bypasses port 25 restrictions)
+   - Local: SMTP with MailHog
+   - Dev/Prod: AWS SES with sandbox/production modes
 3. **Search Service**: Email search functionality (will integrate Elasticsearch in Phase 2)
 4. **Attachment Service**: MinIO-based file upload/download management with multipart support and ECM integration
 
@@ -269,7 +273,7 @@ Base URL: `http://localhost:8080/api/v1`
 
 ### Phase 1 MVP
 
-- Real SMTP integration pending (using simulation)
+- AWS SES integration for email delivery (포트 25 제한 우회)
 - MinIO-based file attachment system (완료 예정)
 - Search is basic SQL-based (Elasticsearch in Phase 2)
 - Mobile app not included (Phase 2)
@@ -292,6 +296,6 @@ Base URL: `http://localhost:8080/api/v1`
 - uuidV7 선호
 - 아이콘은 lucid
 - dev, prd 환경 제대로 구분하기
-- fe에서 api 호출 시, apiClient를 사용하여 axios interceptor로 통신
+- fe에서 api 호출 시, typedApiClient를 사용하여 axios interceptor로 통신
 
 - 프론트엔드 서버 포트는 항상 3001로. 사용중이면 3001 사용하는 프로세스를 죽이고 다시 실행

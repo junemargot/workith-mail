@@ -3,8 +3,7 @@
     "biomejs.biome",
     "bradlc.vscode-tailwindcss",
     "ms-vscode.vscode-typescript-next",
-    "ms-vscode.vscode-json",
-    "ms-vscode.vscode-eslint"
+    "ms-vscode.vscode-json"
   ],
   "unwantedRecommendations": [
     "esbenp.prettier-vscode",

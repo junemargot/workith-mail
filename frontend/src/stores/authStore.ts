@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { authApi } from '../services/api'
+import { typedApi } from '../services/typedApiClient'
 
 export interface User {
   id: string
@@ -47,7 +47,7 @@ export const useAuthStore = create<AuthStore>()(
 
       // Actions
       loginWithGoogle: () => {
-        authApi.initiateGoogleLogin()
+        typedApi.auth.initiateGoogleLogin()
       },
 
       mockLogin: async (email: string, name: string) => {
@@ -55,8 +55,7 @@ export const useAuthStore = create<AuthStore>()(
 
         try {
           // 1. Mock login으로 토큰 받기
-          const loginResponse = await authApi.mockLogin({ email, name })
-          const { data: tokenData } = loginResponse.data
+          const tokenData = await typedApi.auth.mockLogin({ email, name })
 
           console.log('[Mock Login] Token response received:', {
             hasToken: !!tokenData.accessToken,
@@ -75,8 +74,7 @@ export const useAuthStore = create<AuthStore>()(
 
           // 3. 설정된 토큰으로 사용자 정보 조회
           console.log('[Mock Login] Fetching user info from /auth/me...')
-          const userResponse = await authApi.getMe()
-          const userData = userResponse.data.data || userResponse.data
+          const userData = await typedApi.auth.getMe()
 
           console.log('[Mock Login] User data received:', userData)
 
@@ -113,7 +111,7 @@ export const useAuthStore = create<AuthStore>()(
       logout: async () => {
         try {
           // 서버에 로그아웃 요청
-          await authApi.logout()
+          await typedApi.auth.logout()
         } catch (error) {
           console.error('로그아웃 API 호출 실패:', error)
         } finally {
@@ -138,12 +136,11 @@ export const useAuthStore = create<AuthStore>()(
         }
 
         try {
-          const response = await authApi.refreshToken(refreshToken)
-          const { data } = response.data
+          const tokenData = await typedApi.auth.refreshToken(refreshToken)
 
           set({
-            token: data.accessToken,
-            refreshToken: data.refreshToken || refreshToken,
+            token: tokenData.accessToken,
+            refreshToken: tokenData.refreshToken || refreshToken,
             error: null,
           })
         } catch (error) {
@@ -178,8 +175,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true })
 
         try {
-          const response = await authApi.getMe()
-          const userData = response.data.data || response.data
+          const userData = await typedApi.auth.getMe()
 
           console.log('[checkAuthStatus] User data received:', userData)
 

@@ -51,6 +51,10 @@ dependencies {
     // MinIO SDK - Phase 1 MVP 파일 업로드 서비스
     implementation 'io.minio:minio:8.5.2'
     
+    // AWS SDK for SES - 메일 발송 서비스
+    implementation 'software.amazon.awssdk:ses:2.21.0'
+    implementation 'software.amazon.awssdk:auth:2.21.0'
+    
     // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'

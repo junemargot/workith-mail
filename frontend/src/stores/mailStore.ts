@@ -1,27 +1,35 @@
 import { create } from 'zustand'
-import { mailApi } from '../services/api'
+import { typedApi, type MessageDto, type MailboxDto } from '../services/typedApiClient'
 
+// 백엔드 MessageDto를 기반으로 한 Message 타입 (호환성 유지)
 export interface Message {
   id: string
   subject: string
-  from: string
+  from: string // fromAddress에서 매핑
   fromName?: string
-  fromAddress?: string
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
-  body: string
-  bodyText?: string
+  fromAddress: string // 백엔드 필드
+  to: string[] // toAddresses에서 매핑
+  toAddresses: string[] // 백엔드 필드
+  cc?: string[] // ccAddresses에서 매핑
+  ccAddresses?: string[] // 백엔드 필드
+  bcc?: string[] // bccAddresses에서 매핑
+  bccAddresses?: string[] // 백엔드 필드
+  body: string // bodyText에서 매핑
+  bodyText: string // 백엔드 필드
+  bodyHtml?: string
   attachments?: Attachment[]
-  hasAttachments?: boolean // Backend compatibility
-  attachmentIds?: string[] // Backend compatibility
-  attachmentCount?: number // Backend compatibility
+  hasAttachments?: boolean
+  attachmentIds?: string[]
+  attachmentCount?: number
   isRead: boolean
   isStarred: boolean
   receivedAt: string
   sentAt?: string
   mailboxId: string
   size?: number
+  sizeBytes?: number // 백엔드 필드
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface Attachment {
@@ -38,25 +46,36 @@ export interface Attachment {
   isInline?: boolean
 }
 
+// 백엔드 MailboxDto를 기반으로 한 Mailbox 타입 (호환성 유지)
 export interface Mailbox {
   id: string
   name: string
   type: 'INBOX' | 'SENT' | 'DRAFTS' | 'TRASH' | 'CUSTOM'
-  messageCount: number
+  messageCount: number // totalCount에서 매핑
+  totalCount: number // 백엔드 필드
   unreadCount: number
+  userId?: string // 백엔드 필드
+  parentId?: string // 백엔드 필드
+  children?: Mailbox[] // 백엔드 필드
 }
 
+/**
+ * 메시지 발송 요청 인터페이스
+ * typedApiClient의 SendMessageRequest와 동기화
+ */
 export interface SendMessageRequest {
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
+  toAddresses: string[] // 백엔드 필드명과 일치
+  ccAddresses?: string[] // 백엔드 필드명과 일치
+  bccAddresses?: string[] // 백엔드 필드명과 일치
   subject: string
-  body: string
+  bodyText: string // 백엔드 필드명과 일치
   bodyHtml?: string
   priority?: number
   importance?: 'LOW' | 'NORMAL' | 'HIGH'
-  attachments?: File[]
+  attachments?: File[] // 프론트엔드 전용 (업로드 전)
   attachmentIds?: string[] // MinIO 업로드 완료된 첨부파일 ID 목록
+  labels?: string[]
+  replyTo?: string
 }
 
 export interface ReplyRequest {
@@ -68,16 +87,22 @@ export interface ReplyRequest {
   importance?: 'LOW' | 'NORMAL' | 'HIGH'
 }
 
+/**
+ * 메시지 전달 요청 인터페이스
+ * typedApiClient의 ForwardRequest와 동기화
+ */
 export interface ForwardRequest {
   originalMessageId: string
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
+  toAddresses: string[] // 백엔드 필드명과 일치
+  ccAddresses?: string[] // 백엔드 필드명과 일치
+  bccAddresses?: string[] // 백엔드 필드명과 일치
   subject: string
   bodyText: string
   bodyHtml?: string
   priority?: number
   importance?: 'LOW' | 'NORMAL' | 'HIGH'
+  labels?: string[]
+  attachmentIds?: string[]
 }
 
 interface MailState {
@@ -136,15 +161,35 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      const response = await mailApi.getMailboxes()
-      const mailboxes = response.data.data || response.data
+      const mailboxesData = await typedApi.mail.getMailboxes()
+      // MailboxDto를 Mailbox로 변환
+      const mailboxes: Mailbox[] = mailboxesData.map((mailbox: MailboxDto) => ({
+        id: mailbox.id,
+        name: mailbox.name,
+        type: mailbox.type,
+        messageCount: mailbox.messageCount, // 백엔드 필드명과 일치
+        totalCount: mailbox.messageCount, // 호환성을 위해 totalCount도 설정
+        unreadCount: mailbox.unreadCount,
+        userId: mailbox.userId,
+        parentId: mailbox.parentId,
+        children: mailbox.children?.map(child => ({
+          id: child.id,
+          name: child.name,
+          type: child.type,
+          messageCount: child.messageCount, // 백엔드 필드명과 일치
+          totalCount: child.messageCount, // 호환성을 위해 totalCount도 설정
+          unreadCount: child.unreadCount,
+          userId: child.userId,
+          parentId: child.parentId
+        }))
+      }))
       set({
         mailboxes,
         isLoading: false,
       })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '메일함을 불러오는데 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
     }
@@ -155,22 +200,53 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
     try {
       // 프론트엔드는 1부터 시작하지만 백엔드는 0부터 시작
-      const response = await mailApi.getMessages({ mailboxId, page: page - 1, size: 20 })
-      const responseData = response.data.data || response.data
+      const responseData = await typedApi.mail.getMessages({ mailboxId, page: page - 1, size: 20 })
+
+      // MessageDto를 Message로 변환
+      const messagesData = responseData.content || []
+      const messages: Message[] = messagesData.map((msg: MessageDto) => ({
+        id: msg.id,
+        subject: msg.subject,
+        from: msg.fromAddress,
+        fromName: msg.fromName,
+        fromAddress: msg.fromAddress,
+        to: msg.toAddresses,
+        toAddresses: msg.toAddresses,
+        cc: msg.ccAddresses,
+        ccAddresses: msg.ccAddresses,
+        bcc: msg.bccAddresses,
+        bccAddresses: msg.bccAddresses,
+        body: msg.bodyText,
+        bodyText: msg.bodyText,
+        bodyHtml: msg.bodyHtml,
+        attachments: msg.attachments,
+        hasAttachments: msg.hasAttachments,
+        attachmentIds: msg.attachmentIds,
+        attachmentCount: msg.attachmentCount,
+        isRead: msg.isRead,
+        isStarred: msg.isStarred,
+        receivedAt: msg.receivedAt || msg.createdAt || '',
+        sentAt: msg.sentAt,
+        mailboxId: msg.mailboxId,
+        size: msg.sizeBytes,
+        sizeBytes: msg.sizeBytes,
+        createdAt: msg.createdAt,
+        updatedAt: msg.updatedAt
+      }))
 
       set({
-        messages: responseData.content || responseData,
+        messages,
         pagination: {
           currentPage: (responseData.number || 0) + 1,
           totalPages: responseData.totalPages || 1,
-          totalItems: responseData.totalElements || responseData.length || 0,
+          totalItems: responseData.totalElements || messages.length,
           itemsPerPage: responseData.size || 20,
         },
         isLoading: false,
       })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '메일을 불러오는데 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
     }
@@ -217,11 +293,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await mailApi.sendMessage(message)
+      await typedApi.mail.sendMessage(message)
       set({ isLoading: false })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '메일 전송에 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
       throw error
@@ -232,11 +308,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await mailApi.replyToMessage(reply)
+      await typedApi.mail.replyToMessage(reply)
       set({ isLoading: false })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '답장 전송에 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
       throw error
@@ -247,11 +323,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await mailApi.replyAllToMessage(reply)
+      await typedApi.mail.replyAllToMessage(reply)
       set({ isLoading: false })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '전체 답장 전송에 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
       throw error
@@ -262,11 +338,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await mailApi.forwardMessage(forward)
+      await typedApi.mail.forwardMessage(forward)
       set({ isLoading: false })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '메일 전달에 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
       throw error
@@ -277,11 +353,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await mailApi.saveDraft(message)
+      await typedApi.mail.saveDraft(message)
       set({ isLoading: false })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '임시저장에 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
       throw error
@@ -289,26 +365,57 @@ export const useMailStore = create<MailStore>((set, get) => ({
   },
 
   selectMessage: async (messageId: string) => {
-    const message = get().messages.find((m) => m.id === messageId)
-    if (!message) return
-
+    set({ isLoading: true, error: null })
+    
     try {
-      const response = await mailApi.getMessage(messageId)
-      const messageData = response.data.data || response.data
-      set({ selectedMessage: messageData })
+      const messageData = await typedApi.mail.getMessage(messageId)
+      // MessageDto를 Message로 변환
+      const selectedMessage: Message = {
+        id: messageData.id,
+        subject: messageData.subject,
+        from: messageData.fromAddress,
+        fromName: messageData.fromName,
+        fromAddress: messageData.fromAddress,
+        to: messageData.toAddresses,
+        toAddresses: messageData.toAddresses,
+        cc: messageData.ccAddresses,
+        ccAddresses: messageData.ccAddresses,
+        bcc: messageData.bccAddresses,
+        bccAddresses: messageData.bccAddresses,
+        body: messageData.bodyText,
+        bodyText: messageData.bodyText,
+        bodyHtml: messageData.bodyHtml,
+        attachments: messageData.attachments,
+        hasAttachments: messageData.hasAttachments,
+        attachmentIds: messageData.attachmentIds,
+        attachmentCount: messageData.attachmentCount,
+        isRead: messageData.isRead,
+        isStarred: messageData.isStarred,
+        receivedAt: messageData.receivedAt || messageData.createdAt || '',
+        sentAt: messageData.sentAt,
+        mailboxId: messageData.mailboxId,
+        size: messageData.sizeBytes,
+        sizeBytes: messageData.sizeBytes,
+        createdAt: messageData.createdAt,
+        updatedAt: messageData.updatedAt
+      }
+      set({ selectedMessage, isLoading: false })
 
       // 읽지 않은 메일인 경우 읽음 처리
-      if (!message.isRead) {
+      if (!selectedMessage.isRead) {
         await get().markAsRead(messageId)
       }
     } catch (error: any) {
-      set({ error: error.response?.data?.message || '메일을 불러오는데 실패했습니다.' })
+      set({ 
+        error: typedApi.helper.handleError(error),
+        isLoading: false 
+      })
     }
   },
 
   markAsRead: async (messageId: string) => {
     try {
-      await mailApi.markAsRead(messageId)
+      await typedApi.mail.markAsRead(messageId)
 
       const messages = get().messages.map((msg) =>
         msg.id === messageId ? { ...msg, isRead: true } : msg
@@ -319,13 +426,13 @@ export const useMailStore = create<MailStore>((set, get) => ({
       // 메일함의 읽지 않은 개수 업데이트
       get().fetchMailboxes()
     } catch (error: any) {
-      set({ error: error.response?.data?.message || '읽음 처리에 실패했습니다.' })
+      set({ error: typedApi.helper.handleError(error) })
     }
   },
 
   markAsUnread: async (messageId: string) => {
     try {
-      await mailApi.markAsRead(messageId, false)
+      await typedApi.mail.markAsRead(messageId, false)
 
       const messages = get().messages.map((msg) =>
         msg.id === messageId ? { ...msg, isRead: false } : msg
@@ -334,7 +441,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
       set({ messages })
       get().fetchMailboxes()
     } catch (error: any) {
-      set({ error: error.response?.data?.message || '읽지 않음 처리에 실패했습니다.' })
+      set({ error: typedApi.helper.handleError(error) })
     }
   },
 
@@ -343,7 +450,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
       const message = get().messages.find((m) => m.id === messageId)
       if (!message) return
 
-      await mailApi.toggleStar(messageId, !message.isStarred)
+      await typedApi.mail.toggleStar(messageId, !message.isStarred)
 
       const messages = get().messages.map((msg) =>
         msg.id === messageId ? { ...msg, isStarred: !msg.isStarred } : msg
@@ -351,20 +458,20 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
       set({ messages })
     } catch (error: any) {
-      set({ error: error.response?.data?.message || '즐겨찾기 처리에 실패했습니다.' })
+      set({ error: typedApi.helper.handleError(error) })
     }
   },
 
   deleteMessage: async (messageId: string) => {
     try {
-      await mailApi.deleteMessage(messageId)
+      await typedApi.mail.deleteMessage(messageId)
 
       const messages = get().messages.filter((msg) => msg.id !== messageId)
       set({ messages })
 
       get().fetchMailboxes()
     } catch (error: any) {
-      set({ error: error.response?.data?.message || '메일 삭제에 실패했습니다.' })
+      set({ error: typedApi.helper.handleError(error) })
     }
   },
 
@@ -372,21 +479,52 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      const response = await mailApi.searchMessages(query)
-      const responseData = response.data.data || response.data
+      const responseData = await typedApi.mail.searchMessages(query)
+      // MessageDto를 Message로 변환 (검색 결과)
+      const messagesData = responseData.content || []
+      const messages: Message[] = messagesData.map((msg: MessageDto) => ({
+        id: msg.id,
+        subject: msg.subject,
+        from: msg.fromAddress,
+        fromName: msg.fromName,
+        fromAddress: msg.fromAddress,
+        to: msg.toAddresses,
+        toAddresses: msg.toAddresses,
+        cc: msg.ccAddresses,
+        ccAddresses: msg.ccAddresses,
+        bcc: msg.bccAddresses,
+        bccAddresses: msg.bccAddresses,
+        body: msg.bodyText,
+        bodyText: msg.bodyText,
+        bodyHtml: msg.bodyHtml,
+        attachments: msg.attachments,
+        hasAttachments: msg.hasAttachments,
+        attachmentIds: msg.attachmentIds,
+        attachmentCount: msg.attachmentCount,
+        isRead: msg.isRead,
+        isStarred: msg.isStarred,
+        receivedAt: msg.receivedAt || msg.createdAt || '',
+        sentAt: msg.sentAt,
+        mailboxId: msg.mailboxId,
+        size: msg.sizeBytes,
+        sizeBytes: msg.sizeBytes,
+        createdAt: msg.createdAt,
+        updatedAt: msg.updatedAt
+      }))
+
       set({
-        messages: responseData.content || responseData,
+        messages,
         pagination: {
           currentPage: (responseData.number || 0) + 1,
           totalPages: responseData.totalPages || 1,
-          totalItems: responseData.totalElements || responseData.length || 0,
+          totalItems: responseData.totalElements || messages.length,
           itemsPerPage: responseData.size || 20,
         },
         isLoading: false,
       })
     } catch (error: any) {
       set({
-        error: error.response?.data?.message || '검색에 실패했습니다.',
+        error: typedApi.helper.handleError(error),
         isLoading: false,
       })
     }

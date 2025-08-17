@@ -167,6 +167,27 @@ resource "aws_cloudwatch_log_group" "lambda_logs" {
   retention_in_days = 7
 }
 
+# SES 이메일 서비스 모듈
+module "ses" {
+  source = "./modules/ses"
+
+  project_name = var.project_name
+  environment  = var.environment
+  aws_region   = var.aws_region
+
+  domain_name         = var.domain_name
+  ses_from_email     = var.environment == "prod" ? "noreply@${var.domain_name}" : "dev@${var.domain_name}"
+  ses_test_emails    = var.environment == "dev" ? ["test@workith.com", "admin@workith.com"] : []
+  ses_bounce_email   = var.environment == "prod" ? "admin@${var.domain_name}" : ""
+  ses_complaint_email = var.environment == "prod" ? "admin@${var.domain_name}" : ""
+
+  tags = {
+    Environment = var.environment
+    Project     = var.project_name
+    ManagedBy   = "terraform"
+  }
+}
+
 # Lambda 함수 모듈 호출
 module "lambda_scheduler" {
   source = "./modules/lambda"

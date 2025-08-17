@@ -13,10 +13,7 @@
 
 import type { AxiosResponse } from 'axios'
 import type {
-  ApiErrorResponse,
   ApiResponse,
-  FileUploadResponse,
-  MultipartUploadInitResponse,
   PageRequest,
   PageResponse,
   TokenInfo,
@@ -38,21 +35,58 @@ import { apiClient } from './api'
  * 임시 타입 정의 (백엔드 실행 후 생성된 타입으로 교체 예정)
  * TODO: 백엔드 OpenAPI 스펙에서 자동 생성된 타입으로 교체
  */
+/**
+ * 메시지 응답 DTO
+ * 백엔드 MessageDto.Response와 완전히 일치
+ */
 export interface MessageDto {
+  // 기본 식별자
   id: string
+  messageId?: string // RFC 2822 Message-ID
+  threadId?: string // 스레드 ID
+  userId?: string // 사용자 ID
+  mailboxId: string // 메일함 ID
+  
+  // 메시지 메타데이터
   subject: string
   fromAddress: string
+  fromName?: string
   toAddresses: string[]
   ccAddresses?: string[]
   bccAddresses?: string[]
+  replyTo?: string
+  
+  // 메시지 내용
   bodyText: string
   bodyHtml?: string
-  sentAt: string
+  
+  // 우선순위 및 중요도
+  priority?: number // 1-5 (1이 가장 높음)
+  importance: 'LOW' | 'NORMAL' | 'HIGH'
+  
+  // 플래그 및 라벨
+  flags?: string[]
+  labels?: string[]
+  
+  // 크기 정보
+  sizeBytes?: number
+  
+  // 첨부파일 정보
+  hasAttachments?: boolean
+  attachmentIds?: string[] // UUID 문자열 배열
+  attachmentCount?: number
+  attachments?: AttachmentDto[] // 첨부파일 상세 정보
+  
+  // 상태 정보
   isRead: boolean
   isStarred: boolean
-  importance: 'LOW' | 'NORMAL' | 'HIGH'
-  mailboxId: string
-  attachmentIds?: string[]
+  isSpam?: boolean
+  
+  // 날짜 정보
+  sentAt?: string // ISO 8601 형식
+  receivedAt?: string // ISO 8601 형식
+  createdAt?: string // ISO 8601 형식
+  updatedAt?: string // ISO 8601 형식
 }
 
 export interface UserDto {
@@ -72,9 +106,12 @@ export interface MailboxDto {
   name: string
   type: 'INBOX' | 'SENT' | 'DRAFTS' | 'TRASH' | 'CUSTOM'
   unreadCount: number
-  totalCount: number
+  messageCount: number // 백엔드와 일치하도록 수정
   userId: string
   parentId?: string
+  sortOrder?: number
+  createdAt?: string
+  updatedAt?: string
   children?: MailboxDto[]
 }
 
@@ -90,37 +127,55 @@ export interface AttachmentDto {
   uploadedAt: string
 }
 
+/**
+ * 메시지 발송 요청 DTO
+ * 백엔드 MessageDto.Request와 일치
+ */
 export interface SendMessageRequest {
   subject: string
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
-  body: string
+  toAddresses: string[] // 백엔드 필드명과 일치
+  ccAddresses?: string[] // 백엔드 필드명과 일치
+  bccAddresses?: string[] // 백엔드 필드명과 일치
+  replyTo?: string
+  bodyText: string // 백엔드 필드명과 일치
   bodyHtml?: string
-  priority?: number
-  importance?: 'LOW' | 'NORMAL' | 'HIGH'
-  attachmentIds?: string[]
+  priority?: number // 기본값: 3
+  importance?: 'LOW' | 'NORMAL' | 'HIGH' // 기본값: 'NORMAL'
+  labels?: string[]
+  attachmentIds?: string[] // UUID 문자열 배열로 전송
 }
 
+/**
+ * 답장 요청 DTO
+ * 백엔드 MessageDto.ReplyRequest와 일치
+ */
 export interface ReplyRequest {
-  originalMessageId: string
+  originalMessageId: string // UUID 문자열
   subject: string
   bodyText: string
   bodyHtml?: string
-  priority?: number
-  importance?: 'LOW' | 'NORMAL' | 'HIGH'
+  priority?: number // 기본값: 3
+  importance?: 'LOW' | 'NORMAL' | 'HIGH' // 기본값: 'NORMAL'
+  labels?: string[]
+  attachmentIds?: string[] // UUID 문자열 배열
 }
 
+/**
+ * 전달 요청 DTO
+ * 백엔드 MessageDto.ForwardRequest와 일치
+ */
 export interface ForwardRequest {
-  originalMessageId: string
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
+  originalMessageId: string // UUID 문자열
+  toAddresses: string[] // 백엔드 필드명과 일치
+  ccAddresses?: string[] // 백엔드 필드명과 일치
+  bccAddresses?: string[] // 백엔드 필드명과 일치
   subject: string
   bodyText: string
   bodyHtml?: string
-  priority?: number
-  importance?: 'LOW' | 'NORMAL' | 'HIGH'
+  priority?: number // 기본값: 3
+  importance?: 'LOW' | 'NORMAL' | 'HIGH' // 기본값: 'NORMAL'
+  labels?: string[]
+  attachmentIds?: string[] // UUID 문자열 배열
 }
 
 /**
@@ -284,19 +339,20 @@ export const typedMailApi = {
    * @returns 전송된 메시지 정보
    */
   sendMessage: async (message: SendMessageRequest): Promise<MessageDto> => {
-    const requestData = {
+    // 백엔드 MessageDto.Request 형식과 정확히 일치
+    const response = await apiClient.post<ApiResponse<MessageDto>>('/messages', {
       subject: message.subject,
-      toAddresses: message.to,
-      ccAddresses: message.cc || [],
-      bccAddresses: message.bcc || [],
-      bodyText: message.body,
-      bodyHtml: message.bodyHtml || message.body,
+      toAddresses: message.toAddresses,
+      ccAddresses: message.ccAddresses || [],
+      bccAddresses: message.bccAddresses || [],
+      replyTo: message.replyTo,
+      bodyText: message.bodyText,
+      bodyHtml: message.bodyHtml || message.bodyText,
       priority: message.priority || 3,
       importance: message.importance || 'NORMAL',
+      labels: message.labels || [],
       attachmentIds: message.attachmentIds || [],
-    }
-
-    const response = await apiClient.post<ApiResponse<MessageDto>>('/messages', requestData)
+    })
     return ApiResponseHelper.extractData(response)
   },
 
@@ -306,19 +362,20 @@ export const typedMailApi = {
    * @returns 저장된 메시지 정보
    */
   saveDraft: async (message: SendMessageRequest): Promise<MessageDto> => {
-    const requestData = {
+    // 백엔드 MessageDto.Request 형식과 정확히 일치
+    const response = await apiClient.post<ApiResponse<MessageDto>>('/messages/drafts', {
       subject: message.subject,
-      toAddresses: message.to,
-      ccAddresses: message.cc || [],
-      bccAddresses: message.bcc || [],
-      bodyText: message.body,
-      bodyHtml: message.bodyHtml || message.body,
+      toAddresses: message.toAddresses,
+      ccAddresses: message.ccAddresses || [],
+      bccAddresses: message.bccAddresses || [],
+      replyTo: message.replyTo,
+      bodyText: message.bodyText,
+      bodyHtml: message.bodyHtml || message.bodyText,
       priority: message.priority || 3,
       importance: message.importance || 'NORMAL',
+      labels: message.labels || [],
       attachmentIds: message.attachmentIds || [],
-    }
-
-    const response = await apiClient.post<ApiResponse<MessageDto>>('/messages/drafts', requestData)
+    })
     return ApiResponseHelper.extractData(response)
   },
 
@@ -362,16 +419,19 @@ export const typedMailApi = {
    * @returns 전달 메시지 정보
    */
   forwardMessage: async (forward: ForwardRequest): Promise<MessageDto> => {
+    // 백엔드 MessageDto.ForwardRequest 형식과 정확히 일치
     const response = await apiClient.post<ApiResponse<MessageDto>>('/messages/forward', {
       originalMessageId: forward.originalMessageId,
-      toAddresses: forward.to,
-      ccAddresses: forward.cc || [],
-      bccAddresses: forward.bcc || [],
+      toAddresses: forward.toAddresses,
+      ccAddresses: forward.ccAddresses || [],
+      bccAddresses: forward.bccAddresses || [],
       subject: forward.subject,
       bodyText: forward.bodyText,
       bodyHtml: forward.bodyHtml || forward.bodyText,
       priority: forward.priority || 3,
       importance: forward.importance || 'NORMAL',
+      labels: forward.labels || [],
+      attachmentIds: forward.attachmentIds || [],
     })
     return ApiResponseHelper.extractData(response)
   },
@@ -435,9 +495,14 @@ export const typedMailApi = {
    * 읽지 않은 메시지 개수를 조회합니다.
    * @returns 읽지 않은 메시지 개수
    */
+  /**
+   * 읽지 않은 메시지 개수를 조회합니다.
+   * 백엔드는 Long을 직접 반환하므로 응답 타입 수정
+   * @returns 읽지 않은 메시지 개수
+   */
   getUnreadCount: async (): Promise<number> => {
-    const response = await apiClient.get<ApiResponse<{ count: number }>>('/messages/count/unread')
-    return ApiResponseHelper.extractData(response).count
+    const response = await apiClient.get<ApiResponse<number>>('/messages/count/unread')
+    return ApiResponseHelper.extractData(response)
   },
 }
 
@@ -492,6 +557,34 @@ export const typedAttachmentApi = {
       responseType: 'blob',
     })
     return response.data
+  },
+
+  /**
+   * 첨부파일을 다운로드하고 자동으로 저장합니다.
+   * @param attachmentId 첨부파일 ID
+   * @param filename 저장할 파일명
+   */
+  downloadFile: async (attachmentId: string, filename: string): Promise<void> => {
+    try {
+      const response = await apiClient.get(`/attachments/${attachmentId}/download`, {
+        responseType: 'blob',
+        withCredentials: true,
+      })
+
+      // Blob 생성 및 다운로드
+      const blob = new Blob([response.data], { type: response.headers['content-type'] })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename || 'download'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error('File download failed:', error)
+      throw error
+    }
   },
 
   /**

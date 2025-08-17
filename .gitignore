@@ -7,9 +7,9 @@
 # ===============================
 .env
 .env.local
-.env.development
+.env.dev
 .env.test
-.env.production
+.env.prod
 
 # ===============================
 # OS 관련 파일

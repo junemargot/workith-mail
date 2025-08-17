@@ -75,12 +75,10 @@ spring:
       max-request-size: 100MB
       enabled: true
 
-  # 메일 설정 (MailHog 사용)
+  # 메일 설정 (AWS SES 사용 - 개발 환경)
   mail:
-    host: mailhog
-    port: 1025
-    username: 
-    password: 
+    # AWS SES로 우회하여 메일 발송 (포트 25 제한 회피)
+    provider: ses
     properties:
       mail:
         smtp:
@@ -199,6 +197,20 @@ dev:
     enabled: true
     metrics-export: true
     tracing-enabled: false       # 개발 환경에서는 트레이싱 비활성화
+
+# AWS SES 설정 (개발 환경)
+aws:
+  ses:
+    region: ${AWS_SES_REGION:ap-northeast-2}
+    from-email: ${AWS_SES_FROM_EMAIL:dev@workith.com}
+    from-name: "Workith Mail Dev"
+    # Sandbox 모드에서는 검증된 이메일로만 발송 가능
+    sandbox-mode: true
+    configuration-set: workith-mail-dev
+    max-send-rate: 14  # 초당 최대 발송 수 (SES 샌드박스 제한)
+    max-send-quota: 200  # 일일 최대 발송 수 (SES 샌드박스 제한)
+    retry-attempts: 3
+    retry-delay: 1000  # 밀리초
 
 # 외부 서비스 설정
 external:

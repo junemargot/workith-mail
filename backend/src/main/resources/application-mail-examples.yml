@@ -1,0 +1,240 @@
+# 이메일 서비스 설정 예시
+# 실제 application.yml에 필요한 설정을 복사해서 사용하세요
+
+# =============================================================================
+# SMTP 설정 (로컬 개발용 - MailHog 사용)
+# =============================================================================
+spring:
+  profiles:
+    active: dev
+
+mail:
+  provider: smtp  # 기본값
+  default-from-email: admin@workith.com
+  default-from-name: Workith Mail System
+  async-enabled: true
+  
+  smtp:
+    host: localhost
+    port: 1025  # MailHog SMTP 포트
+    username: ""
+    password: ""
+    auth: false
+    start-tls-enable: false
+    start-tls-required: false
+    ssl-enable: false
+    debug: true
+    trust-all: true
+    connection-timeout: 10000
+    timeout: 10000
+    write-timeout: 10000
+    from-email: admin@workith.com
+    from-name: Workith Mail System
+    
+  retry:
+    enabled: true
+    max-attempts: 3
+    delay: 1000
+    multiplier: 2.0
+    max-delay: 30000
+    
+  template:
+    enabled: true
+    engine: thymeleaf
+    path: classpath:templates/mail/
+    suffix: .html
+    cache-enabled: false  # 개발시 false
+    cache-ttl: 3600
+    
+  monitoring:
+    metrics-enabled: true
+    statistics-enabled: true
+    performance-logging-enabled: true
+    slow-email-threshold: 5000
+    error-notification-enabled: false
+    dashboard-enabled: false
+    health-check-enabled: true
+
+---
+# =============================================================================
+# AWS SES 설정 (운영 환경용)
+# =============================================================================
+spring:
+  profiles: prod
+
+mail:
+  provider: ses
+  default-from-email: noreply@workith.com
+  default-from-name: Workith Mail
+  async-enabled: true
+  
+  ses:
+    region: ap-northeast-2
+    # AWS 인증은 환경변수나 IAM 역할 사용 권장
+    # access-key-id: ${AWS_ACCESS_KEY_ID}
+    # secret-access-key: ${AWS_SECRET_ACCESS_KEY}
+    # profile-name: workith-mail
+    from-email: noreply@workith.com
+    from-name: Workith Mail
+    configuration-set: workith-mail-config
+    max-retries: 3
+    request-timeout: 30
+    connection-timeout: 10
+    socket-timeout: 30
+    statistics-enabled: true
+    event-handling-enabled: true
+    
+  retry:
+    enabled: true
+    max-attempts: 5
+    delay: 1000
+    multiplier: 2.0
+    max-delay: 60000
+    retryable-errors:
+      - Throttling
+      - ServiceUnavailable
+      - InternalServerError
+      - TooManyRequests
+      
+  template:
+    enabled: true
+    engine: thymeleaf
+    path: classpath:templates/mail/
+    suffix: .html
+    cache-enabled: true
+    cache-ttl: 7200
+    
+  monitoring:
+    metrics-enabled: true
+    statistics-enabled: true
+    performance-logging-enabled: true
+    slow-email-threshold: 3000
+    error-notification-enabled: true
+    error-notification-email: admin@workith.com
+    dashboard-enabled: true
+    health-check-enabled: true
+
+---
+# =============================================================================
+# SMTP 설정 (Gmail SMTP 사용 예시)
+# =============================================================================
+spring:
+  profiles: gmail
+
+mail:
+  provider: smtp
+  default-from-email: your-email@gmail.com
+  default-from-name: Workith Mail
+  async-enabled: true
+  
+  smtp:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME:your-email@gmail.com}
+    password: ${GMAIL_APP_PASSWORD:your-app-password}
+    auth: true
+    start-tls-enable: true
+    start-tls-required: true
+    ssl-enable: false
+    debug: false
+    trust-all: false
+    connection-timeout: 10000
+    timeout: 10000
+    write-timeout: 10000
+    from-email: your-email@gmail.com
+    from-name: Workith Mail
+
+---
+# =============================================================================
+# SMTP 설정 (Office 365/Outlook.com SMTP 사용 예시)
+# =============================================================================
+spring:
+  profiles: outlook
+
+mail:
+  provider: smtp
+  default-from-email: your-email@outlook.com
+  default-from-name: Workith Mail
+  async-enabled: true
+  
+  smtp:
+    host: smtp-mail.outlook.com
+    port: 587
+    username: ${OUTLOOK_USERNAME:your-email@outlook.com}
+    password: ${OUTLOOK_PASSWORD:your-password}
+    auth: true
+    start-tls-enable: true
+    start-tls-required: true
+    ssl-enable: false
+    debug: false
+    trust-all: false
+    connection-timeout: 10000
+    timeout: 10000
+    write-timeout: 10000
+    from-email: your-email@outlook.com
+    from-name: Workith Mail
+
+---
+# =============================================================================
+# 환경별 로깅 설정
+# =============================================================================
+logging:
+  level:
+    com.workith.mail.mail: DEBUG
+    software.amazon.awssdk: INFO
+    org.springframework.mail: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/workith-mail.log
+    max-size: 100MB
+    max-history: 30
+
+# =============================================================================
+# AWS 설정 (SES 사용시)
+# =============================================================================
+aws:
+  # AWS 리전
+  region: ap-northeast-2
+  
+  # STS 설정 (IAM 역할 사용시)
+  sts:
+    region: ap-northeast-2
+    
+# =============================================================================
+# 액추에이터 설정 (모니터링용)
+# =============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,mail
+  endpoint:
+    health:
+      show-details: always
+    mail:
+      enabled: true
+  health:
+    mail:
+      enabled: true
+  metrics:
+    enable:
+      mail: true
+      ses: true
+    export:
+      prometheus:
+        enabled: true
+
+# =============================================================================
+# 스레드 풀 설정 (비동기 이메일 발송용)
+# =============================================================================
+spring:
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 10
+        queue-capacity: 100
+        keep-alive: 60s
+      thread-name-prefix: mail-async-
