@@ -85,14 +85,28 @@ resource "aws_iam_role_policy" "ec2_policy" {
         ]
         Resource = "*"
       },
-      # ECR 접근 (Docker 이미지 pull용)
+      # ECR 접근 (Docker 이미지 pull/push)
       {
         Effect = "Allow"
         Action = [
+          # 인증 및 기본 권한
           "ecr:GetAuthorizationToken",
+          "ecr:DescribeRepositories",
+          "ecr:ListImages",
+          "ecr:DescribeImages",
+          # Pull 권한
           "ecr:BatchCheckLayerAvailability",
           "ecr:GetDownloadUrlForLayer",
-          "ecr:BatchGetImage"
+          "ecr:BatchGetImage",
+          # Push 권한
+          "ecr:InitiateLayerUpload",
+          "ecr:UploadLayerPart",
+          "ecr:CompleteLayerUpload",
+          "ecr:PutImage",
+          # 태그 관리
+          "ecr:ListTagsForResource",
+          "ecr:TagResource",
+          "ecr:UntagResource"
         ]
         Resource = "*"
       },

@@ -13,7 +13,14 @@ export default function LoginPage() {
   const [name, setName] = useState('')
 
   const handleGoogleLogin = () => {
-    loginWithGoogle()
+    try {
+      console.log('[LoginPage] Google login button clicked')
+      loginWithGoogle()
+      console.log('[LoginPage] loginWithGoogle called successfully')
+    } catch (error) {
+      console.error('[LoginPage] Error during Google login:', error)
+      toast.error('OAuth 로그인 중 오류가 발생했습니다.')
+    }
   }
 
   const handleMockLogin = async () => {

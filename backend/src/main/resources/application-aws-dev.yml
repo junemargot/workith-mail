@@ -59,7 +59,9 @@ spring:
             scope:
               - email
               - profile
-            redirect-uri: "https://dev.workith.com/oauth2/callback/{registrationId}"
+            # Spring Security OAuth2 기본 콜백 경로 사용
+            # GCP에서 설정할 리디렉션 URI: https://dev.workith.com/login/oauth2/code/google
+            # redirect-uri를 명시하지 않으면 기본값 사용됨
 
   # Flyway 마이그레이션
   flyway:

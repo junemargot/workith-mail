@@ -167,6 +167,20 @@ output "security_configuration" {
   }
 }
 
+# ECR 리포지토리 정보
+output "ecr_repositories" {
+  description = "ECR 리포지토리 URL"
+  value = {
+    backend  = module.ecr.backend_repository_url
+    frontend = module.ecr.frontend_repository_url
+  }
+}
+
+output "ecr_login_command" {
+  description = "ECR 로그인 명령어"
+  value       = "aws ecr get-login-password --region ${var.aws_region} | docker login --username AWS --password-stdin ${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.aws_region}.amazonaws.com"
+}
+
 # SES 이메일 서비스 정보
 output "ses_configuration" {
   description = "AWS SES 설정 정보"

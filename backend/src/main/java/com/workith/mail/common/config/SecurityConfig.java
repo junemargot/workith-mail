@@ -55,6 +55,7 @@ public class SecurityConfig {
                 // 인증 관련 엔드포인트 (OAuth2, JWT 인증)
                 .requestMatchers("/auth/**", "/oauth2/**").permitAll()
                 .requestMatchers("/api/v1/auth/**").permitAll() 
+                .requestMatchers("/api/v1/oauth2/**").permitAll()  // API 경로의 OAuth2 추가
                 // Swagger UI 및 OpenAPI 문서 접근 허용
                 .requestMatchers("/swagger-ui.html").permitAll()           // Swagger UI 메인 페이지
                 .requestMatchers("/swagger-ui/**").permitAll()             // Swagger UI 정적 리소스
@@ -70,6 +71,11 @@ public class SecurityConfig {
                 .requestMatchers("/ws/**").permitAll()                     
                 // 나머지 모든 엔드포인트는 인증 필요
                 .anyRequest().authenticated()
+            )
+            // OAuth2 로그인 설정 추가 (Spring Security 기본값 사용)
+            .oauth2Login(oauth2 -> oauth2
+                .successHandler(oAuth2AuthenticationSuccessHandler)
+                .failureHandler(oAuth2AuthenticationFailureHandler)
             )
             // JWT 필터를 먼저 추가하여 JWT 인증을 우선 처리
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

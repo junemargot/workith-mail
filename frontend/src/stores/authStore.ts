@@ -31,6 +31,7 @@ interface AuthActions {
   checkAuthStatus: () => Promise<void>
   initializeAuth: () => void
   clearError: () => void
+  setAuthTokens: (accessToken: string, refreshToken: string) => void
 }
 
 export type AuthStore = AuthState & AuthActions
@@ -215,6 +216,16 @@ export const useAuthStore = create<AuthStore>()(
 
       clearError: () => {
         set({ error: null })
+      },
+
+      setAuthTokens: (accessToken: string, refreshToken: string) => {
+        console.log('[AuthStore] Setting auth tokens')
+        set({
+          token: accessToken,
+          refreshToken: refreshToken,
+          isAuthenticated: false, // 사용자 정보를 아직 가져오지 않았으므로
+          error: null,
+        })
       },
     }),
     {

@@ -10,6 +10,7 @@ import DashboardPage from './pages/DashboardPage'
 import FiltersPage from './pages/FiltersPage'
 // Pages
 import LoginPage from './pages/LoginPage'
+import AuthCallbackPage from './pages/AuthCallbackPage'
 import MailboxPage from './pages/MailboxPage'
 import MessageDetailPage from './pages/MessageDetailPage'
 import NotificationsPage from './pages/NotificationsPage'
@@ -49,11 +50,12 @@ function App() {
     )
   }
 
-  // 인증되지 않은 경우 로그인 페이지만 표시
+  // 인증되지 않은 경우 로그인 페이지와 OAuth 콜백 페이지만 표시
   if (!isAuthenticated) {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     )
