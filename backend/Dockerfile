@@ -3,7 +3,8 @@
 # 비용 최적화를 위한 최소 이미지 사이즈 구성
 
 # Build Stage: Gradle을 사용한 애플리케이션 빌드
-FROM gradle:8.5-jdk17-alpine AS builder
+# gradle:8.5-jdk17 이미지는 ARM64와 AMD64 모두 지원
+FROM gradle:8.5-jdk17 AS builder
 
 # 작업 디렉토리 설정
 WORKDIR /app
@@ -22,7 +23,8 @@ COPY src src
 RUN ./gradlew bootJar --no-daemon -x test
 
 # Runtime Stage: 최소한의 JRE로 실행 환경 구성
-FROM eclipse-temurin:17-jre-alpine
+# eclipse-temurin:17-jre 이미지는 ARM64와 AMD64 모두 지원
+FROM eclipse-temurin:17-jre
 
 # 운영 환경 설정
 ENV SPRING_PROFILES_ACTIVE=dev
