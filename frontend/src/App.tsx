@@ -39,10 +39,19 @@ function App() {
     }
 
     initialize()
-  }, [initializeAuth, isAuthenticated, user])
+  }, []) // 빈 배열로 변경 - 컴포넌트 마운트 시 한 번만 실행
+
+  // 디버깅 로그 추가
+  console.log('[App] Render state:', {
+    authInitialized,
+    isLoading,
+    isAuthenticated,
+    hasUser: !!user
+  })
 
   // 인증 초기화 중이거나 로딩 중일 때 로딩 스피너 표시
   if (!authInitialized || isLoading) {
+    console.log('[App] Showing loading spinner - authInitialized:', authInitialized, 'isLoading:', isLoading)
     return (
       <div className="flex min-h-screen items-center justify-center">
         <LoadingSpinner size="large" />

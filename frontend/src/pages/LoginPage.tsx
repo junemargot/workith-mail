@@ -32,11 +32,16 @@ export default function LoginPage() {
     try {
       console.log('[LoginPage] Attempting mock login...')
       await mockLogin(email, name)
-      console.log('[LoginPage] Mock login successful, navigating to dashboard')
+      console.log('[LoginPage] Mock login successful')
+      
+      // 로그인 성공 메시지
       toast.success('로그인 성공!')
-
-      // React Router를 사용한 네비게이션 (페이지 새로고침 대신)
-      navigate('/dashboard', { replace: true })
+      
+      // 상태 업데이트가 완료되도록 짧은 대기
+      setTimeout(() => {
+        console.log('[LoginPage] Navigating to dashboard...')
+        navigate('/dashboard', { replace: true })
+      }, 100)
     } catch (error) {
       console.error('[LoginPage] Mock login failed:', error)
       toast.error('로그인에 실패했습니다.')

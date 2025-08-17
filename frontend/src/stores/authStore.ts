@@ -210,7 +210,16 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       initializeAuth: async () => {
+        const state = get()
+        
+        // 이미 인증되어 있고 사용자 정보가 있으면 다시 확인하지 않음
+        if (state.isAuthenticated && state.user && state.token) {
+          console.log('[initializeAuth] Already authenticated, skipping check')
+          return
+        }
+        
         // 페이지 로드 시 인증 상태 확인
+        console.log('[initializeAuth] Checking auth status...')
         await get().checkAuthStatus()
       },
 
