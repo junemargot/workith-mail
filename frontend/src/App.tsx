@@ -1,3 +1,4 @@
+// Test commit hook
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -37,7 +38,7 @@ function App() {
     }
 
     initialize()
-  }, [])
+  }, [initializeAuth, isAuthenticated, user])
 
   // 인증 초기화 중이거나 로딩 중일 때 로딩 스피너 표시
   if (!authInitialized || isLoading) {
