@@ -1,8 +1,8 @@
 import { AlertCircle, CheckCircle, Play, X, XCircle } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { filterApi } from '../../services/filterApi'
-import { FilterTestRequest, type FilterTestResult } from '../../types/filter'
+import type { FilterTestResult } from '../../types/filter'
 import LoadingSpinner from '../ui/LoadingSpinner'
 
 interface FilterTestProps {

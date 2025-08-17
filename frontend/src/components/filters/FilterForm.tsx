@@ -3,7 +3,6 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { filterApi } from '../../services/filterApi'
 import {
-  Filter,
   type FilterAction,
   type FilterCondition,
   type FilterFormData,

@@ -8,7 +8,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import { cn } from '../../lib/utils'
-import { fileUploadUtils } from '../../services/api/attachmentApi'
+import { attachmentApiService } from '../../services/api/attachmentApi'
 import { typedApi } from '../../services/typedApiClient'
 import type {
   Attachment,
@@ -88,7 +88,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       const newItems: FileUploadItem[] = files
         .map((file) => {
           // 파일 크기 검증
-          if (!fileUploadUtils.validateFileSize(file, maxFileSize)) {
+          if (attachmentApiService.isFileSizeExceeded(file, maxFileSize)) {
             toast.error(
               `${file.name}은(는) 파일 크기가 너무 큽니다. (최대: ${Math.round(maxFileSize / 1024 / 1024)}MB)`
             )
@@ -96,13 +96,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           }
 
           // 파일 타입 검증
-          if (!fileUploadUtils.validateFileType(file, acceptedFileTypes)) {
+          if (!attachmentApiService.isFileTypeAllowed(file, acceptedFileTypes)) {
             toast.error(`${file.name}은(는) 허용되지 않는 파일 형식입니다.`)
             return null
           }
 
           // 중복 파일명 처리
-          const uniqueFileName = fileUploadUtils.generateUniqueFilename(
+          const uniqueFileName = attachmentApiService.generateUniqueFilename(
             file.name,
             existingFileNames
           )
@@ -255,12 +255,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
    * 드롭존 스타일 클래스 계산
    */
   const dropzoneClassName = cn(
-    styles.dropzone,
+    'border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-colors duration-200',
     {
-      [styles.dragActive]: isDragActive && isDragAccept,
-      [styles.dragOver]: isDragActive,
-      [styles.error]: isDragReject,
-      [styles.disabled]: disabled || uploadingCount > 0,
+      'border-blue-400 bg-blue-50': isDragActive && isDragAccept,
+      'border-blue-300 bg-blue-25': isDragActive,
+      'border-red-400 bg-red-50': isDragReject,
+      'opacity-50 cursor-not-allowed': disabled || uploadingCount > 0,
     },
     className
   )
@@ -288,18 +288,18 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     <div className="w-full">
       {/* 드래그 앤 드롭 영역 */}
       <div {...getRootProps()} className={dropzoneClassName}>
-        <input {...getInputProps()} className={styles.fileInput} />
+        <input {...getInputProps()} className="sr-only" />
 
-        <div className={styles.dropzoneContent}>
+        <div className="flex flex-col items-center gap-4">
           {/* 업로드 아이콘 */}
-          <Upload className={styles.uploadIcon} />
+          <Upload className="w-12 h-12 text-gray-400" />
 
           {/* 안내 텍스트 */}
           <div className="text-center">
-            <p className={styles.uploadText}>
+            <p className="text-lg font-medium text-gray-700">
               {isDragActive ? '파일을 여기에 놓으세요' : '파일을 드래그하거나 버튼을 클릭하세요'}
             </p>
-            <p className={styles.uploadSubtext}>
+            <p className="text-sm text-gray-500">
               최대 {maxFiles}개, 개당 {Math.round(maxFileSize / 1024 / 1024)}MB까지 업로드 가능
               {acceptedFileTypes && acceptedFileTypes.length > 0 && (
                 <span className="block mt-1">허용 형식: {acceptedFileTypes.join(', ')}</span>
@@ -312,7 +312,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             type="button"
             onClick={open}
             disabled={disabled || uploadingCount > 0 || uploadItems.length >= maxFiles}
-            className={styles.uploadButton}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Plus className="w-4 h-4" />
             파일 선택
@@ -332,19 +332,19 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       {/* 파일 목록 */}
       {uploadItems.length > 0 && (
-        <div className={cn(styles.fileListContainer, 'mt-6')}>
+        <div className={cn('space-y-2', 'mt-6')}>
           <FileList
             items={uploadItems}
             onRemove={removeFile}
             onRetry={retryFile}
-            className={styles.fileList}
+            className="space-y-2"
           />
         </div>
       )}
 
       {/* 업로드 통계 */}
       {uploadItems.length > 0 && (
-        <div className={styles.uploadStats}>
+        <div className="mt-4 flex justify-between text-sm text-gray-600 border-t pt-3">
           <span>총 {uploadItems.length}개 파일</span>
           <span>
             완료: {uploadItems.filter((item) => item.status === 'success').length}개 | 실패:{' '}

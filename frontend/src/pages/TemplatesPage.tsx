@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import { type MailTemplate, TemplateCategory } from '../services/templateApi'
+import type { MailTemplate } from '../services/templateApi'
 import { useTemplateStore } from '../stores/templateStore'
 
 const TemplatesPage: React.FC = () => {
@@ -12,7 +12,6 @@ const TemplatesPage: React.FC = () => {
     searchResults,
     isLoading,
     error,
-    pagination,
     loadCategories,
     loadTemplates,
     loadPopularTemplates,

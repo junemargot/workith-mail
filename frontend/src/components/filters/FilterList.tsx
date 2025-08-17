@@ -5,7 +5,6 @@ import {
   Download,
   Edit,
   GripVertical,
-  MoreVertical,
   Pause,
   Play,
   Power,

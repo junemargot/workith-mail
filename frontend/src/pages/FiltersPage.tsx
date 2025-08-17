@@ -1,4 +1,4 @@
-import { BarChart3, Download, Plus, Settings, Upload } from 'lucide-react'
+import { BarChart3, Plus, Upload } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import FilterForm from '../components/filters/FilterForm'

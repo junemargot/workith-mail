@@ -1,6 +1,5 @@
 import { Folder, Forward, Mail, Reply, Star, Tag, Trash } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
 import type { FilterAction, FilterMetadata } from '../../types/filter'
 
 interface ActionBuilderProps {
@@ -19,7 +18,6 @@ const MOCK_MAILBOXES = [
 ]
 
 const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChange }) => {
-  const [customLabel, setCustomLabel] = useState('')
 
   const handleChange = (field: keyof FilterAction, value: any) => {
     onChange({

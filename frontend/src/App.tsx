@@ -42,7 +42,7 @@ function App() {
   // 인증 초기화 중이거나 로딩 중일 때 로딩 스피너 표시
   if (!authInitialized || isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center">
         <LoadingSpinner size="large" />
       </div>
     )

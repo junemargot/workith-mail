@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
-import React from 'react'
 
 interface PaginationProps {
   currentPage: number

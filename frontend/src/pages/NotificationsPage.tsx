@@ -1,7 +1,7 @@
 import { BellIcon, CheckIcon, Cog6ToothIcon } from '@heroicons/react/24/outline'
 import { formatDistanceToNow } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNotificationStore } from '../stores/notificationStore'
 import type { Notification } from '../types/notification'
@@ -23,7 +23,7 @@ export default function NotificationsPage() {
 
   const [showSettings, setShowSettings] = useState(false)
   const [page, setPage] = useState(0)
-  const [hasMore, setHasMore] = useState(true)
+  const [hasMore] = useState(true)
 
   useEffect(() => {
     loadNotifications(0, 20)

@@ -1,7 +1,5 @@
-import { format } from 'date-fns'
-import { ko } from 'date-fns/locale'
-import { Calendar, Filter, Search, X } from 'lucide-react'
-import React, { useState } from 'react'
+import { Calendar, Search, X } from 'lucide-react'
+import { useState } from 'react'
 
 interface AdvancedSearchProps {
   onSearch: (params: SearchParams) => void
