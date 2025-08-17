@@ -96,6 +96,17 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/.terraform.lock.hcl
 
+# Terraform 변수 파일 (민감한 정보 포함)
+terraform/terraform.tfvars
+terraform/*.auto.tfvars
+terraform/terraform.tfvars.json
+terraform/*.auto.tfvars.json
+
+# Terraform 계획 파일 (민감한 정보 포함 가능)
+terraform/*.tfplan
+terraform/tfplan
+terraform/*tfplan*
+
 # AWS 관련
 .aws/
 

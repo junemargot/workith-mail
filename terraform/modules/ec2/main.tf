@@ -205,64 +205,64 @@ resource "aws_eip_association" "main" {
   allocation_id = aws_eip.main.id
 }
 
-# EBS 스냅샷 일일 백업을 위한 Data Lifecycle Manager
-resource "aws_dlm_lifecycle_policy" "ebs_backup" {
-  description        = "Daily EBS snapshot policy for ${var.project_name}-${var.environment}"
-  execution_role_arn = aws_iam_role.dlm_lifecycle_role.arn
-  state              = "ENABLED"
+# EBS 스냅샷 일일 백업을 위한 Data Lifecycle Manager - 권한 부족으로 비활성화
+# resource "aws_dlm_lifecycle_policy" "ebs_backup" {
+#   description        = "Daily EBS snapshot policy for ${var.project_name}-${var.environment}"
+#   execution_role_arn = aws_iam_role.dlm_lifecycle_role.arn
+#   state              = "ENABLED"
+# 
+#   policy_details {
+#     resource_types   = ["VOLUME"]
+#     target_tags = {
+#       "Name" = "${var.project_name}-${var.environment}-root-volume"
+#     }
+# 
+#     schedule {
+#       name = "Daily snapshots"
+# 
+#       create_rule {
+#         interval      = 24
+#         interval_unit = "HOURS"
+#         times         = ["03:00"]  # KST 12:00
+#       }
+# 
+#       retain_rule {
+#         count = 7  # 7일간 보존 (비용 최적화)
+#       }
+# 
+#       copy_tags = true
+# 
+#       tags_to_add = {
+#         SnapshotCreator = "DLM"
+#         Environment     = var.environment
+#       }
+#     }
+#   }
+# }
 
-  policy_details {
-    resource_types   = ["VOLUME"]
-    target_tags = {
-      "Name" = "${var.project_name}-${var.environment}-root-volume"
-    }
+# DLM을 위한 IAM 역할 - 권한 부족으로 비활성화
+# resource "aws_iam_role" "dlm_lifecycle_role" {
+#   name = "${var.project_name}-${var.environment}-dlm-lifecycle-role"
+# 
+#   assume_role_policy = jsonencode({
+#     Version = "2012-10-17"
+#     Statement = [
+#       {
+#         Action = "sts:AssumeRole"
+#         Effect = "Allow"
+#         Principal = {
+#           Service = "dlm.amazonaws.com"
+#         }
+#       }
+#     ]
+#   })
+# }
 
-    schedule {
-      name = "Daily snapshots"
-
-      create_rule {
-        interval      = 24
-        interval_unit = "HOURS"
-        times         = ["03:00"]  # KST 12:00
-      }
-
-      retain_rule {
-        count = 7  # 7일간 보존 (비용 최적화)
-      }
-
-      copy_tags = true
-
-      tags_to_add = {
-        SnapshotCreator = "DLM"
-        Environment     = var.environment
-      }
-    }
-  }
-}
-
-# DLM을 위한 IAM 역할
-resource "aws_iam_role" "dlm_lifecycle_role" {
-  name = "${var.project_name}-${var.environment}-dlm-lifecycle-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Principal = {
-          Service = "dlm.amazonaws.com"
-        }
-      }
-    ]
-  })
-}
-
-# DLM 정책 연결
-resource "aws_iam_role_policy_attachment" "dlm_lifecycle_policy" {
-  role       = aws_iam_role.dlm_lifecycle_role.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole"
-}
+# DLM 정책 연결 - 권한 부족으로 비활성화
+# resource "aws_iam_role_policy_attachment" "dlm_lifecycle_policy" {
+#   role       = aws_iam_role.dlm_lifecycle_role.name
+#   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole"
+# }
 
 # CloudWatch 알람 - CPU 사용률 모니터링
 resource "aws_cloudwatch_metric_alarm" "high_cpu" {

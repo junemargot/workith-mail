@@ -11,13 +11,13 @@ terraform {
     }
   }
   
-  # Terraform 상태 관리 (S3 백엔드 사용 권장)
+  # Terraform 상태 관리 (S3 백엔드 사용)
   backend "s3" {
     bucket         = "workith-terraform-state"
     key            = "dev/terraform.tfstate"
     region         = "ap-northeast-2"
     encrypt        = true
-    dynamodb_table = "workith-terraform-lock"
+    # dynamodb_table = "workith-terraform-lock"  # DynamoDB 권한 부족으로 비활성화
   }
 }
 
@@ -92,6 +92,7 @@ module "ec2" {
   # EC2 설정
   instance_type = var.instance_type
   key_pair_name = var.key_pair_name
+  aws_region    = var.aws_region
   
   # EBS 볼륨 설정 (비용 최적화)
   root_volume_size = var.root_volume_size

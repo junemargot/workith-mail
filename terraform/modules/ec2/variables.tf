@@ -52,3 +52,9 @@ variable "user_data" {
   description = "사용자 데이터 스크립트 (base64 인코딩)"
   type        = string
 }
+
+variable "aws_region" {
+  description = "AWS 리전"
+  type        = string
+  default     = "ap-northeast-2"
+}

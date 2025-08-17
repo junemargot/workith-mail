@@ -157,8 +157,8 @@ output "ses_configuration" {
   value = {
     configuration_set = module.ses.configuration_set_name
     from_email       = module.ses.from_email
-    bounce_topic     = module.ses.bounce_topic_arn
-    complaint_topic  = module.ses.complaint_topic_arn
+    # bounce_topic     = module.ses.bounce_topic_arn
+    # complaint_topic  = module.ses.complaint_topic_arn
     mode            = var.environment == "prod" ? "Production" : "Sandbox"
     daily_limit     = var.environment == "prod" ? "50,000" : "200"
     per_second_rate = var.environment == "prod" ? "50" : "14"

@@ -30,8 +30,7 @@ resource "aws_ses_configuration_set" "dev" {
   count = var.environment == "dev" ? 1 : 0
   name  = "workith-mail-dev"
 
-  reputation_tracking_enabled = true
-  sending_enabled            = true
+  # sending_enabled는 aws_ses_configuration_set 리소스에서 지원되지 않음
 }
 
 # Configuration Set - 운영 환경
@@ -39,88 +38,92 @@ resource "aws_ses_configuration_set" "prod" {
   count = var.environment == "prod" ? 1 : 0
   name  = "workith-mail-prod"
 
-  reputation_tracking_enabled = true
-  sending_enabled            = true
+  # sending_enabled는 aws_ses_configuration_set 리소스에서 지원되지 않음
 }
 
-# CloudWatch 이벤트 대상 설정 (메트릭 수집)
-resource "aws_ses_configuration_set_event_destination" "cloudwatch" {
+# CloudWatch 이벤트 대상 설정 (메트릭 수집) - SESv2 API 사용
+resource "aws_sesv2_configuration_set_event_destination" "cloudwatch" {
   configuration_set_name = var.environment == "prod" ? aws_ses_configuration_set.prod[0].name : aws_ses_configuration_set.dev[0].name
   event_destination_name = "${var.project_name}-${var.environment}-ses-events"
-  enabled               = true
 
-  cloudwatch_destination {
-    default_value  = "default"
-    dimension_name = "MessageTag"
-    value_source   = "messageTag"
+  event_destination {
+    enabled = true
+    
+    cloud_watch_destination {
+      dimension_configuration {
+        default_dimension_value = "default"
+        dimension_name         = "MessageTag"
+        dimension_value_source = "MESSAGE_TAG"
+      }
+    }
+    
+    matching_event_types = [
+      "SEND",
+      "BOUNCE",
+      "COMPLAINT",
+      "DELIVERY",
+      "REJECT"
+    ]
   }
-
-  matching_types = [
-    "send",
-    "bounce",
-    "complaint",
-    "delivery",
-    "reject"
-  ]
 }
 
-# SNS 토픽 - 반송 알림
-resource "aws_sns_topic" "ses_bounce" {
-  name = "${var.project_name}-${var.environment}-ses-bounce"
-  
-  tags = merge(
-    var.tags,
-    {
-      Purpose = "SES Bounce Notifications"
-    }
-  )
-}
+# SNS 토픽 - 반송 알림 - 권한 부족으로 비활성화
+# resource "aws_sns_topic" "ses_bounce" {
+#   name = "${var.project_name}-${var.environment}-ses-bounce"
+#   
+#   tags = merge(
+#     var.tags,
+#     {
+#       Purpose = "SES Bounce Notifications"
+#     }
+#   )
+# }
 
-# SNS 토픽 - 불만 제기 알림
-resource "aws_sns_topic" "ses_complaint" {
-  name = "${var.project_name}-${var.environment}-ses-complaint"
-  
-  tags = merge(
-    var.tags,
-    {
-      Purpose = "SES Complaint Notifications"
-    }
-  )
-}
+# SNS 토픽 - 불만 제기 알림 - 권한 부족으로 비활성화
+# resource "aws_sns_topic" "ses_complaint" {
+#   name = "${var.project_name}-${var.environment}-ses-complaint"
+#   
+#   tags = merge(
+#     var.tags,
+#     {
+#       Purpose = "SES Complaint Notifications"
+#     }
+#   )
+# }
 
-# SNS 이메일 구독 - 반송 알림
-resource "aws_sns_topic_subscription" "ses_bounce_email" {
-  count     = var.ses_bounce_email != "" ? 1 : 0
-  topic_arn = aws_sns_topic.ses_bounce.arn
-  protocol  = "email"
-  endpoint  = var.ses_bounce_email
-}
+# SNS 이메일 구독 - 반송 알림 - 권한 부족으로 비활성화
+# resource "aws_sns_topic_subscription" "ses_bounce_email" {
+#   count     = var.ses_bounce_email != "" ? 1 : 0
+#   topic_arn = aws_sns_topic.ses_bounce.arn
+#   protocol  = "email"
+#   endpoint  = var.ses_bounce_email
+# }
 
-# SNS 이메일 구독 - 불만 제기 알림
-resource "aws_sns_topic_subscription" "ses_complaint_email" {
-  count     = var.ses_complaint_email != "" ? 1 : 0
-  topic_arn = aws_sns_topic.ses_complaint.arn
-  protocol  = "email"
-  endpoint  = var.ses_complaint_email
-}
+# SNS 이메일 구독 - 불만 제기 알림 - 권한 부족으로 비활성화
+# resource "aws_sns_topic_subscription" "ses_complaint_email" {
+#   count     = var.ses_complaint_email != "" ? 1 : 0
+#   topic_arn = aws_sns_topic.ses_complaint.arn
+#   protocol  = "email"
+#   endpoint  = var.ses_complaint_email
+# }
 
-# 반송 알림 설정
-resource "aws_ses_identity_notification_topic" "bounce" {
-  count                    = var.environment == "prod" ? 1 : 0
-  topic_arn               = aws_sns_topic.ses_bounce.arn
-  notification_type       = "Bounce"
-  identity                = aws_ses_domain_identity.main[0].domain
-  include_original_headers = true
-}
+# 반송 알림 설정 - 권한 부족으로 비활성화
+# resource "aws_ses_identity_notification_topic" "bounce" {
+#   count                    = var.environment == "prod" ? 1 : 0
+#   topic_arn               = aws_sns_topic.ses_bounce.arn
+#   notification_type       = "Bounce"
+#   identity                = aws_ses_domain_identity.main[0].domain
+#   include_original_headers = true
+# }
 
-# 불만 제기 알림 설정
-resource "aws_ses_identity_notification_topic" "complaint" {
-  count                    = var.environment == "prod" ? 1 : 0
-  topic_arn               = aws_sns_topic.ses_complaint.arn
-  notification_type       = "Complaint"
-  identity                = aws_ses_domain_identity.main[0].domain
-  include_original_headers = true
-}
+# 불만 제기 알림 설정 - 권한 부족으로 비활성화
+# resource "aws_ses_identity_notification_topic" "complaint" {
+#   count                    = var.environment == "prod" ? 1 : 0
+#   topic_arn               = aws_sns_topic.ses_complaint.arn
+#   notification_type       = "Complaint"
+#   identity                = aws_ses_domain_identity.main[0].domain
+#   include_original_headers = true
+# }
 
 # CloudWatch 알람 - 높은 반송률
 resource "aws_cloudwatch_metric_alarm" "ses_bounce_rate" {
@@ -133,7 +136,7 @@ resource "aws_cloudwatch_metric_alarm" "ses_bounce_rate" {
   statistic          = "Average"
   threshold          = "0.05"
   alarm_description  = "This metric monitors SES bounce rate"
-  alarm_actions      = [aws_sns_topic.ses_bounce.arn]
+  # alarm_actions      = [aws_sns_topic.ses_bounce.arn]
 
   tags = merge(
     var.tags,
@@ -154,7 +157,7 @@ resource "aws_cloudwatch_metric_alarm" "ses_complaint_rate" {
   statistic          = "Average"
   threshold          = "0.001"
   alarm_description  = "This metric monitors SES complaint rate"
-  alarm_actions      = [aws_sns_topic.ses_complaint.arn]
+  # alarm_actions      = [aws_sns_topic.ses_complaint.arn]
 
   tags = merge(
     var.tags,

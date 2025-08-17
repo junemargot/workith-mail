@@ -23,13 +23,13 @@ variable "instance_id" {
 variable "start_schedule" {
   description = "인스턴스 시작 스케줄 (cron 표현식)"
   type        = string
-  default     = "cron(0 0 * * MON-FRI)"  # 평일 09:00 KST
+  default     = "cron(0 0 ? * 2-6 *)"  # 평일 09:00 KST (월-금 = 2-6)
 }
 
 variable "stop_schedule" {
   description = "인스턴스 중지 스케줄 (cron 표현식)"
   type        = string
-  default     = "cron(0 10 * * MON-FRI)" # 평일 19:00 KST
+  default     = "cron(0 10 ? * 2-6 *)" # 평일 19:00 KST (월-금 = 2-6)
 }
 
 variable "notification_emails" {

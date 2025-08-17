@@ -20,15 +20,15 @@ output "configuration_set_name" {
   value       = var.environment == "prod" ? aws_ses_configuration_set.prod[0].name : aws_ses_configuration_set.dev[0].name
 }
 
-output "bounce_topic_arn" {
-  description = "반송 알림 SNS 토픽 ARN"
-  value       = aws_sns_topic.ses_bounce.arn
-}
-
-output "complaint_topic_arn" {
-  description = "불만 제기 알림 SNS 토픽 ARN"
-  value       = aws_sns_topic.ses_complaint.arn
-}
+# output "bounce_topic_arn" {
+#   description = "반송 알림 SNS 토픽 ARN"
+#   value       = aws_sns_topic.ses_bounce.arn
+# }
+# 
+# output "complaint_topic_arn" {
+#   description = "불만 제기 알림 SNS 토픽 ARN"
+#   value       = aws_sns_topic.ses_complaint.arn
+# }
 
 output "from_email" {
   description = "발신 이메일 주소"

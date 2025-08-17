@@ -359,3 +359,5 @@ Base URL: `http://localhost:8080/api/v1`
 - Mobile applications (Flutter)
 - Production Kubernetes deployment
 - MinIO intelligent tiering and advanced features
+
+- shell 명령어를 실행할때는 항상 현재 경로 확인 뒤 실행

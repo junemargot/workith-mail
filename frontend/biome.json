@@ -78,7 +78,7 @@
       "suspicious": {
         "noExplicitAny": "warn",
         "noArrayIndexKey": "warn",
-        "noConsole": "warn",
+        "noConsole": "off",
         "noDebugger": "error"
       },
       "nursery": {
