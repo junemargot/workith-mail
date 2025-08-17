@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuthStore } from '../stores/authStore'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
 import toast from 'react-hot-toast'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { useAuthStore } from '../stores/authStore'
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
@@ -48,15 +48,14 @@ export default function AuthCallbackPage() {
         // 대시보드로 리다이렉트 (사용자 정보는 대시보드에서 가져옴)
         console.log('[AuthCallback] Redirecting to dashboard')
         navigate('/dashboard', { replace: true })
-        
+
         // 백그라운드에서 사용자 정보 가져오기 (옵션)
         setTimeout(() => {
           console.log('[AuthCallback] Fetching user info in background')
-          checkAuthStatus().catch(err => {
+          checkAuthStatus().catch((err) => {
             console.error('[AuthCallback] Background auth check failed:', err)
           })
         }, 500)
-
       } catch (error) {
         console.error('[AuthCallback] Error processing callback:', error)
         toast.error('로그인 처리 중 오류가 발생했습니다.')
@@ -72,12 +71,8 @@ export default function AuthCallbackPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
           <LoadingSpinner size="large" />
-          <h2 className="mt-6 text-center text-2xl font-bold text-gray-900">
-            로그인 처리 중...
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            잠시만 기다려주세요
-          </p>
+          <h2 className="mt-6 text-center text-2xl font-bold text-gray-900">로그인 처리 중...</h2>
+          <p className="mt-2 text-center text-sm text-gray-600">잠시만 기다려주세요</p>
         </div>
       </div>
     </div>

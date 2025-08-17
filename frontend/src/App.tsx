@@ -10,6 +10,7 @@ import DashboardPage from './pages/DashboardPage'
 import FiltersPage from './pages/FiltersPage'
 // Pages
 import LoginPage from './pages/LoginPage'
+import AuthCallbackPage from './pages/AuthCallbackPage'
 import MailboxPage from './pages/MailboxPage'
 import MessageDetailPage from './pages/MessageDetailPage'
 import NotificationsPage from './pages/NotificationsPage'
