@@ -65,7 +65,7 @@ public class AwsSesEmailService implements EmailService {
     public CompletableFuture<EmailResponse> sendEmail(EmailRequest emailRequest) {
         long startTime = System.currentTimeMillis();
         String messageId = emailRequest.getMessageId() != null ? 
-                          emailRequest.getMessageId() : UUIDv7Generator.generate();
+                          emailRequest.getMessageId() : UUIDv7Generator.generate().toString();
 
         try {
             log.info("AWS SES 이메일 발송 시작 - ID: {}, 수신자: {}, 제목: {}", 
@@ -183,7 +183,7 @@ public class AwsSesEmailService implements EmailService {
                 .toEmails(Collections.singletonList(toEmail))
                 .subject(subject)
                 .textBody(body)
-                .messageId(UUIDv7Generator.generate())
+                .messageId(UUIDv7Generator.generate().toString())
                 .build();
 
         return sendEmail(testRequest).thenApply(EmailResponse::getSuccess);
@@ -265,9 +265,9 @@ public class AwsSesEmailService implements EmailService {
 
             return EmailResponse.SendingQuota.builder()
                     .serviceType("AWS_SES")
-                    .maxSend24Hour((long) response.max24HourSend())
+                    .maxSend24Hour(Math.round(response.max24HourSend()))
                     .maxSendRate(response.maxSendRate())
-                    .sentLast24Hours((long) response.sentLast24Hours())
+                    .sentLast24Hours(Math.round(response.sentLast24Hours()))
                     .remainingQuota((long) (response.max24HourSend() - response.sentLast24Hours()))
                     .quotaResetTime(LocalDateTime.now().plusDays(1).withHour(0).withMinute(0).withSecond(0))
                     .build();

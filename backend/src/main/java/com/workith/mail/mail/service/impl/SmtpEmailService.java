@@ -61,7 +61,7 @@ public class SmtpEmailService implements EmailService {
     public CompletableFuture<EmailResponse> sendEmail(EmailRequest emailRequest) {
         long startTime = System.currentTimeMillis();
         String messageId = emailRequest.getMessageId() != null ? 
-                          emailRequest.getMessageId() : UUIDv7Generator.generate();
+                          emailRequest.getMessageId() : UUIDv7Generator.generate().toString();
 
         try {
             log.info("SMTP 이메일 발송 시작 - ID: {}, 수신자: {}, 제목: {}", 
@@ -188,7 +188,7 @@ public class SmtpEmailService implements EmailService {
                 .toEmails(Collections.singletonList(toEmail))
                 .subject(subject)
                 .textBody(body)
-                .messageId(UUIDv7Generator.generate())
+                .messageId(UUIDv7Generator.generate().toString())
                 .build();
 
         return sendEmail(testRequest).thenApply(EmailResponse::getSuccess);
@@ -422,7 +422,7 @@ public class SmtpEmailService implements EmailService {
             
             if (attachment.getInline() != null && attachment.getInline()) {
                 String contentId = attachment.getContentId() != null ? 
-                                  attachment.getContentId() : UUIDv7Generator.generate();
+                                  attachment.getContentId() : UUIDv7Generator.generate().toString();
                 helper.addInline(contentId, resource, 
                                attachment.getMimeType() != null ? attachment.getMimeType() : "application/octet-stream");
             } else {
