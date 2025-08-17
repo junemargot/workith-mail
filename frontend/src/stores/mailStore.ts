@@ -159,10 +159,12 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
   // Actions
   fetchMailboxes: async () => {
+    console.log('[MailStore] fetchMailboxes called')
     set({ isLoading: true, error: null })
 
     try {
       const mailboxesData = await typedApi.mail.getMailboxes()
+      console.log('[MailStore] Mailboxes fetched:', mailboxesData.length)
       // MailboxDto를 Mailbox로 변환
       const mailboxes: Mailbox[] = mailboxesData.map((mailbox: MailboxDto) => ({
         id: mailbox.id,
@@ -430,10 +432,19 @@ export const useMailStore = create<MailStore>((set, get) => ({
         msg.id === messageId ? { ...msg, isRead: true } : msg
       )
 
-      set({ messages })
-
-      // 메일함의 읽지 않은 개수 업데이트
-      get().fetchMailboxes()
+      // 메일함의 읽지 않은 개수를 로컬에서 업데이트
+      const message = get().messages.find(m => m.id === messageId)
+      if (message && !message.isRead) {
+        const mailboxes = get().mailboxes.map((mailbox) => {
+          if (mailbox.id === message.mailboxId) {
+            return { ...mailbox, unreadCount: Math.max(0, mailbox.unreadCount - 1) }
+          }
+          return mailbox
+        })
+        set({ messages, mailboxes })
+      } else {
+        set({ messages })
+      }
     } catch (error) {
       logError(error, 'markAsRead')
       set({ error: extractErrorMessage(error) })
@@ -448,8 +459,19 @@ export const useMailStore = create<MailStore>((set, get) => ({
         msg.id === messageId ? { ...msg, isRead: false } : msg
       )
 
-      set({ messages })
-      get().fetchMailboxes()
+      // 메일함의 읽지 않은 개수를 로컬에서 업데이트
+      const message = get().messages.find(m => m.id === messageId)
+      if (message && message.isRead) {
+        const mailboxes = get().mailboxes.map((mailbox) => {
+          if (mailbox.id === message.mailboxId) {
+            return { ...mailbox, unreadCount: mailbox.unreadCount + 1 }
+          }
+          return mailbox
+        })
+        set({ messages, mailboxes })
+      } else {
+        set({ messages })
+      }
     } catch (error) {
       logError(error, 'markAsUnread')
       set({ error: extractErrorMessage(error) })
@@ -479,9 +501,25 @@ export const useMailStore = create<MailStore>((set, get) => ({
       await typedApi.mail.deleteMessage(messageId)
 
       const messages = get().messages.filter((msg) => msg.id !== messageId)
-      set({ messages })
-
-      get().fetchMailboxes()
+      
+      // 메일함 카운트를 로컬에서 업데이트
+      const deletedMessage = get().messages.find(m => m.id === messageId)
+      if (deletedMessage) {
+        const mailboxes = get().mailboxes.map((mailbox) => {
+          if (mailbox.id === deletedMessage.mailboxId) {
+            return {
+              ...mailbox,
+              messageCount: Math.max(0, mailbox.messageCount - 1),
+              totalCount: Math.max(0, mailbox.totalCount - 1),
+              unreadCount: deletedMessage.isRead ? mailbox.unreadCount : Math.max(0, mailbox.unreadCount - 1)
+            }
+          }
+          return mailbox
+        })
+        set({ messages, mailboxes })
+      } else {
+        set({ messages })
+      }
     } catch (error) {
       logError(error, 'deleteMessage')
       set({ error: extractErrorMessage(error) })

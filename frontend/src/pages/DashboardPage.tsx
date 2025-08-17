@@ -46,10 +46,12 @@ export default function DashboardPage() {
   const [isLoadingRecent, setIsLoadingRecent] = useState(false)
 
   useEffect(() => {
+    console.log('[DashboardPage] Fetching mailboxes on mount')
     fetchMailboxes()
   }, [])
 
   useEffect(() => {
+    console.log('[DashboardPage] Mailboxes updated:', mailboxes.length, 'items')
     calculateStats()
     // Fetch recent messages only after mailboxes are loaded
     if (mailboxes.length > 0) {
