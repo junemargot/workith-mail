@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import * as templateApi from '../services/templateApi'
 import { useAuthStore } from './authStore'
+import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 interface TemplateStore {
   // 상태
@@ -68,9 +69,10 @@ export const useTemplateStore = create<TemplateStore>()(
           set({ isLoading: true, error: null })
           const categories = await templateApi.getTemplateCategories()
           set({ categories, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '카테고리 로드')
           set({
-            error: error.response?.data?.message || '카테고리를 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -98,9 +100,10 @@ export const useTemplateStore = create<TemplateStore>()(
             },
             isLoading: false,
           })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '템플릿 목록 로드')
           set({
-            error: error.response?.data?.message || '템플릿을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -112,9 +115,10 @@ export const useTemplateStore = create<TemplateStore>()(
           set({ isLoading: true, error: null })
           const templates = await templateApi.getTemplatesByCategory(categoryId)
           set({ templates, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '카테고리별 템플릿 로드')
           set({
-            error: error.response?.data?.message || '카테고리 템플릿을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -126,9 +130,10 @@ export const useTemplateStore = create<TemplateStore>()(
           set({ isLoading: true, error: null })
           const popularTemplates = await templateApi.getPopularTemplates(limit)
           set({ popularTemplates, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '인기 템플릿 로드')
           set({
-            error: error.response?.data?.message || '인기 템플릿을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -140,9 +145,10 @@ export const useTemplateStore = create<TemplateStore>()(
           set({ isLoading: true, error: null })
           const searchResults = await templateApi.searchTemplates(keyword)
           set({ searchResults, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '템플릿 검색')
           set({
-            error: error.response?.data?.message || '템플릿 검색에 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -154,9 +160,10 @@ export const useTemplateStore = create<TemplateStore>()(
           set({ isLoading: true, error: null })
           const template = await templateApi.getTemplate(templateId)
           set({ currentTemplate: template, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '템플릿 상세 로드')
           set({
-            error: error.response?.data?.message || '템플릿을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -172,8 +179,9 @@ export const useTemplateStore = create<TemplateStore>()(
             isLoading: false,
           }))
           return newCategory
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '카테고리 생성에 실패했습니다.'
+        } catch (error) {
+          logError(error, '카테고리 생성')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -190,8 +198,9 @@ export const useTemplateStore = create<TemplateStore>()(
             ),
             isLoading: false,
           }))
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '카테고리 수정에 실패했습니다.'
+        } catch (error) {
+          logError(error, '카테고리 수정')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -206,8 +215,9 @@ export const useTemplateStore = create<TemplateStore>()(
             categories: state.categories.filter((cat) => cat.id !== categoryId),
             isLoading: false,
           }))
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '카테고리 삭제에 실패했습니다.'
+        } catch (error) {
+          logError(error, '카테고리 삭제')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -234,8 +244,9 @@ export const useTemplateStore = create<TemplateStore>()(
             }
           })
           return newTemplate
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '템플릿 생성에 실패했습니다.'
+        } catch (error) {
+          logError(error, '템플릿 생성')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -275,8 +286,9 @@ export const useTemplateStore = create<TemplateStore>()(
               isLoading: false,
             }
           })
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '템플릿 수정에 실패했습니다.'
+        } catch (error) {
+          logError(error, '템플릿 수정')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -312,8 +324,9 @@ export const useTemplateStore = create<TemplateStore>()(
               isLoading: false,
             }
           })
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '템플릿 삭제에 실패했습니다.'
+        } catch (error) {
+          logError(error, '템플릿 삭제')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -336,8 +349,9 @@ export const useTemplateStore = create<TemplateStore>()(
           }))
 
           return result
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '템플릿 사용에 실패했습니다.'
+        } catch (error) {
+          logError(error, '템플릿 사용')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }

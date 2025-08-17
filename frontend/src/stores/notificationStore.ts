@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { notificationApi } from '../services/notificationApi'
 import { webSocketService } from '../services/websocketService'
 import type { Notification, NotificationSettings, WebSocketMessage } from '../types/notification'
+import { logError } from '../utils/errorHandler'
 
 interface NotificationStore {
   // 상태
@@ -61,7 +62,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         isLoading: false,
       })
     } catch (error) {
-      console.error('알림 목록 로드 실패:', error)
+      logError(error, '알림 목록 로드')
       set({ isLoading: false })
     }
   },
@@ -72,7 +73,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       const response = await notificationApi.getUnreadCount()
       set({ unreadCount: response.count })
     } catch (error) {
-      console.error('읽지 않은 알림 개수 로드 실패:', error)
+      logError(error, '읽지 않은 알림 개수 로드')
     }
   },
 
@@ -90,7 +91,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         unreadCount: Math.max(0, state.unreadCount - 1),
       }))
     } catch (error) {
-      console.error('알림 읽음 처리 실패:', error)
+      logError(error, '알림 읽음 처리')
     }
   },
 
@@ -139,7 +140,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     try {
       localStorage.setItem('notificationSettings', JSON.stringify(updatedSettings))
     } catch (error) {
-      console.error('알림 설정 저장 실패:', error)
+      logError(error, '알림 설정 저장')
     }
   },
 
@@ -148,7 +149,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     try {
       await notificationApi.sendTestNotification(title, content)
     } catch (error) {
-      console.error('테스트 알림 발송 실패:', error)
+      logError(error, '테스트 알림 발송')
       throw error
     }
   },

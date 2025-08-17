@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import * as signatureApi from '../services/signatureApi'
 import { useAuthStore } from './authStore'
+import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 interface SignatureStore {
   // 상태
@@ -53,9 +54,10 @@ export const useSignatureStore = create<SignatureStore>()(
           set({ isLoading: true, error: null })
           const signatures = await signatureApi.getSignatures()
           set({ signatures: signatures || [], isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '서명 로드')
           set({
-            error: error.response?.data?.message || '서명을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -67,9 +69,10 @@ export const useSignatureStore = create<SignatureStore>()(
           set({ isLoading: true, error: null })
           const signatures = await signatureApi.getSignaturesByType(signatureType)
           set({ signatures: signatures || [], isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '서명 로드')
           set({
-            error: error.response?.data?.message || '서명을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -88,9 +91,10 @@ export const useSignatureStore = create<SignatureStore>()(
           set({ isLoading: true, error: null })
           const defaultSignature = await signatureApi.getDefaultSignature()
           set({ defaultSignature, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '기본 서명 로드')
           set({
-            error: error.response?.data?.message || '기본 서명을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -102,9 +106,10 @@ export const useSignatureStore = create<SignatureStore>()(
           set({ isLoading: true, error: null })
           const signature = await signatureApi.getSignature(signatureId)
           set({ currentSignature: signature, isLoading: false })
-        } catch (error: any) {
+        } catch (error) {
+          logError(error, '서명 로드')
           set({
-            error: error.response?.data?.message || '서명을 불러오는데 실패했습니다.',
+            error: extractErrorMessage(error),
             isLoading: false,
           })
         }
@@ -124,8 +129,9 @@ export const useSignatureStore = create<SignatureStore>()(
           }))
 
           return newSignature
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '서명 생성에 실패했습니다.'
+        } catch (error) {
+          logError(error, '서명 생성')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -151,8 +157,9 @@ export const useSignatureStore = create<SignatureStore>()(
                 : state.defaultSignature,
             isLoading: false,
           }))
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '서명 수정에 실패했습니다.'
+        } catch (error) {
+          logError(error, '서명 수정')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -186,8 +193,9 @@ export const useSignatureStore = create<SignatureStore>()(
 
           // 기본 서명 재로드
           get().loadDefaultSignature()
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '서명 삭제에 실패했습니다.'
+        } catch (error) {
+          logError(error, '서명 삭제')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -213,8 +221,9 @@ export const useSignatureStore = create<SignatureStore>()(
               isLoading: false,
             }
           })
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '기본 서명 설정에 실패했습니다.'
+        } catch (error) {
+          logError(error, '기본 서명 설정')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }
@@ -232,8 +241,9 @@ export const useSignatureStore = create<SignatureStore>()(
           }))
 
           return duplicatedSignature
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || '서명 복제에 실패했습니다.'
+        } catch (error) {
+          logError(error, '서명 복제')
+          const errorMessage = extractErrorMessage(error)
           set({ error: errorMessage, isLoading: false })
           throw new Error(errorMessage)
         }

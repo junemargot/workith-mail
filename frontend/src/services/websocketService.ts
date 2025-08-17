@@ -143,7 +143,10 @@ export class WebSocketService {
           notification.close()
 
           // 메시지 타입에 따라 적절한 페이지로 이동
-          if (message.type === 'NEW_MESSAGE' && message.data?.id) {
+          if (message.type === 'NEW_MESSAGE' && 
+              message.data && 
+              typeof message.data === 'object' && 
+              'id' in message.data) {
             window.location.href = `/message/${message.data.id}`
           }
         }

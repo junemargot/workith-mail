@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { typedApi } from '../services/typedApiClient'
+import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 export interface User {
   id: string
@@ -89,11 +90,10 @@ export const useAuthStore = create<AuthStore>()(
           })
 
           console.log('[Mock Login] Authentication completed successfully')
-        } catch (error: any) {
-          console.error('[Mock Login] Error:', error)
+        } catch (error) {
+          logError(error, 'Mock Login')
 
-          // 토큰은 받았지만 사용자 정보 조회에 실패한 경우와 토큰 자체를 받지 못한 경우 구분
-          const errorMessage = error.response?.data?.message || '로그인에 실패했습니다.'
+          const errorMessage = extractErrorMessage(error)
 
           set({
             user: null,
@@ -113,7 +113,7 @@ export const useAuthStore = create<AuthStore>()(
           // 서버에 로그아웃 요청
           await typedApi.auth.logout()
         } catch (error) {
-          console.error('로그아웃 API 호출 실패:', error)
+          logError(error, '로그아웃 API 호출')
         } finally {
           // 상태 초기화
           set({
@@ -185,11 +185,12 @@ export const useAuthStore = create<AuthStore>()(
             isLoading: false,
             error: null,
           })
-        } catch (error: any) {
-          console.error('[checkAuthStatus] Error:', error)
+        } catch (error) {
+          logError(error, 'checkAuthStatus')
 
           // 401 에러면 토큰이 유효하지 않으므로 로그아웃 처리
-          if (error.response?.status === 401) {
+          const errorMessage = extractErrorMessage(error)
+          if (errorMessage.includes('인증이 필요합니다')) {
             console.log('[checkAuthStatus] 401 error, clearing auth')
           }
 

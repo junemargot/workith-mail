@@ -22,7 +22,7 @@ export interface WebSocketMessage {
   type: string
   title: string
   content: string
-  data?: any
+  data?: unknown
   timestamp: string
 }
 
