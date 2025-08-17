@@ -54,7 +54,7 @@ export default function Layout({ children }: LayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="flex min-h-screen bg-gray-50">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
@@ -69,15 +69,15 @@ export default function Layout({ children }: LayoutProps) {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">
-          <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
-            <div className="flex items-center justify-between flex-shrink-0 px-4">
-              <span className="text-xl font-bold text-primary">📧 Workith Mail</span>
+        <div className="flex min-h-0 flex-1 flex-col border-gray-200 border-r bg-white">
+          <div className="flex flex-1 flex-col overflow-y-auto pt-5 pb-4">
+            <div className="flex flex-shrink-0 items-center justify-between px-4">
+              <span className="font-bold text-primary text-xl">📧 Workith Mail</span>
               <button
                 onClick={() => setSidebarOpen(false)}
                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none md:hidden"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -93,13 +93,13 @@ export default function Layout({ children }: LayoutProps) {
               <Link
                 to="/compose"
                 onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="flex w-full items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
                 ✍️ 메일 쓰기
               </Link>
             </div>
 
-            <nav className="mt-5 flex-1 px-2 space-y-1">
+            <nav className="mt-5 flex-1 space-y-1 px-2">
               {navigation.map((item) => {
                 const isActive = location.pathname === item.href
                 return (
@@ -107,9 +107,9 @@ export default function Layout({ children }: LayoutProps) {
                     key={item.name}
                     to={item.href}
                     onClick={() => setSidebarOpen(false)}
-                    className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                    className={`group flex items-center rounded-md px-2 py-2 font-medium text-sm transition-colors ${
                       isActive
-                        ? 'bg-blue-100 text-blue-700 border-r-2 border-blue-500'
+                        ? 'border-blue-500 border-r-2 bg-blue-100 text-blue-700'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
@@ -121,29 +121,29 @@ export default function Layout({ children }: LayoutProps) {
             </nav>
 
             {/* 연결 상태 표시 */}
-            <div className="px-2 mb-4">
+            <div className="mb-4 px-2">
               <ConnectionStatus />
             </div>
           </div>
-          <div className="flex-shrink-0 flex border-t border-gray-200 p-4">
-            <div className="flex items-center w-full">
-              <div className="w-8 h-8 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full mr-3 flex items-center justify-center">
-                <span className="text-white text-sm font-medium">
+          <div className="flex flex-shrink-0 border-gray-200 border-t p-4">
+            <div className="flex w-full items-center">
+              <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-blue-400 to-purple-500">
+                <span className="font-medium text-sm text-white">
                   {user?.name?.charAt(0)?.toUpperCase() || '?'}
                 </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-gray-900 text-sm">
                   {user?.name || '알 수 없는 사용자'}
                 </p>
-                <p className="text-xs text-gray-500 truncate">{user?.email || '이메일 없음'}</p>
+                <p className="truncate text-gray-500 text-xs">{user?.email || '이메일 없음'}</p>
               </div>
               <button
                 onClick={handleLogout}
                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
                 title="로그아웃"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -158,33 +158,33 @@ export default function Layout({ children }: LayoutProps) {
       </div>
 
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
-        <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">
-          <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
-            <div className="flex items-center flex-shrink-0 px-4">
-              <span className="text-xl font-bold text-primary">📧 Workith Mail</span>
+      <div className="hidden md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col">
+        <div className="flex min-h-0 flex-1 flex-col border-gray-200 border-r bg-white">
+          <div className="flex flex-1 flex-col overflow-y-auto pt-5 pb-4">
+            <div className="flex flex-shrink-0 items-center px-4">
+              <span className="font-bold text-primary text-xl">📧 Workith Mail</span>
             </div>
 
             {/* Compose Button */}
             <div className="mt-5 px-2">
               <Link
                 to="/compose"
-                className="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="flex w-full items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
                 ✍️ 메일 쓰기
               </Link>
             </div>
 
-            <nav className="mt-5 flex-1 px-2 space-y-1">
+            <nav className="mt-5 flex-1 space-y-1 px-2">
               {navigation.map((item) => {
                 const isActive = location.pathname === item.href
                 return (
                   <Link
                     key={item.name}
                     to={item.href}
-                    className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                    className={`group flex items-center rounded-md px-2 py-2 font-medium text-sm transition-colors ${
                       isActive
-                        ? 'bg-blue-100 text-blue-700 border-r-2 border-blue-500'
+                        ? 'border-blue-500 border-r-2 bg-blue-100 text-blue-700'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
@@ -196,29 +196,29 @@ export default function Layout({ children }: LayoutProps) {
             </nav>
 
             {/* 연결 상태 표시 */}
-            <div className="px-2 mb-4">
+            <div className="mb-4 px-2">
               <ConnectionStatus />
             </div>
           </div>
-          <div className="flex-shrink-0 flex border-t border-gray-200 p-4">
-            <div className="flex items-center w-full">
-              <div className="w-8 h-8 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full mr-3 flex items-center justify-center">
-                <span className="text-white text-sm font-medium">
+          <div className="flex flex-shrink-0 border-gray-200 border-t p-4">
+            <div className="flex w-full items-center">
+              <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-blue-400 to-purple-500">
+                <span className="font-medium text-sm text-white">
                   {user?.name?.charAt(0)?.toUpperCase() || '?'}
                 </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-gray-900 text-sm">
                   {user?.name || '알 수 없는 사용자'}
                 </p>
-                <p className="text-xs text-gray-500 truncate">{user?.email || '이메일 없음'}</p>
+                <p className="truncate text-gray-500 text-xs">{user?.email || '이메일 없음'}</p>
               </div>
               <button
                 onClick={handleLogout}
                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
                 title="로그아웃"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -233,14 +233,14 @@ export default function Layout({ children }: LayoutProps) {
       </div>
 
       {/* Main content */}
-      <div className="md:pl-64 flex flex-col flex-1">
+      <div className="flex flex-1 flex-col md:pl-64">
         {/* Top Header */}
-        <div className="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between h-16 px-4 sm:px-6">
+        <div className="sticky top-0 z-10 border-gray-200 border-b bg-white shadow-sm">
+          <div className="flex h-16 items-center justify-between px-4 sm:px-6">
             {/* Mobile menu button */}
             <button
               type="button"
-              className="md:hidden -ml-0.5 -mt-0.5 h-12 w-12 inline-flex items-center justify-center rounded-md text-gray-500 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
+              className="-ml-0.5 -mt-0.5 inline-flex h-12 w-12 items-center justify-center rounded-md text-gray-500 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset md:hidden"
               onClick={() => setSidebarOpen(!sidebarOpen)}
             >
               <span className="sr-only">Open sidebar</span>
@@ -257,8 +257,8 @@ export default function Layout({ children }: LayoutProps) {
             </button>
 
             {/* Page title - Optional */}
-            <div className="flex-1 md:block hidden">
-              <h1 className="text-lg font-medium text-gray-900">{/* 페이지별 타이틀 */}</h1>
+            <div className="hidden flex-1 md:block">
+              <h1 className="font-medium text-gray-900 text-lg">{/* 페이지별 타이틀 */}</h1>
             </div>
 
             {/* Notification Center */}
@@ -270,7 +270,7 @@ export default function Layout({ children }: LayoutProps) {
 
         <main className="flex-1">
           <div className="py-6">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">{children}</div>
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8">{children}</div>
           </div>
         </main>
       </div>

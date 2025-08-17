@@ -47,7 +47,7 @@ export class WebSocketService {
     }
 
     this.client.onStompError = (frame) => {
-      console.error('WebSocket STOMP 오류:', frame.headers['message'], frame.body)
+      console.error('WebSocket STOMP 오류:', frame.headers.message, frame.body)
       this.connected = false
       this.notifyConnectionStatus(false)
       this.handleReconnect()
@@ -71,7 +71,9 @@ export class WebSocketService {
         console.log('알림 수신:', wsMessage)
 
         // 메시지 핸들러들에게 전달
-        this.messageHandlers.forEach((handler) => handler(wsMessage))
+        this.messageHandlers.forEach((handler) => {
+          handler(wsMessage)
+        })
 
         // 토스트 알림 표시
         this.showToastNotification(wsMessage)
@@ -143,10 +145,12 @@ export class WebSocketService {
           notification.close()
 
           // 메시지 타입에 따라 적절한 페이지로 이동
-          if (message.type === 'NEW_MESSAGE' && 
-              message.data && 
-              typeof message.data === 'object' && 
-              'id' in message.data) {
+          if (
+            message.type === 'NEW_MESSAGE' &&
+            message.data &&
+            typeof message.data === 'object' &&
+            'id' in message.data
+          ) {
             window.location.href = `/message/${message.data.id}`
           }
         }
@@ -267,7 +271,9 @@ export class WebSocketService {
   }
 
   private notifyConnectionStatus(connected: boolean) {
-    this.connectionStatusHandlers.forEach((handler) => handler(connected))
+    this.connectionStatusHandlers.forEach((handler) => {
+      handler(connected)
+    })
   }
 }
 

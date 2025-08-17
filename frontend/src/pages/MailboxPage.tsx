@@ -200,7 +200,7 @@ export default function MailboxPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="flex h-64 items-center justify-center">
         <LoadingSpinner size="large" />
       </div>
     )
@@ -208,11 +208,11 @@ export default function MailboxPage() {
 
   if (error) {
     return (
-      <div className="h-full flex flex-col">
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <h1 className="text-2xl font-bold text-gray-900">{getMailboxTitle(folder || '')}</h1>
+      <div className="flex h-full flex-col">
+        <div className="border-gray-200 border-b bg-white px-6 py-4">
+          <h1 className="font-bold text-2xl text-gray-900">{getMailboxTitle(folder || '')}</h1>
         </div>
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex flex-1 items-center justify-center">
           <div className="text-center">
             <svg
               className="mx-auto h-12 w-12 text-red-400"
@@ -227,8 +227,8 @@ export default function MailboxPage() {
                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
               />
             </svg>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">오류가 발생했습니다</h3>
-            <p className="mt-2 text-sm text-gray-500">{error}</p>
+            <h3 className="mt-4 font-medium text-gray-900 text-lg">오류가 발생했습니다</h3>
+            <p className="mt-2 text-gray-500 text-sm">{error}</p>
             <button
               onClick={() => {
                 clearError()
@@ -236,7 +236,7 @@ export default function MailboxPage() {
                   fetchMessagesByType(folder)
                 }
               }}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
             >
               다시 시도
             </button>
@@ -247,7 +247,7 @@ export default function MailboxPage() {
   }
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className="flex h-full flex-col overflow-hidden">
       {/* Advanced Search Modal */}
       <AdvancedSearch
         isOpen={showAdvancedSearch}
@@ -256,9 +256,9 @@ export default function MailboxPage() {
       />
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="border-gray-200 border-b bg-white px-6 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">{getMailboxTitle(folder || '')}</h1>
+          <h1 className="font-bold text-2xl text-gray-900">{getMailboxTitle(folder || '')}</h1>
 
           {/* Search Bar */}
           <div className="flex items-center space-x-4">
@@ -268,9 +268,9 @@ export default function MailboxPage() {
                 placeholder="메일 검색..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-64 rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
               />
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                 <svg
                   className="h-5 w-5 text-gray-400"
                   fill="none"
@@ -290,15 +290,15 @@ export default function MailboxPage() {
             {/* Advanced Search Button */}
             <button
               onClick={() => setShowAdvancedSearch(true)}
-              className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50"
             >
-              <Filter className="w-4 h-4 mr-2" />
+              <Filter className="mr-2 h-4 w-4" />
               고급 검색
             </button>
 
             {/* Clear Search */}
             {currentSearchParams && (
-              <button onClick={clearSearch} className="text-sm text-blue-600 hover:text-blue-700">
+              <button onClick={clearSearch} className="text-blue-600 text-sm hover:text-blue-700">
                 검색 초기화
               </button>
             )}
@@ -308,23 +308,23 @@ export default function MailboxPage() {
         {/* Toolbar */}
         {selectedMessages.length > 0 && (
           <div className="mt-4 flex items-center space-x-2">
-            <span className="text-sm text-gray-600">{selectedMessages.length}개 선택됨</span>
-            <div className="flex items-center space-x-2 ml-4">
+            <span className="text-gray-600 text-sm">{selectedMessages.length}개 선택됨</span>
+            <div className="ml-4 flex items-center space-x-2">
               <button
                 onClick={() => handleBulkAction('read')}
-                className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded"
+                className="rounded bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200"
               >
                 읽음 처리
               </button>
               <button
                 onClick={() => handleBulkAction('star')}
-                className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded"
+                className="rounded bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200"
               >
                 별표
               </button>
               <button
                 onClick={() => handleBulkAction('delete')}
-                className="px-3 py-1 text-sm bg-red-100 hover:bg-red-200 text-red-700 rounded"
+                className="rounded bg-red-100 px-3 py-1 text-red-700 text-sm hover:bg-red-200"
               >
                 삭제
               </button>
@@ -334,7 +334,7 @@ export default function MailboxPage() {
       </div>
 
       {/* Message List */}
-      <div className="flex-1 bg-white overflow-hidden flex flex-col">
+      <div className="flex flex-1 flex-col overflow-hidden bg-white">
         {/* Sort and Filter Bar */}
         <MessageSortFilter
           sortOption={sortOption}
@@ -346,7 +346,7 @@ export default function MailboxPage() {
         />
 
         {/* List Header */}
-        <div className="border-b border-gray-200 px-6 py-3 bg-gray-50">
+        <div className="border-gray-200 border-b bg-gray-50 px-6 py-3">
           <div className="flex items-center">
             <label className="flex items-center">
               <input
@@ -359,7 +359,7 @@ export default function MailboxPage() {
                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
             </label>
-            <span className="ml-4 text-sm font-medium text-gray-700">
+            <span className="ml-4 font-medium text-gray-700 text-sm">
               {filteredAndSortedMessages.length === messages.length
                 ? `총 ${messages.length}개 메일`
                 : `${filteredAndSortedMessages.length}개 표시 (총 ${messages.length}개)`}
@@ -368,9 +368,9 @@ export default function MailboxPage() {
         </div>
 
         {/* Messages */}
-        <div className="flex-1 divide-y divide-gray-200 overflow-y-auto overflow-x-hidden max-w-full">
+        <div className="max-w-full flex-1 divide-y divide-gray-200 overflow-y-auto overflow-x-hidden">
           {filteredAndSortedMessages.length === 0 ? (
-            <div className="text-center py-12">
+            <div className="py-12 text-center">
               <svg
                 className="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -384,10 +384,10 @@ export default function MailboxPage() {
                   d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2v-5m16 0h-2M4 13h2"
                 />
               </svg>
-              <h3 className="mt-4 text-sm font-medium text-gray-900">
+              <h3 className="mt-4 font-medium text-gray-900 text-sm">
                 {messages.length === 0 ? '메일이 없습니다' : '필터 조건에 맞는 메일이 없습니다'}
               </h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-gray-500 text-sm">
                 {messages.length === 0
                   ? '새로운 메일이 도착하면 여기에 표시됩니다.'
                   : '필터 조건을 변경해보세요.'}
@@ -397,8 +397,8 @@ export default function MailboxPage() {
             filteredAndSortedMessages.map((message) => (
               <div
                 key={message.id}
-                className={`grid grid-cols-[auto_auto_200px_1fr_100px] gap-3 items-center px-6 py-4 hover:bg-gray-50 cursor-pointer transition-colors ${
-                  !message.isRead ? 'bg-blue-50 border-l-4 border-blue-500' : ''
+                className={`grid cursor-pointer grid-cols-[auto_auto_200px_1fr_100px] items-center gap-3 px-6 py-4 transition-colors hover:bg-gray-50 ${
+                  !message.isRead ? 'border-blue-500 border-l-4 bg-blue-50' : ''
                 }`}
                 onClick={() => handleMessageClick(message)}
               >
@@ -422,14 +422,14 @@ export default function MailboxPage() {
                 >
                   {message.isStarred ? (
                     <svg
-                      className="w-5 h-5 text-yellow-500"
+                      className="h-5 w-5 text-yellow-500"
                       fill="currentColor"
                       viewBox="0 0 24 24"
                     >
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                   ) : (
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -443,7 +443,7 @@ export default function MailboxPage() {
                 {/* Sender */}
                 <div className="overflow-hidden">
                   <p
-                    className={`text-sm truncate ${!message.isRead ? 'font-semibold text-gray-900' : 'text-gray-700'}`}
+                    className={`truncate text-sm ${!message.isRead ? 'font-semibold text-gray-900' : 'text-gray-700'}`}
                   >
                     {message.fromName || message.from || message.fromAddress || '알 수 없음'}
                   </p>
@@ -453,14 +453,14 @@ export default function MailboxPage() {
                 <div className="overflow-hidden">
                   <div className="flex items-center gap-2">
                     <p
-                      className={`text-sm truncate ${!message.isRead ? 'font-semibold text-gray-900' : 'text-gray-900'}`}
+                      className={`truncate text-sm ${!message.isRead ? 'font-semibold text-gray-900' : 'text-gray-900'}`}
                     >
                       {message.subject || '(제목 없음)'}
                     </p>
                     {((message.attachments && message.attachments.length > 0) ||
                       message.hasAttachments) && (
                       <svg
-                        className="w-4 h-4 text-gray-400 flex-shrink-0"
+                        className="h-4 w-4 flex-shrink-0 text-gray-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -474,13 +474,13 @@ export default function MailboxPage() {
                       </svg>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 truncate mt-1">
+                  <p className="mt-1 truncate text-gray-500 text-sm">
                     {(message.bodyText || message.body || '').replace(/\n/g, ' ').trim()}
                   </p>
                 </div>
 
                 {/* Date */}
-                <div className="text-sm text-gray-500 text-right">
+                <div className="text-right text-gray-500 text-sm">
                   {formatMessageDate(message.receivedAt || message.sentAt || '')}
                 </div>
               </div>

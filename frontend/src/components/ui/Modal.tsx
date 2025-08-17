@@ -42,16 +42,16 @@ export default function Modal({
 
         {/* Modal */}
         <div
-          className={`relative bg-white rounded-lg shadow-xl ${sizeClasses[size]} w-full max-h-[90vh] overflow-hidden flex flex-col ${className}`}
+          className={`relative rounded-lg bg-white shadow-xl ${sizeClasses[size]} flex max-h-[90vh] w-full flex-col overflow-hidden ${className}`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          <div className="flex items-center justify-between border-gray-200 border-b px-6 py-4">
+            <h2 className="font-semibold text-gray-900 text-lg">{title}</h2>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 transition-colors hover:text-gray-600"
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
           </div>
 
@@ -59,7 +59,7 @@ export default function Modal({
           <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
 
           {/* Footer */}
-          {footer && <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">{footer}</div>}
+          {footer && <div className="border-gray-200 border-t bg-gray-50 px-6 py-4">{footer}</div>}
         </div>
       </div>
     </div>
@@ -89,7 +89,7 @@ export function ModalCancelButton({
     <button
       type="button"
       onClick={onClick}
-      className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+      className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm transition-colors hover:bg-gray-50"
     >
       {children}
     </button>
@@ -120,7 +120,7 @@ export function ModalConfirmButton({
       type="submit"
       onClick={onClick}
       disabled={disabled || loading}
-      className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]}`}
+      className={`rounded-lg px-4 py-2 font-medium text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]}`}
     >
       {loading ? '처리 중...' : children}
     </button>

@@ -95,7 +95,7 @@ export default function FileUpload({
       if (file.type.startsWith('image/')) {
         try {
           fileState.preview = await createImagePreview(file)
-        } catch (error) {
+        } catch (_error) {
           console.warn('Failed to create preview for image:', file.name)
         }
       }
@@ -174,10 +174,8 @@ export default function FileUpload({
     <div className={`space-y-4 ${className}`}>
       {/* Upload Area */}
       <div
-        className={`
-          relative border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
-          ${isDragOver ? 'border-blue-400 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+        className={`relative cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors ${isDragOver ? 'border-blue-400 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
+          ${disabled ? 'cursor-not-allowed opacity-50' : ''}
         `}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -210,18 +208,18 @@ export default function FileUpload({
           </svg>
 
           <div>
-            <p className="text-sm font-medium text-gray-900">
+            <p className="font-medium text-gray-900 text-sm">
               {isDragOver ? '파일을 놓아주세요' : '파일을 드래그하거나 클릭하여 업로드'}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="mt-1 text-gray-500 text-xs">
               최대 {config.maxFiles}개, 파일당 {formatFileSize(config.maxFileSize)} 이하
             </p>
           </div>
         </div>
 
         {isDragOver && (
-          <div className="absolute inset-0 bg-blue-50 bg-opacity-50 rounded-lg flex items-center justify-center">
-            <div className="text-blue-600 font-medium">파일을 놓아주세요</div>
+          <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-blue-50 bg-opacity-50">
+            <div className="font-medium text-blue-600">파일을 놓아주세요</div>
           </div>
         )}
       </div>
@@ -230,20 +228,20 @@ export default function FileUpload({
       {files.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-gray-900">
+            <h3 className="font-medium text-gray-900 text-sm">
               첨부된 파일 ({files.length}/{config.maxFiles})
             </h3>
             {files.length > 0 && (
               <button
                 onClick={() => updateFiles([])}
-                className="text-xs text-gray-500 hover:text-red-600 transition-colors"
+                className="text-gray-500 text-xs transition-colors hover:text-red-600"
               >
                 모두 제거
               </button>
             )}
           </div>
 
-          <div className="space-y-2 max-h-64 overflow-y-auto">
+          <div className="max-h-64 space-y-2 overflow-y-auto">
             {files.map((fileState) => (
               <FileUploadItem
                 key={fileState.id}
@@ -269,42 +267,42 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
   const { file, progress, status, error, preview } = fileState
 
   return (
-    <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+    <div className="flex items-center space-x-3 rounded-lg bg-gray-50 p-3">
       {/* File Icon/Preview */}
       <div className="flex-shrink-0">
         {preview ? (
-          <img src={preview} alt={file.name} className="w-10 h-10 object-cover rounded" />
+          <img src={preview} alt={file.name} className="h-10 w-10 rounded object-cover" />
         ) : (
-          <div className="w-10 h-10 flex items-center justify-center bg-gray-200 rounded text-lg">
+          <div className="flex h-10 w-10 items-center justify-center rounded bg-gray-200 text-lg">
             {getFileIcon(file.type)}
           </div>
         )}
       </div>
 
       {/* File Info */}
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-gray-900 truncate">{file.name}</p>
-          <span className="text-xs text-gray-500 ml-2">{formatFileSize(file.size)}</span>
+          <p className="truncate font-medium text-gray-900 text-sm">{file.name}</p>
+          <span className="ml-2 text-gray-500 text-xs">{formatFileSize(file.size)}</span>
         </div>
 
         {/* Progress Bar */}
         {status === 'uploading' && (
           <div className="mt-1">
-            <div className="w-full bg-gray-200 rounded-full h-1.5">
+            <div className="h-1.5 w-full rounded-full bg-gray-200">
               <div
-                className="bg-blue-600 h-1.5 rounded-full transition-all duration-300"
+                className="h-1.5 rounded-full bg-blue-600 transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="text-xs text-gray-500 mt-1">{progress}% 업로드 중...</p>
+            <p className="mt-1 text-gray-500 text-xs">{progress}% 업로드 중...</p>
           </div>
         )}
 
         {/* Status Messages */}
-        {status === 'completed' && <p className="text-xs text-green-600 mt-1">업로드 완료</p>}
+        {status === 'completed' && <p className="mt-1 text-green-600 text-xs">업로드 완료</p>}
 
-        {status === 'error' && error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+        {status === 'error' && error && <p className="mt-1 text-red-600 text-xs">{error}</p>}
       </div>
 
       {/* Actions */}
@@ -312,7 +310,7 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
         {status === 'error' && (
           <button
             onClick={onRetry}
-            className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+            className="font-medium text-blue-600 text-xs hover:text-blue-800"
           >
             재시도
           </button>
@@ -320,10 +318,10 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
 
         <button
           onClick={onRemove}
-          className="text-gray-400 hover:text-red-600 transition-colors"
+          className="text-gray-400 transition-colors hover:text-red-600"
           title="파일 제거"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"

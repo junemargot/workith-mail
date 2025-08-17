@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import * as templateApi from '../services/templateApi'
-import { useAuthStore } from './authStore'
 import { extractErrorMessage, logError } from '../utils/errorHandler'
+import { useAuthStore } from './authStore'
 
 interface TemplateStore {
   // 상태
@@ -307,7 +307,7 @@ export const useTemplateStore = create<TemplateStore>()(
           set((state) => {
             // 카테고리 카운트 업데이트
             let updatedCategories = state.categories
-            if (templateToDelete && templateToDelete.categoryId) {
+            if (templateToDelete?.categoryId) {
               updatedCategories = state.categories.map((cat) => {
                 if (cat.id === templateToDelete.categoryId) {
                   return { ...cat, templateCount: Math.max(0, cat.templateCount - 1) }
@@ -336,7 +336,7 @@ export const useTemplateStore = create<TemplateStore>()(
       useTemplate: async (data: templateApi.UseTemplateRequest) => {
         try {
           set({ isLoading: true, error: null })
-          const result = await templateApi.useTemplate(data)
+          const result = await templateApi.applyTemplateUsage(data)
 
           // 사용 횟수 업데이트 (로컬 상태)
           set((state) => ({

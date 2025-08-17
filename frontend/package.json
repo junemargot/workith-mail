@@ -19,7 +19,8 @@
     "generate:api": "pnpm run generate:types && pnpm run generate:client",
     "generate:api:file": "openapi-typescript ./openapi.json -o src/types/generated/schema.ts --enum --date-type=string && openapi-typescript-codegen --input ./openapi.json --output src/types/generated --client axios",
     "update:openapi": "curl -s http://localhost:8082/api-docs > openapi.json && echo 'OpenAPI 스펙 파일 업데이트 완료: openapi.json'",
-    "dev:generate": "pnpm run update:openapi && pnpm run generate:api:file"
+    "dev:generate": "pnpm run update:openapi && pnpm run generate:api:file",
+    "prepare": "husky"
   },
   "dependencies": {
     "@headlessui/react": "^2.1.2",
@@ -48,6 +49,8 @@
     "@types/sockjs-client": "^1.5.4",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.5",
     "openapi-typescript": "^7.9.1",
     "openapi-typescript-codegen": "^0.29.0",
     "postcss": "^8.4.39",

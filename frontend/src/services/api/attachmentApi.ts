@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 첨부파일 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 첨부파일 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - 단일/다중 파일 업로드 (MinIO 기반)
  * - 파일 다운로드 및 자동 다운로드
@@ -16,8 +16,8 @@
 import type { AxiosProgressEvent } from 'axios'
 import type { PageRequest, PageResponse, UploadProgress } from '@/types/generated/common'
 import type { AttachmentDto } from '@/types/generated/models'
+import { apiClient } from '../apiClient'
 import { TypedApiClient } from './index'
-import { apiClient } from '../api'
 
 /**
  * 파일 업로드 요청 타입
@@ -87,12 +87,12 @@ class AttachmentApiService {
   /**
    * 단일 파일을 업로드합니다.
    * MinIO를 통해 파일을 저장하고 메타데이터를 데이터베이스에 기록합니다.
-   * 
+   *
    * @param file 업로드할 파일
    * @param messageId 연결할 메시지 ID (선택사항)
    * @param onProgress 업로드 진행률 콜백
    * @returns Promise<AttachmentDto> 업로드된 첨부파일 정보
-   * 
+   *
    * @example
    * ```typescript
    * const file = fileInput.files[0]
@@ -131,14 +131,15 @@ class AttachmentApiService {
               total: progressEvent.total,
               percentage: Math.round((progressEvent.loaded * 100) / progressEvent.total),
             }
-            
+
             // 속도 및 남은 시간 계산 (간단한 추정)
             if (progressEvent.loaded > 0) {
               const elapsed = Date.now() - (progressEvent as any).startTime || Date.now()
               progress.speed = progressEvent.loaded / (elapsed / 1000)
-              progress.timeRemaining = (progressEvent.total - progressEvent.loaded) / (progress.speed || 1)
+              progress.timeRemaining =
+                (progressEvent.total - progressEvent.loaded) / (progress.speed || 1)
             }
-            
+
             onProgress(progress)
           }
         },
@@ -146,7 +147,7 @@ class AttachmentApiService {
     )
 
     // 백엔드 ApiResponse 구조 처리
-    if (response.data && response.data.success) {
+    if (response.data?.success) {
       return response.data.data
     } else {
       throw new Error('파일 업로드에 실패했습니다.')
@@ -156,12 +157,12 @@ class AttachmentApiService {
   /**
    * 여러 파일을 동시에 업로드합니다.
    * 각 파일의 진행률을 개별적으로 추적할 수 있습니다.
-   * 
+   *
    * @param files 업로드할 파일 목록
    * @param messageId 연결할 메시지 ID (선택사항)
    * @param onProgress 각 파일의 진행률 콜백
    * @returns Promise<AttachmentDto[]> 업로드된 첨부파일 목록
-   * 
+   *
    * @example
    * ```typescript
    * const files = Array.from(fileInput.files)
@@ -195,10 +196,10 @@ class AttachmentApiService {
 
   /**
    * 첨부파일을 다운로드합니다.
-   * 
+   *
    * @param attachmentId 첨부파일 ID
    * @returns Promise<Blob> 파일 데이터
-   * 
+   *
    * @example
    * ```typescript
    * const blob = await attachmentApiService.downloadAttachment('attachment-uuid')
@@ -214,11 +215,11 @@ class AttachmentApiService {
   /**
    * 첨부파일을 다운로드하고 자동으로 저장합니다.
    * 브라우저의 다운로드 기능을 사용하여 파일을 로컬에 저장합니다.
-   * 
+   *
    * @param attachmentId 첨부파일 ID
    * @param filename 저장할 파일명 (선택사항)
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await attachmentApiService.downloadFile('attachment-uuid', 'document.pdf')
@@ -228,7 +229,7 @@ class AttachmentApiService {
   async downloadFile(attachmentId: string, filename?: string): Promise<void> {
     try {
       const blob = await this.downloadAttachment(attachmentId)
-      
+
       // 파일명이 제공되지 않은 경우 첨부파일 정보에서 가져오기
       if (!filename) {
         const attachmentInfo = await this.getAttachmentInfo(attachmentId)
@@ -253,7 +254,7 @@ class AttachmentApiService {
   /**
    * 첨부파일의 임시 다운로드 URL을 생성합니다.
    * MinIO의 사전 서명된 URL을 통해 직접 다운로드 링크를 제공합니다.
-   * 
+   *
    * @param attachmentId 첨부파일 ID
    * @returns Promise<string> 다운로드 URL
    */
@@ -268,10 +269,10 @@ class AttachmentApiService {
 
   /**
    * 메시지에 첨부된 파일 목록을 조회합니다.
-   * 
+   *
    * @param messageId 메시지 ID
    * @returns Promise<AttachmentDto[]> 첨부파일 목록
-   * 
+   *
    * @example
    * ```typescript
    * const attachments = await attachmentApiService.getAttachmentsByMessage('message-uuid')
@@ -284,7 +285,7 @@ class AttachmentApiService {
 
   /**
    * 첨부파일의 상세 정보를 조회합니다.
-   * 
+   *
    * @param attachmentId 첨부파일 ID
    * @returns Promise<AttachmentDto> 첨부파일 정보
    */
@@ -294,7 +295,7 @@ class AttachmentApiService {
 
   /**
    * 사용자의 모든 첨부파일 목록을 페이지네이션으로 조회합니다.
-   * 
+   *
    * @param params 페이징 및 정렬 파라미터
    * @returns Promise<PageResponse<AttachmentDto>> 첨부파일 목록
    */
@@ -307,10 +308,10 @@ class AttachmentApiService {
   /**
    * 첨부파일을 삭제합니다.
    * MinIO에서 파일을 삭제하고 데이터베이스에서 메타데이터를 제거합니다.
-   * 
+   *
    * @param attachmentId 첨부파일 ID
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await attachmentApiService.deleteAttachment('attachment-uuid')
@@ -326,10 +327,10 @@ class AttachmentApiService {
   /**
    * 첨부파일을 검색합니다.
    * 파일명, MIME 타입, 크기 등을 기준으로 검색할 수 있습니다.
-   * 
+   *
    * @param searchParams 검색 파라미터
    * @returns Promise<PageResponse<AttachmentDto>> 검색된 첨부파일 목록
-   * 
+   *
    * @example
    * ```typescript
    * const results = await attachmentApiService.searchAttachments({
@@ -340,9 +341,11 @@ class AttachmentApiService {
    * })
    * ```
    */
-  async searchAttachments(searchParams: AttachmentSearchParams): Promise<PageResponse<AttachmentDto>> {
+  async searchAttachments(
+    searchParams: AttachmentSearchParams
+  ): Promise<PageResponse<AttachmentDto>> {
     return TypedApiClient.getPage<AttachmentDto>('/attachments/search', {
-      params: searchParams
+      params: searchParams,
     })
   }
 
@@ -350,7 +353,7 @@ class AttachmentApiService {
 
   /**
    * 파일 크기를 사람이 읽기 쉬운 형태로 포맷합니다.
-   * 
+   *
    * @param sizeBytes 바이트 크기
    * @returns string 포맷된 크기 (예: "1.2 MB")
    */
@@ -371,7 +374,7 @@ class AttachmentApiService {
 
   /**
    * 파일 타입에 따른 아이콘 이름을 반환합니다.
-   * 
+   *
    * @param contentType MIME 타입
    * @returns string 아이콘 이름
    */
@@ -381,15 +384,17 @@ class AttachmentApiService {
     if (contentType.startsWith('audio/')) return 'audio'
     if (contentType.includes('pdf')) return 'file-text'
     if (contentType.includes('word') || contentType.includes('document')) return 'file-text'
-    if (contentType.includes('excel') || contentType.includes('spreadsheet')) return 'file-spreadsheet'
-    if (contentType.includes('powerpoint') || contentType.includes('presentation')) return 'file-presentation'
+    if (contentType.includes('excel') || contentType.includes('spreadsheet'))
+      return 'file-spreadsheet'
+    if (contentType.includes('powerpoint') || contentType.includes('presentation'))
+      return 'file-presentation'
     if (contentType.includes('zip') || contentType.includes('archive')) return 'archive'
     return 'file'
   }
 
   /**
    * 파일 크기가 제한을 초과하는지 확인합니다.
-   * 
+   *
    * @param file 파일 객체
    * @param maxSizeBytes 최대 크기 (바이트, 기본값: 10MB)
    * @returns boolean 크기 제한 초과 여부
@@ -400,7 +405,7 @@ class AttachmentApiService {
 
   /**
    * 허용된 파일 타입인지 확인합니다.
-   * 
+   *
    * @param file 파일 객체
    * @param allowedTypes 허용할 MIME 타입 패턴 배열
    * @returns boolean 허용된 타입 여부
@@ -414,7 +419,7 @@ class AttachmentApiService {
       if (pattern.includes('*')) {
         // 와일드카드 패턴 처리 (예: image/*)
         const [type] = pattern.split('/')
-        return file.type.startsWith(type + '/')
+        return file.type.startsWith(`${type}/`)
       }
       return file.type === pattern
     })
@@ -422,7 +427,7 @@ class AttachmentApiService {
 
   /**
    * 중복 파일명을 처리합니다.
-   * 
+   *
    * @param filename 원본 파일명
    * @param existingFiles 기존 파일 목록
    * @returns string 중복되지 않는 파일명
@@ -449,7 +454,7 @@ class AttachmentApiService {
 
   /**
    * 이미지 파일의 미리보기 URL을 생성합니다.
-   * 
+   *
    * @param file 파일 객체
    * @returns string | null 미리보기 URL (이미지가 아니면 null)
    */
@@ -462,7 +467,7 @@ class AttachmentApiService {
 
   /**
    * 파일 유효성을 종합적으로 검증합니다.
-   * 
+   *
    * @param file 파일 객체
    * @param options 검증 옵션
    * @returns { valid: boolean; errors: string[] } 검증 결과
@@ -491,13 +496,15 @@ class AttachmentApiService {
     if (options.allowedExtensions) {
       const fileExtension = file.name.split('.').pop()?.toLowerCase()
       if (!fileExtension || !options.allowedExtensions.includes(fileExtension)) {
-        errors.push(`허용되지 않는 파일 확장자입니다. (허용: ${options.allowedExtensions.join(', ')})`)
+        errors.push(
+          `허용되지 않는 파일 확장자입니다. (허용: ${options.allowedExtensions.join(', ')})`
+        )
       }
     }
 
     return {
       valid: errors.length === 0,
-      errors
+      errors,
     }
   }
 }

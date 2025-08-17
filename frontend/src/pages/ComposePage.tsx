@@ -17,11 +17,7 @@ export default function ComposePage() {
   const { sendMessage, saveDraft, isLoading } = useMailStore()
 
   // 템플릿 및 서명 스토어
-  const {
-    templates,
-    loadTemplates,
-    useTemplate,
-  } = useTemplateStore()
+  const { templates, loadTemplates, useTemplate: applyTemplate } = useTemplateStore()
 
   const { signatures, defaultSignature, loadSignatures, loadDefaultSignature } = useSignatureStore()
 
@@ -73,11 +69,11 @@ export default function ComposePage() {
     if (defaultSignature && !formData.bodyText.includes(defaultSignature.content)) {
       setFormData((prev) => ({
         ...prev,
-        bodyText: prev.bodyText + '\n\n' + defaultSignature.content,
+        bodyText: `${prev.bodyText}\n\n${defaultSignature.content}`,
       }))
       setSelectedSignature(defaultSignature)
     }
-  }, [defaultSignature])
+  }, [defaultSignature, formData.bodyText.includes])
 
   // 템플릿 적용 함수
   const handleApplyTemplate = async (template: MailTemplate) => {
@@ -94,7 +90,7 @@ export default function ComposePage() {
         setShowTemplateModal(false)
       } else {
         // 변수가 없으면 바로 적용
-        const result = await useTemplate({
+        const result = await applyTemplate({
           templateId: template.id,
           variableValues: {},
         })
@@ -108,7 +104,7 @@ export default function ComposePage() {
         setShowTemplateModal(false)
         toast.success('템플릿이 적용되었습니다.')
       }
-    } catch (error) {
+    } catch (_error) {
       toast.error('템플릿 적용에 실패했습니다.')
     }
   }
@@ -118,7 +114,7 @@ export default function ComposePage() {
     if (!selectedTemplate) return
 
     try {
-      const result = await useTemplate({
+      const result = await applyTemplate({
         templateId: selectedTemplate.id,
         variableValues: templateVariables,
       })
@@ -133,7 +129,7 @@ export default function ComposePage() {
       setSelectedTemplate(null)
       setTemplateVariables({})
       toast.success('템플릿이 적용되었습니다.')
-    } catch (error) {
+    } catch (_error) {
       toast.error('템플릿 적용에 실패했습니다.')
     }
   }
@@ -149,7 +145,7 @@ export default function ComposePage() {
     // 새 서명 추가
     setFormData((prev) => ({
       ...prev,
-      body: currentBody + '\n\n' + signature.content,
+      body: `${currentBody}\n\n${signature.content}`,
     }))
 
     setSelectedSignature(signature)
@@ -178,9 +174,9 @@ export default function ComposePage() {
       const input = e.currentTarget.value.trim()
       if (input && isValidEmail(input)) {
         const fieldMap = {
-          'to': 'toAddresses',
-          'cc': 'ccAddresses',
-          'bcc': 'bccAddresses'
+          to: 'toAddresses',
+          cc: 'ccAddresses',
+          bcc: 'bccAddresses',
         } as const
         const field = fieldMap[type]
         setFormData((prev) => ({
@@ -204,9 +200,9 @@ export default function ComposePage() {
 
   const removeEmail = (email: string, type: 'to' | 'cc' | 'bcc') => {
     const fieldMap = {
-      'to': 'toAddresses',
-      'cc': 'ccAddresses',
-      'bcc': 'bccAddresses'
+      to: 'toAddresses',
+      cc: 'ccAddresses',
+      bcc: 'bccAddresses',
     } as const
     const field = fieldMap[type]
     setFormData((prev) => ({
@@ -240,7 +236,7 @@ export default function ComposePage() {
       await sendMessage(messageWithAttachments)
       toast.success('메일이 발송되었습니다!')
       navigate('/mailbox/sent')
-    } catch (error) {
+    } catch (_error) {
       toast.error('메일 발송에 실패했습니다.')
     }
   }
@@ -254,7 +250,7 @@ export default function ComposePage() {
       }
       await saveDraft(messageWithAttachments)
       toast.success('임시저장되었습니다.')
-    } catch (error) {
+    } catch (_error) {
       toast.error('임시저장에 실패했습니다.')
     }
   }
@@ -287,16 +283,16 @@ export default function ComposePage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="mx-auto max-w-4xl p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">메일 작성</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="font-bold text-2xl text-gray-900">메일 작성</h1>
         <div className="flex items-center space-x-3">
           {/* 템플릿 버튼 */}
           <button
             onClick={() => setShowTemplateModal(true)}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-50 border border-purple-200 rounded-md hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-md border border-purple-200 bg-purple-50 px-4 py-2 font-medium text-purple-700 text-sm hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             템플릿
           </button>
@@ -305,7 +301,7 @@ export default function ComposePage() {
           <button
             onClick={() => setShowSignatureModal(true)}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-md hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-md border border-green-200 bg-green-50 px-4 py-2 font-medium text-green-700 text-sm hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             서명
           </button>
@@ -313,21 +309,21 @@ export default function ComposePage() {
           <button
             onClick={handleSaveDraft}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             임시저장
           </button>
           <button
             onClick={handleCancel}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             취소
           </button>
           <button
             onClick={handleSend}
             disabled={isLoading}
-            className="px-6 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-md border border-transparent bg-blue-600 px-6 py-2 font-medium text-sm text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? <LoadingSpinner size="small" /> : '보내기'}
           </button>
@@ -335,27 +331,27 @@ export default function ComposePage() {
       </div>
 
       {/* Form */}
-      <div className="bg-white shadow rounded-lg">
+      <div className="rounded-lg bg-white shadow">
         <div className="p-6">
           {/* From */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">보낸사람</label>
-            <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded-md">
+            <label className="mb-2 block font-medium text-gray-700 text-sm">보낸사람</label>
+            <div className="rounded-md bg-gray-50 p-3 text-gray-600 text-sm">
               {user?.name} &lt;{user?.email}&gt;
             </div>
           </div>
 
           {/* To */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="mb-2 block font-medium text-gray-700 text-sm">
               받는사람 <span className="text-red-500">*</span>
             </label>
-            <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
-              <div className="flex flex-wrap gap-2 mb-2">
+            <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+              <div className="mb-2 flex flex-wrap gap-2">
                 {formData.toAddresses.map((email, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center px-2 py-1 text-sm bg-blue-100 text-blue-800 rounded"
+                    className="inline-flex items-center rounded bg-blue-100 px-2 py-1 text-blue-800 text-sm"
                   >
                     {email}
                     <button
@@ -373,19 +369,19 @@ export default function ComposePage() {
                 onChange={(e) => setToInput(e.target.value)}
                 onKeyDown={(e) => handleEmailInputKeyDown(e, 'to')}
                 placeholder="이메일 주소를 입력하고 Enter를 누르세요"
-                className="w-full border-none outline-none text-sm"
+                className="w-full border-none text-sm outline-none"
               />
             </div>
             <div className="mt-1 flex space-x-4">
               <button
                 onClick={() => setShowCC(!showCC)}
-                className="text-sm text-gray-600 hover:text-gray-900"
+                className="text-gray-600 text-sm hover:text-gray-900"
               >
                 참조
               </button>
               <button
                 onClick={() => setShowBCC(!showBCC)}
-                className="text-sm text-gray-600 hover:text-gray-900"
+                className="text-gray-600 text-sm hover:text-gray-900"
               >
                 숨은참조
               </button>
@@ -395,13 +391,13 @@ export default function ComposePage() {
           {/* CC */}
           {showCC && (
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">참조</label>
-              <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
-                <div className="flex flex-wrap gap-2 mb-2">
+              <label className="mb-2 block font-medium text-gray-700 text-sm">참조</label>
+              <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+                <div className="mb-2 flex flex-wrap gap-2">
                   {(formData.ccAddresses || []).map((email, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2 py-1 text-sm bg-gray-100 text-gray-800 rounded"
+                      className="inline-flex items-center rounded bg-gray-100 px-2 py-1 text-gray-800 text-sm"
                     >
                       {email}
                       <button
@@ -419,7 +415,7 @@ export default function ComposePage() {
                   onChange={(e) => setCcInput(e.target.value)}
                   onKeyDown={(e) => handleEmailInputKeyDown(e, 'cc')}
                   placeholder="참조할 이메일 주소를 입력하세요"
-                  className="w-full border-none outline-none text-sm"
+                  className="w-full border-none text-sm outline-none"
                 />
               </div>
             </div>
@@ -428,13 +424,13 @@ export default function ComposePage() {
           {/* BCC */}
           {showBCC && (
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">숨은참조</label>
-              <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
-                <div className="flex flex-wrap gap-2 mb-2">
+              <label className="mb-2 block font-medium text-gray-700 text-sm">숨은참조</label>
+              <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+                <div className="mb-2 flex flex-wrap gap-2">
                   {(formData.bccAddresses || []).map((email, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2 py-1 text-sm bg-gray-100 text-gray-800 rounded"
+                      className="inline-flex items-center rounded bg-gray-100 px-2 py-1 text-gray-800 text-sm"
                     >
                       {email}
                       <button
@@ -452,7 +448,7 @@ export default function ComposePage() {
                   onChange={(e) => setBccInput(e.target.value)}
                   onKeyDown={(e) => handleEmailInputKeyDown(e, 'bcc')}
                   placeholder="숨은참조할 이메일 주소를 입력하세요"
-                  className="w-full border-none outline-none text-sm"
+                  className="w-full border-none text-sm outline-none"
                 />
               </div>
             </div>
@@ -460,21 +456,21 @@ export default function ComposePage() {
 
           {/* Subject */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="mb-2 block font-medium text-gray-700 text-sm">
               제목 <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               value={formData.subject}
               onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"
               placeholder="메일 제목을 입력하세요"
             />
           </div>
 
           {/* Priority */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">우선순위</label>
+            <label className="mb-2 block font-medium text-gray-700 text-sm">우선순위</label>
             <select
               value={formData.importance}
               onChange={(e) =>
@@ -483,7 +479,7 @@ export default function ComposePage() {
                   importance: e.target.value as 'LOW' | 'NORMAL' | 'HIGH',
                 }))
               }
-              className="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+              className="rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"
             >
               <option value="LOW">낮음</option>
               <option value="NORMAL">보통</option>
@@ -493,21 +489,21 @@ export default function ComposePage() {
 
           {/* Body */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="mb-2 block font-medium text-gray-700 text-sm">
               내용 <span className="text-red-500">*</span>
             </label>
             <textarea
               value={formData.bodyText}
               onChange={(e) => setFormData((prev) => ({ ...prev, bodyText: e.target.value }))}
               rows={12}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"
               placeholder="메일 내용을 입력하세요"
             />
           </div>
 
           {/* Attachments */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">첨부파일</label>
+            <label className="mb-2 block font-medium text-gray-700 text-sm">첨부파일</label>
             <FileUpload
               onUploadComplete={handleUploadComplete}
               onUploadError={handleUploadError}
@@ -531,28 +527,28 @@ export default function ComposePage() {
           {/* 업로드된 첨부파일 목록 표시 */}
           {uploadedAttachments.length > 0 && (
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="mb-2 block font-medium text-gray-700 text-sm">
                 업로드된 첨부파일 ({uploadedAttachments.length}개)
               </label>
               <div className="space-y-2">
                 {uploadedAttachments.map((attachment) => (
                   <div
                     key={attachment.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+                    className="flex items-center justify-between rounded-lg border bg-gray-50 p-3"
                   >
                     <div className="flex items-center space-x-3">
                       <div className="flex-shrink-0">
-                        <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                          <span className="text-xs font-medium text-blue-600">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100">
+                          <span className="font-medium text-blue-600 text-xs">
                             {attachment.displayName?.split('.').pop()?.toUpperCase() || 'FILE'}
                           </span>
                         </div>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="font-medium text-gray-900 text-sm">
                           {attachment.displayName || '파일'}
                         </p>
-                        <p className="text-xs text-gray-500">{attachment.formattedSize || ''}</p>
+                        <p className="text-gray-500 text-xs">{attachment.formattedSize || ''}</p>
                       </div>
                     </div>
                     <button
@@ -560,7 +556,7 @@ export default function ComposePage() {
                         setUploadedAttachments((prev) => prev.filter((a) => a.id !== attachment.id))
                         toast.success('첨부파일이 제거되었습니다.')
                       }}
-                      className="text-red-500 hover:text-red-700 text-sm"
+                      className="text-red-500 text-sm hover:text-red-700"
                     >
                       제거
                     </button>
@@ -574,35 +570,35 @@ export default function ComposePage() {
 
       {/* 템플릿 선택 모달 */}
       {showTemplateModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-2xl max-h-[80vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">템플릿 선택</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
+          <div className="max-h-[80vh] w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-lg">
+            <h3 className="mb-4 font-semibold text-lg">템플릿 선택</h3>
 
             {templates.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">등록된 템플릿이 없습니다.</div>
+              <div className="py-8 text-center text-gray-500">등록된 템플릿이 없습니다.</div>
             ) : (
-              <div className="space-y-3 max-h-96 overflow-y-auto">
+              <div className="max-h-96 space-y-3 overflow-y-auto">
                 {templates.map((template) => (
                   <div
                     key={template.id}
-                    className="border rounded-lg p-4 hover:bg-gray-50 cursor-pointer"
+                    className="cursor-pointer rounded-lg border p-4 hover:bg-gray-50"
                     onClick={() => handleApplyTemplate(template)}
                   >
-                    <div className="flex justify-between items-start mb-2">
+                    <div className="mb-2 flex items-start justify-between">
                       <h4 className="font-medium text-gray-900">{template.name}</h4>
-                      <span className="text-xs text-gray-500">사용: {template.usageCount}회</span>
+                      <span className="text-gray-500 text-xs">사용: {template.usageCount}회</span>
                     </div>
                     {template.subject && (
-                      <p className="text-sm text-gray-600 mb-1">제목: {template.subject}</p>
+                      <p className="mb-1 text-gray-600 text-sm">제목: {template.subject}</p>
                     )}
-                    <p className="text-sm text-gray-500 line-clamp-2">{template.content}</p>
+                    <p className="line-clamp-2 text-gray-500 text-sm">{template.content}</p>
                     {template.categoryName && (
-                      <div className="flex items-center mt-2">
+                      <div className="mt-2 flex items-center">
                         <div
-                          className="w-2 h-2 rounded-full mr-1"
+                          className="mr-1 h-2 w-2 rounded-full"
                           style={{ backgroundColor: template.categoryColor }}
                         ></div>
-                        <span className="text-xs text-gray-500">{template.categoryName}</span>
+                        <span className="text-gray-500 text-xs">{template.categoryName}</span>
                       </div>
                     )}
                   </div>
@@ -610,10 +606,10 @@ export default function ComposePage() {
               </div>
             )}
 
-            <div className="flex justify-end mt-6">
+            <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setShowTemplateModal(false)}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
               >
                 취소
               </button>
@@ -624,16 +620,16 @@ export default function ComposePage() {
 
       {/* 변수 입력 모달 */}
       {showVariableModal && selectedTemplate && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-lg">
-            <h3 className="text-lg font-semibold mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
+          <div className="w-lg rounded-lg bg-white p-6 shadow-lg">
+            <h3 className="mb-4 font-semibold text-lg">
               템플릿 변수 입력 - {selectedTemplate.name}
             </h3>
 
-            <div className="space-y-4 mb-6">
+            <div className="mb-6 space-y-4">
               {Object.keys(templateVariables).map((variable) => (
                 <div key={variable}>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{variable}</label>
+                  <label className="mb-2 block font-medium text-gray-700 text-sm">{variable}</label>
                   <input
                     type="text"
                     value={templateVariables[variable]}
@@ -643,7 +639,7 @@ export default function ComposePage() {
                         [variable]: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     placeholder={`${variable} 값을 입력하세요`}
                   />
                 </div>
@@ -657,13 +653,13 @@ export default function ComposePage() {
                   setSelectedTemplate(null)
                   setTemplateVariables({})
                 }}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
               >
                 취소
               </button>
               <button
                 onClick={handleApplyTemplateWithVariables}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
               >
                 적용
               </button>
@@ -674,20 +670,20 @@ export default function ComposePage() {
 
       {/* 서명 선택 모달 */}
       {showSignatureModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-2xl max-h-[80vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">서명 선택</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
+          <div className="max-h-[80vh] w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-lg">
+            <h3 className="mb-4 font-semibold text-lg">서명 선택</h3>
 
             {/* 현재 선택된 서명 표시 */}
             {selectedSignature && (
-              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-blue-800">
+              <div className="mb-4 rounded-md border border-blue-200 bg-blue-50 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-blue-800 text-sm">
                     현재 서명: {selectedSignature.name}
                   </span>
                   <button
                     onClick={handleRemoveSignature}
-                    className="text-sm text-red-600 hover:text-red-800"
+                    className="text-red-600 text-sm hover:text-red-800"
                   >
                     제거
                   </button>
@@ -696,29 +692,29 @@ export default function ComposePage() {
             )}
 
             {signatures.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">등록된 서명이 없습니다.</div>
+              <div className="py-8 text-center text-gray-500">등록된 서명이 없습니다.</div>
             ) : (
-              <div className="space-y-3 max-h-96 overflow-y-auto">
+              <div className="max-h-96 space-y-3 overflow-y-auto">
                 {signatures.map((signature) => (
                   <div
                     key={signature.id}
-                    className={`border rounded-lg p-4 cursor-pointer ${
+                    className={`cursor-pointer rounded-lg border p-4 ${
                       selectedSignature?.id === signature.id
-                        ? 'bg-blue-50 border-blue-200'
+                        ? 'border-blue-200 bg-blue-50'
                         : 'hover:bg-gray-50'
                     }`}
                     onClick={() => handleApplySignature(signature)}
                   >
-                    <div className="flex justify-between items-start mb-2">
+                    <div className="mb-2 flex items-start justify-between">
                       <div className="flex items-center space-x-2">
                         <h4 className="font-medium text-gray-900">{signature.name}</h4>
                         {signature.isDefault && (
-                          <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">
+                          <span className="rounded-full bg-green-100 px-2 py-1 text-green-700 text-xs">
                             기본
                           </span>
                         )}
                         <span
-                          className={`px-2 py-1 rounded-full text-xs ${
+                          className={`rounded-full px-2 py-1 text-xs ${
                             signature.signatureType === 'PERSONAL'
                               ? 'bg-blue-100 text-blue-700'
                               : 'bg-purple-100 text-purple-700'
@@ -730,7 +726,7 @@ export default function ComposePage() {
                     </div>
 
                     {/* 서명 미리보기 */}
-                    <div className="border rounded p-2 bg-gray-50 text-sm max-h-20 overflow-y-auto">
+                    <div className="max-h-20 overflow-y-auto rounded border bg-gray-50 p-2 text-sm">
                       <div
                         dangerouslySetInnerHTML={{
                           __html: signature.content.replace(/\n/g, '<br>'),
@@ -742,10 +738,10 @@ export default function ComposePage() {
               </div>
             )}
 
-            <div className="flex justify-end mt-6">
+            <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setShowSignatureModal(false)}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
               >
                 취소
               </button>

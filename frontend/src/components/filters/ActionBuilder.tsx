@@ -18,8 +18,7 @@ const MOCK_MAILBOXES = [
 ]
 
 const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChange }) => {
-
-  const handleChange = (field: keyof FilterAction, value: any) => {
+  const handleChange = (field: keyof FilterAction, value: string | number | boolean) => {
     onChange({
       ...action,
       [field]: value,
@@ -36,16 +35,16 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'MOVE_TO_FOLDER':
         return (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">대상 메일함</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">대상 메일함</label>
             <select
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">메일함을 선택하세요</option>
               {MOCK_MAILBOXES.map((mailbox) => (
                 <option key={mailbox.id} value={mailbox.id}>
-                  <Folder className="inline h-4 w-4 mr-1" />
+                  <Folder className="mr-1 inline h-4 w-4" />
                   {mailbox.name}
                 </option>
               ))}
@@ -56,13 +55,13 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'ADD_LABEL':
         return (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">라벨명</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">라벨명</label>
             <div className="space-y-2">
               <input
                 type="text"
                 value={action.actionValue || ''}
                 onChange={(e) => handleChange('actionValue', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="라벨명을 입력하세요"
               />
               <div className="flex flex-wrap gap-2">
@@ -71,9 +70,9 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
                     key={label}
                     type="button"
                     onClick={() => handleChange('actionValue', label)}
-                    className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200"
+                    className="inline-flex items-center rounded-full bg-blue-100 px-2 py-1 font-medium text-blue-800 text-xs hover:bg-blue-200"
                   >
-                    <Tag className="h-3 w-3 mr-1" />
+                    <Tag className="mr-1 h-3 w-3" />
                     {label}
                   </button>
                 ))}
@@ -85,14 +84,14 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'FORWARD':
         return (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="mb-1 block font-medium text-gray-700 text-sm">
               전달할 이메일 주소
             </label>
             <input
               type="email"
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="예: admin@company.com"
             />
           </div>
@@ -101,11 +100,11 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'AUTO_REPLY':
         return (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">자동 답장 메시지</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">자동 답장 메시지</label>
             <textarea
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={3}
               placeholder="자동 답장으로 보낼 메시지를 입력하세요..."
             />
@@ -118,7 +117,7 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
                     '현재 자리를 비우고 있습니다. 급한 용무는 전화로 연락 부탁드립니다.'
                   )
                 }
-                className="text-xs text-blue-600 hover:text-blue-800"
+                className="text-blue-600 text-xs hover:text-blue-800"
               >
                 부재중 메시지 템플릿 사용
               </button>
@@ -137,12 +136,12 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       default:
         return (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">값</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">값</label>
             <input
               type="text"
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="값을 입력하세요"
             />
           </div>
@@ -177,14 +176,14 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
     <div className="space-y-3">
       {/* 액션 타입 선택 */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">액션 타입</label>
+        <label className="mb-1 block font-medium text-gray-700 text-sm">액션 타입</label>
         <select
           value={action.actionType}
           onChange={(e) => {
             handleChange('actionType', e.target.value)
             handleChange('actionValue', '') // 값 초기화
           }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">선택하세요</option>
           {metadata.actionTypes.map((type) => (
@@ -200,7 +199,7 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
 
       {/* 액션 설명 */}
       {action.actionType && (
-        <div className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded p-2">
+        <div className="rounded border border-gray-200 bg-gray-50 p-2 text-gray-500 text-xs">
           <div className="flex items-center space-x-2">
             {getActionIcon(action.actionType)}
             <strong>이 액션은:</strong>
@@ -211,7 +210,7 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
 
       {/* 경고 메시지 */}
       {(action.actionType === 'DELETE' || action.actionType === 'MARK_SPAM') && (
-        <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded p-2">
+        <div className="rounded border border-red-200 bg-red-50 p-2 text-red-600 text-xs">
           <strong>주의:</strong> 이 액션은 메일을{' '}
           {action.actionType === 'DELETE' ? '삭제' : '스팸으로 분류'}합니다. 신중하게 조건을
           설정해주세요.

@@ -47,7 +47,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="flex items-center justify-center min-h-screen px-4">
+      <div className="flex min-h-screen items-center justify-center px-4">
         {/* Backdrop */}
         <div
           className="fixed inset-0 bg-black bg-opacity-30 transition-opacity"
@@ -55,12 +55,12 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
         ></div>
 
         {/* Modal */}
-        <div className="relative bg-white rounded-lg shadow-xl max-w-2xl w-full p-6">
+        <div className="relative w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold text-gray-900">고급 검색</h2>
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="font-semibold text-gray-900 text-xl">고급 검색</h2>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
           </div>
 
@@ -68,43 +68,43 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
           <div className="space-y-4">
             {/* Keyword Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">검색어</label>
+              <label className="mb-1 block font-medium text-gray-700 text-sm">검색어</label>
               <div className="relative">
                 <input
                   type="text"
                   value={searchParams.keyword}
                   onChange={(e) => setSearchParams({ ...searchParams, keyword: e.target.value })}
                   placeholder="제목, 내용, 발신자에서 검색"
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full rounded-lg border border-gray-300 py-2 pr-3 pl-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 />
-                <Search className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
+                <Search className="absolute top-2.5 left-3 h-5 w-5 text-gray-400" />
               </div>
             </div>
 
             {/* Date Range */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">시작 날짜</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">시작 날짜</label>
                 <div className="relative">
                   <input
                     type="date"
                     value={dateRange.startDate}
                     onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full rounded-lg border border-gray-300 py-2 pr-3 pl-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   />
-                  <Calendar className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
+                  <Calendar className="absolute top-2.5 left-3 h-5 w-5 text-gray-400" />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">종료 날짜</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">종료 날짜</label>
                 <div className="relative">
                   <input
                     type="date"
                     value={dateRange.endDate}
                     onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full rounded-lg border border-gray-300 py-2 pr-3 pl-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   />
-                  <Calendar className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
+                  <Calendar className="absolute top-2.5 left-3 h-5 w-5 text-gray-400" />
                 </div>
               </div>
             </div>
@@ -112,30 +112,30 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
             {/* From/To Fields */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">발신자</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">발신자</label>
                 <input
                   type="text"
                   value={searchParams.from || ''}
                   onChange={(e) => setSearchParams({ ...searchParams, from: e.target.value })}
                   placeholder="발신자 이메일"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">수신자</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">수신자</label>
                 <input
                   type="text"
                   value={searchParams.to || ''}
                   onChange={(e) => setSearchParams({ ...searchParams, to: e.target.value })}
                   placeholder="수신자 이메일"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
 
             {/* Filters */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">필터 옵션</label>
+              <label className="mb-2 block font-medium text-gray-700 text-sm">필터 옵션</label>
               <div className="space-y-2">
                 <label className="flex items-center">
                   <input
@@ -146,7 +146,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                     }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700">첨부파일 있음</span>
+                  <span className="ml-2 text-gray-700 text-sm">첨부파일 있음</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -157,7 +157,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                     }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700">읽지 않은 메일</span>
+                  <span className="ml-2 text-gray-700 text-sm">읽지 않은 메일</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -168,18 +168,18 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                     }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700">별표 메일</span>
+                  <span className="ml-2 text-gray-700 text-sm">별표 메일</span>
                 </label>
               </div>
             </div>
 
             {/* Mailbox Type */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">메일함</label>
+              <label className="mb-1 block font-medium text-gray-700 text-sm">메일함</label>
               <select
                 value={searchParams.mailboxType || ''}
                 onChange={(e) => setSearchParams({ ...searchParams, mailboxType: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">전체 메일함</option>
                 <option value="INBOX">받은메일함</option>
@@ -191,16 +191,16 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end space-x-3 mt-6">
+          <div className="mt-6 flex justify-end space-x-3">
             <button
               onClick={handleReset}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="rounded-lg bg-gray-100 px-4 py-2 font-medium text-gray-700 text-sm transition-colors hover:bg-gray-200"
             >
               초기화
             </button>
             <button
               onClick={handleSearch}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-sm text-white transition-colors hover:bg-blue-700"
             >
               검색
             </button>

@@ -1,4 +1,4 @@
-import { apiClient } from './api'
+import { apiClient } from './apiClient'
 
 // 타입 정의
 export interface MailSignature {

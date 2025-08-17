@@ -1,6 +1,6 @@
 import { BarChart3, Plus, Upload } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import FilterForm from '../components/filters/FilterForm'
 import FilterList from '../components/filters/FilterList'
 import FilterStats from '../components/filters/FilterStats'
@@ -21,11 +21,7 @@ const FiltersPage: React.FC = () => {
   const [editingFilter, setEditingFilter] = useState<string | null>(null)
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
 
-  useEffect(() => {
-    loadData()
-  }, [])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true)
       const [filtersData, statsData, metadataData] = await Promise.all([
@@ -43,7 +39,11 @@ const FiltersPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
   const handleCreateFilter = () => {
     setEditingFilter(null)
@@ -151,19 +151,19 @@ const FiltersPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="flex h-64 items-center justify-center">
         <LoadingSpinner />
       </div>
     )
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* 헤더 */}
       <div className="sm:flex sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">메일 필터</h1>
-          <p className="mt-2 text-sm text-gray-700">
+          <h1 className="font-bold text-2xl text-gray-900">메일 필터</h1>
+          <p className="mt-2 text-gray-700 text-sm">
             자동으로 메일을 분류하고 처리할 규칙을 설정하세요.
           </p>
         </div>
@@ -171,15 +171,15 @@ const FiltersPage: React.FC = () => {
           {/* 통계 버튼 */}
           <button
             onClick={() => setShowStats(!showStats)}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50"
           >
-            <BarChart3 className="h-4 w-4 mr-2" />
+            <BarChart3 className="mr-2 h-4 w-4" />
             통계
           </button>
 
           {/* 가져오기 버튼 */}
-          <label className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 cursor-pointer">
-            <Upload className="h-4 w-4 mr-2" />
+          <label className="inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50">
+            <Upload className="mr-2 h-4 w-4" />
             가져오기
             <input type="file" accept=".json" onChange={handleImportFilter} className="hidden" />
           </label>
@@ -187,26 +187,26 @@ const FiltersPage: React.FC = () => {
           {/* 새 필터 버튼 */}
           <button
             onClick={handleCreateFilter}
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+            className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4 mr-2" />새 필터
+            <Plus className="mr-2 h-4 w-4" />새 필터
           </button>
         </div>
       </div>
 
       {/* 오류 메시지 */}
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 rounded-md p-4">
+        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-4">
           <div className="flex">
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-red-800">오류</h3>
-              <div className="mt-2 text-sm text-red-700">
+              <h3 className="font-medium text-red-800 text-sm">오류</h3>
+              <div className="mt-2 text-red-700 text-sm">
                 <p>{error}</p>
               </div>
               <div className="mt-4">
                 <button
                   onClick={() => setError(null)}
-                  className="text-sm font-medium text-red-800 hover:text-red-600"
+                  className="font-medium text-red-800 text-sm hover:text-red-600"
                 >
                   닫기
                 </button>
@@ -225,25 +225,25 @@ const FiltersPage: React.FC = () => {
 
       {/* 선택된 필터에 대한 일괄 작업 */}
       {selectedFilters.length > 0 && (
-        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-md p-4">
+        <div className="mt-6 rounded-md border border-blue-200 bg-blue-50 p-4">
           <div className="flex items-center justify-between">
-            <div className="text-sm text-blue-700">{selectedFilters.length}개의 필터가 선택됨</div>
+            <div className="text-blue-700 text-sm">{selectedFilters.length}개의 필터가 선택됨</div>
             <div className="space-x-2">
               <button
                 onClick={() => handleBulkStatusUpdate(true)}
-                className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                className="font-medium text-blue-600 text-sm hover:text-blue-500"
               >
                 활성화
               </button>
               <button
                 onClick={() => handleBulkStatusUpdate(false)}
-                className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                className="font-medium text-blue-600 text-sm hover:text-blue-500"
               >
                 비활성화
               </button>
               <button
                 onClick={() => setSelectedFilters([])}
-                className="text-sm font-medium text-gray-600 hover:text-gray-500"
+                className="font-medium text-gray-600 text-sm hover:text-gray-500"
               >
                 선택 해제
               </button>

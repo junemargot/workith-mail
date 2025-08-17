@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { typedApi } from '../services/typedApiClient'
+import api from '../services/api/index'
 import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 export interface User {
@@ -48,7 +48,7 @@ export const useAuthStore = create<AuthStore>()(
 
       // Actions
       loginWithGoogle: () => {
-        typedApi.auth.initiateGoogleLogin()
+        api.auth.initiateGoogleLogin()
       },
 
       mockLogin: async (email: string, name: string) => {
@@ -56,7 +56,7 @@ export const useAuthStore = create<AuthStore>()(
 
         try {
           // 1. Mock login으로 토큰 받기
-          const tokenData = await typedApi.auth.mockLogin({ email, name })
+          const tokenData = await api.auth.mockLogin({ email, name })
 
           console.log('[Mock Login] Token response received:', {
             hasToken: !!tokenData.accessToken,
@@ -75,7 +75,7 @@ export const useAuthStore = create<AuthStore>()(
 
           // 3. 설정된 토큰으로 사용자 정보 조회
           console.log('[Mock Login] Fetching user info from /auth/me...')
-          const userData = await typedApi.auth.getMe()
+          const userData = await api.auth.getMe()
 
           console.log('[Mock Login] User data received:', userData)
 
@@ -111,7 +111,7 @@ export const useAuthStore = create<AuthStore>()(
       logout: async () => {
         try {
           // 서버에 로그아웃 요청
-          await typedApi.auth.logout()
+          await api.auth.logout()
         } catch (error) {
           logError(error, '로그아웃 API 호출')
         } finally {
@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthStore>()(
         }
 
         try {
-          const tokenData = await typedApi.auth.refreshToken(refreshToken)
+          const tokenData = await api.auth.refreshToken(refreshToken)
 
           set({
             token: tokenData.accessToken,
@@ -175,7 +175,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true })
 
         try {
-          const userData = await typedApi.auth.getMe()
+          const userData = await api.auth.getMe()
 
           console.log('[checkAuthStatus] User data received:', userData)
 

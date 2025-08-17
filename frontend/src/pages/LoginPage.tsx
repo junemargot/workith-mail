@@ -37,21 +37,21 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col justify-center bg-gray-50 py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
-          <div className="w-auto h-12 flex items-center text-2xl font-bold text-primary">
+          <div className="flex h-12 w-auto items-center font-bold text-2xl text-primary">
             📧 Workith Mail
           </div>
         </div>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">계정에 로그인</h2>
-        <p className="mt-2 text-center text-sm text-gray-600">기업용 통합 메일 시스템</p>
+        <h2 className="mt-6 text-center font-extrabold text-3xl text-gray-900">계정에 로그인</h2>
+        <p className="mt-2 text-center text-gray-600 text-sm">기업용 통합 메일 시스템</p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          <div className="text-center mb-6">
-            <p className="text-sm text-gray-600">Google 계정으로 안전하게 로그인하세요</p>
+        <div className="bg-white px-4 py-8 shadow sm:rounded-lg sm:px-10">
+          <div className="mb-6 text-center">
+            <p className="text-gray-600 text-sm">Google 계정으로 안전하게 로그인하세요</p>
           </div>
 
           <div>
@@ -59,12 +59,12 @@ export default function LoginPage() {
               type="button"
               onClick={handleGoogleLogin}
               disabled={isLoading}
-              className="w-full inline-flex justify-center items-center py-3 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-3 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <LoadingSpinner size="small" className="mr-2" />
               ) : (
-                <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
+                <svg className="mr-3 h-5 w-5" viewBox="0 0 24 24">
                   <path
                     fill="#4285F4"
                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -88,9 +88,9 @@ export default function LoginPage() {
           </div>
 
           {/* 개발용 Mock 로그인 */}
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <div className="text-center mb-4">
-              <p className="text-sm font-medium text-gray-700">개발용 로그인</p>
+          <div className="mt-6 border-gray-200 border-t pt-6">
+            <div className="mb-4 text-center">
+              <p className="font-medium text-gray-700 text-sm">개발용 로그인</p>
             </div>
             <div className="space-y-4">
               <div>
@@ -99,7 +99,7 @@ export default function LoginPage() {
                   placeholder="이메일 주소"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -108,14 +108,14 @@ export default function LoginPage() {
                   placeholder="이름"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleMockLogin}
                 disabled={isLoading}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? <LoadingSpinner size="small" /> : 'Mock 로그인'}
               </button>
@@ -123,7 +123,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-6 text-center">
-            <p className="text-xs text-gray-500">
+            <p className="text-gray-500 text-xs">
               로그인하면 Workith Mail의 서비스 약관 및 개인정보처리방침에 동의하게 됩니다.
             </p>
           </div>

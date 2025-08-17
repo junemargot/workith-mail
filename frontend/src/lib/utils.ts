@@ -33,12 +33,12 @@ export function formatFileSize(bytes: number): string {
   const sizes = ['Bytes', 'KB', 'MB', 'GB']
   if (bytes === 0) return '0 Byte'
   const i = Math.floor(Math.log(bytes) / Math.log(1024))
-  return Math.round((bytes / 1024 ** i) * 100) / 100 + ' ' + sizes[i]
+  return `${Math.round((bytes / 1024 ** i) * 100) / 100} ${sizes[i]}`
 }
 
 export function truncateText(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text
-  return text.slice(0, maxLength) + '...'
+  return `${text.slice(0, maxLength)}...`
 }
 
 export function validateEmail(email: string): boolean {

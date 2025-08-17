@@ -8,8 +8,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import { cn } from '../../lib/utils'
-import { attachmentApiService } from '../../services/api/attachmentApi'
-import { typedApi } from '../../services/typedApiClient'
+import api from '../../services/api/index'
 import type {
   Attachment,
   FileUploadItem,
@@ -17,6 +16,7 @@ import type {
   UploadStatus,
 } from '../../types/attachment'
 import { FileList } from './FileItem'
+
 // import styles from './FileUpload.module.css'
 
 /**
@@ -27,7 +27,7 @@ const formatFileSize = (bytes: number): string => {
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+  return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`
 }
 
 /**
@@ -65,8 +65,66 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     () =>
       uploadItems
         .filter((item) => item.status === 'success' && item.attachment)
-        .map((item) => item.attachment!),
+        .map((item) => item.attachment)
+        .filter(
+          (attachment): attachment is NonNullable<typeof attachment> => attachment !== undefined
+        ),
     [uploadItems]
+  )
+
+  /**
+   * 개별 파일 업로드 함수
+   */
+  const uploadFile = useCallback(
+    async (item: FileUploadItem) => {
+      // 업로드 상태로 변경
+      setUploadItems((prev) =>
+        prev.map((i) => (i.id === item.id ? { ...i, status: 'uploading' } : i))
+      )
+
+      try {
+        const response = await api.attachment.uploadAttachment(item.file, messageId)
+        // 진행률을 100%로 설정 (api는 progress callback 미지원)
+        setUploadItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, progress: 100 } : i)))
+
+        // api는 직접 AttachmentDto를 반환 - Attachment 타입으로 변환
+        const attachment: Attachment = {
+          id: response.id,
+          displayName: response.originalName,
+          contentType: response.contentType,
+          formattedSize: formatFileSize(response.size),
+          downloadUrl: `/api/v1/attachments/${response.id}/download`,
+          createdAt: response.uploadedAt,
+        }
+
+        // 업로드 성공
+        setUploadItems((prev) =>
+          prev.map((i) =>
+            i.id === item.id ? { ...i, status: 'success', progress: 100, attachment } : i
+          )
+        )
+
+        toast.success(`${item.file.name} 업로드 완료`)
+
+        // 상위 컴포넌트에 성공 알림
+        onUploadSuccess?.(attachment)
+      } catch (error: unknown) {
+        const errorMessage =
+          error instanceof Error ? error.message : '업로드 중 오류가 발생했습니다.'
+
+        setUploadItems((prev) =>
+          prev.map((i) => (i.id === item.id ? { ...i, status: 'error', error: errorMessage } : i))
+        )
+
+        toast.error(`${item.file.name} 업로드 실패: ${errorMessage}`)
+        onUploadError?.(errorMessage)
+      }
+    },
+    [
+      onUploadError,
+      messageId, // 상위 컴포넌트에 성공 알림
+      onUploadSuccess,
+    ]
   )
 
   /**
@@ -88,7 +146,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       const newItems: FileUploadItem[] = files
         .map((file) => {
           // 파일 크기 검증
-          if (attachmentApiService.isFileSizeExceeded(file, maxFileSize)) {
+          if (api.attachment.isFileSizeExceeded(file, maxFileSize)) {
             toast.error(
               `${file.name}은(는) 파일 크기가 너무 큽니다. (최대: ${Math.round(maxFileSize / 1024 / 1024)}MB)`
             )
@@ -96,16 +154,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           }
 
           // 파일 타입 검증
-          if (!attachmentApiService.isFileTypeAllowed(file, acceptedFileTypes)) {
+          if (!api.attachment.isFileTypeAllowed(file, acceptedFileTypes)) {
             toast.error(`${file.name}은(는) 허용되지 않는 파일 형식입니다.`)
             return null
           }
 
           // 중복 파일명 처리
-          const uniqueFileName = attachmentApiService.generateUniqueFilename(
-            file.name,
-            existingFileNames
-          )
+          const uniqueFileName = api.attachment.generateUniqueFilename(file.name, existingFileNames)
           const finalFile =
             uniqueFileName !== file.name
               ? new File([file], uniqueFileName, { type: file.type })
@@ -125,62 +180,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       if (newItems.length > 0) {
         setUploadItems((prev) => [...prev, ...newItems])
         // 자동으로 업로드 시작
-        newItems.forEach((item) => uploadFile(item))
+        newItems.forEach((item) => {
+          uploadFile(item)
+        })
       }
     },
-    [uploadItems, maxFiles, maxFileSize, acceptedFileTypes]
-  )
-
-  /**
-   * 개별 파일 업로드 함수
-   */
-  const uploadFile = useCallback(
-    async (item: FileUploadItem) => {
-      // 업로드 상태로 변경
-      setUploadItems((prev) =>
-        prev.map((i) => (i.id === item.id ? { ...i, status: 'uploading' } : i))
-      )
-
-      try {
-        const response = await typedApi.attachment.uploadAttachment(item.file, messageId)
-        // 진행률을 100%로 설정 (typedApi는 progress callback 미지원)
-        setUploadItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, progress: 100 } : i)))
-
-        // typedApi는 직접 AttachmentDto를 반환 - Attachment 타입으로 변환
-        const attachment: Attachment = {
-          id: response.id,
-          displayName: response.originalName,
-          contentType: response.contentType,
-          formattedSize: formatFileSize(response.size),
-          downloadUrl: `/api/v1/attachments/${response.id}/download`,
-          createdAt: response.uploadedAt
-        }
-        
-        // 업로드 성공
-        setUploadItems((prev) =>
-          prev.map((i) =>
-            i.id === item.id
-              ? { ...i, status: 'success', progress: 100, attachment }
-              : i
-          )
-        )
-
-        toast.success(`${item.file.name} 업로드 완료`)
-        
-        // 상위 컴포넌트에 성공 알림
-        onUploadSuccess?.(attachment)
-      } catch (error: any) {
-        const errorMessage = error.message || '업로드 중 오류가 발생했습니다.'
-
-        setUploadItems((prev) =>
-          prev.map((i) => (i.id === item.id ? { ...i, status: 'error', error: errorMessage } : i))
-        )
-
-        toast.error(`${item.file.name} 업로드 실패: ${errorMessage}`)
-        onUploadError?.(errorMessage)
-      }
-    },
-    [onUploadError]
+    [uploadItems, maxFiles, maxFileSize, acceptedFileTypes, uploadFile]
   )
 
   /**
@@ -243,7 +248,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     useDropzone({
       onDrop,
       accept: acceptedFileTypes
-        ? acceptedFileTypes.reduce((acc, type) => ({ ...acc, [type]: [] }), {})
+        ? Object.fromEntries(acceptedFileTypes.map((type) => [type, []]))
         : undefined,
       maxSize: maxFileSize,
       maxFiles: maxFiles - uploadItems.length,
@@ -255,12 +260,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
    * 드롭존 스타일 클래스 계산
    */
   const dropzoneClassName = cn(
-    'border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-colors duration-200',
+    'rounded-lg border-2 border-gray-300 border-dashed p-8 text-center transition-colors duration-200',
     {
       'border-blue-400 bg-blue-50': isDragActive && isDragAccept,
       'border-blue-300 bg-blue-25': isDragActive,
       'border-red-400 bg-red-50': isDragReject,
-      'opacity-50 cursor-not-allowed': disabled || uploadingCount > 0,
+      'cursor-not-allowed opacity-50': disabled || uploadingCount > 0,
     },
     className
   )
@@ -292,17 +297,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
         <div className="flex flex-col items-center gap-4">
           {/* 업로드 아이콘 */}
-          <Upload className="w-12 h-12 text-gray-400" />
+          <Upload className="h-12 w-12 text-gray-400" />
 
           {/* 안내 텍스트 */}
           <div className="text-center">
-            <p className="text-lg font-medium text-gray-700">
+            <p className="font-medium text-gray-700 text-lg">
               {isDragActive ? '파일을 여기에 놓으세요' : '파일을 드래그하거나 버튼을 클릭하세요'}
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-gray-500 text-sm">
               최대 {maxFiles}개, 개당 {Math.round(maxFileSize / 1024 / 1024)}MB까지 업로드 가능
               {acceptedFileTypes && acceptedFileTypes.length > 0 && (
-                <span className="block mt-1">허용 형식: {acceptedFileTypes.join(', ')}</span>
+                <span className="mt-1 block">허용 형식: {acceptedFileTypes.join(', ')}</span>
               )}
             </p>
           </div>
@@ -312,9 +317,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             type="button"
             onClick={open}
             disabled={disabled || uploadingCount > 0 || uploadItems.length >= maxFiles}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-4 w-4" />
             파일 선택
           </button>
         </div>
@@ -322,10 +327,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       {/* 업로드 진행 상태 */}
       {uploadingCount > 0 && (
-        <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3">
           <div className="flex items-center gap-2 text-blue-700">
-            <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm font-medium">{uploadingCount}개 파일 업로드 중...</span>
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+            <span className="font-medium text-sm">{uploadingCount}개 파일 업로드 중...</span>
           </div>
         </div>
       )}
@@ -344,7 +349,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       {/* 업로드 통계 */}
       {uploadItems.length > 0 && (
-        <div className="mt-4 flex justify-between text-sm text-gray-600 border-t pt-3">
+        <div className="mt-4 flex justify-between border-t pt-3 text-gray-600 text-sm">
           <span>총 {uploadItems.length}개 파일</span>
           <span>
             완료: {uploadItems.filter((item) => item.status === 'success').length}개 | 실패:{' '}
@@ -355,12 +360,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       {/* 에러 상태 안내 */}
       {uploadItems.some((item) => item.status === 'error') && (
-        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3">
           <div className="flex items-start gap-2 text-red-700">
-            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
             <div>
-              <p className="text-sm font-medium">일부 파일 업로드에 실패했습니다</p>
-              <p className="text-xs mt-1">
+              <p className="font-medium text-sm">일부 파일 업로드에 실패했습니다</p>
+              <p className="mt-1 text-xs">
                 실패한 파일의 재시도 버튼을 클릭하거나 파일을 다시 추가해주세요.
               </p>
             </div>

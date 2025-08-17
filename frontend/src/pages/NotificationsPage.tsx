@@ -28,7 +28,7 @@ export default function NotificationsPage() {
   useEffect(() => {
     loadNotifications(0, 20)
     loadUnreadCount()
-  }, [])
+  }, [loadNotifications, loadUnreadCount])
 
   const handleLoadMore = async () => {
     const nextPage = page + 1
@@ -94,19 +94,19 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="mx-auto max-w-4xl">
       {/* 헤더 */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div className="mb-6 rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="border-gray-200 border-b px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <BellIcon className="h-8 w-8 text-gray-600" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">알림</h1>
-                <p className="text-sm text-gray-500">
+                <h1 className="font-bold text-2xl text-gray-900">알림</h1>
+                <p className="text-gray-500 text-sm">
                   실시간 알림 상태:
                   <span
-                    className={`ml-2 px-2 py-1 rounded-full text-xs font-medium ${
+                    className={`ml-2 rounded-full px-2 py-1 font-medium text-xs ${
                       isConnected ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                     }`}
                   >
@@ -115,7 +115,7 @@ export default function NotificationsPage() {
                 </p>
               </div>
               {unreadCount > 0 && (
-                <div className="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full font-medium">
+                <div className="rounded-full bg-blue-100 px-3 py-1 font-medium text-blue-800 text-sm">
                   읽지 않음 {unreadCount}개
                 </div>
               )}
@@ -123,13 +123,13 @@ export default function NotificationsPage() {
             <div className="flex items-center space-x-3">
               <button
                 onClick={handleTestNotification}
-                className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors"
+                className="rounded-md border border-blue-200 bg-blue-50 px-4 py-2 font-medium text-blue-600 text-sm transition-colors hover:bg-blue-100"
               >
                 테스트 알림
               </button>
               <button
                 onClick={() => setShowSettings(!showSettings)}
-                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-2 text-gray-400 transition-colors hover:text-gray-600"
                 title="알림 설정"
               >
                 <Cog6ToothIcon className="h-6 w-6" />
@@ -140,9 +140,9 @@ export default function NotificationsPage() {
 
         {/* 설정 패널 */}
         {showSettings && (
-          <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">알림 설정</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="border-gray-200 border-b bg-gray-50 px-6 py-4">
+            <h3 className="mb-4 font-medium text-gray-900 text-lg">알림 설정</h3>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {Object.entries({
                 enabled: '알림 활성화',
                 newMessage: '새 메일',
@@ -159,7 +159,7 @@ export default function NotificationsPage() {
                     onChange={(e) => updateSettings({ [key]: e.target.checked })}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="text-sm text-gray-700">{label}</span>
+                  <span className="text-gray-700 text-sm">{label}</span>
                 </label>
               ))}
             </div>
@@ -168,16 +168,16 @@ export default function NotificationsPage() {
       </div>
 
       {/* 알림 목록 */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
         {isLoading && notifications.length === 0 ? (
           <div className="p-8 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-gray-900 border-b-2"></div>
             <p className="text-gray-500">알림을 불러오는 중...</p>
           </div>
         ) : notifications.length === 0 ? (
           <div className="p-12 text-center">
-            <BellIcon className="h-16 w-16 mx-auto mb-4 text-gray-300" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">알림이 없습니다</h3>
+            <BellIcon className="mx-auto mb-4 h-16 w-16 text-gray-300" />
+            <h3 className="mb-2 font-medium text-gray-900 text-lg">알림이 없습니다</h3>
             <p className="text-gray-500">새로운 알림이 오면 여기에 표시됩니다.</p>
           </div>
         ) : (
@@ -186,28 +186,28 @@ export default function NotificationsPage() {
               <div
                 key={notification.id}
                 onClick={() => handleNotificationClick(notification)}
-                className={`p-6 hover:bg-gray-50 cursor-pointer transition-colors ${
-                  !notification.isRead ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
+                className={`cursor-pointer p-6 transition-colors hover:bg-gray-50 ${
+                  !notification.isRead ? 'border-l-4 border-l-blue-500 bg-blue-50' : ''
                 }`}
               >
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
                       <span className="text-xl">{getNotificationIcon(notification.type)}</span>
                     </div>
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <h4
-                          className={`text-sm font-medium truncate ${
+                          className={`truncate font-medium text-sm ${
                             !notification.isRead ? 'text-gray-900' : 'text-gray-600'
                           }`}
                         >
                           {notification.title}
                         </h4>
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-xs ${
                             notification.type === 'NEW_MESSAGE'
                               ? 'bg-green-100 text-green-800'
                               : notification.type === 'SYSTEM_ALERT'
@@ -224,23 +224,23 @@ export default function NotificationsPage() {
                             e.stopPropagation()
                             markAsRead(notification.id)
                           }}
-                          className="ml-2 p-1 text-blue-600 hover:text-blue-800 transition-colors"
+                          className="ml-2 p-1 text-blue-600 transition-colors hover:text-blue-800"
                           title="읽음 처리"
                         >
                           <CheckIcon className="h-5 w-5" />
                         </button>
                       )}
                     </div>
-                    <p className="mt-1 text-sm text-gray-500">{notification.content}</p>
+                    <p className="mt-1 text-gray-500 text-sm">{notification.content}</p>
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="text-xs text-gray-400">
+                      <span className="text-gray-400 text-xs">
                         {formatDistanceToNow(new Date(notification.createdAt), {
                           addSuffix: true,
                           locale: ko,
                         })}
                       </span>
                       {notification.readAt && (
-                        <span className="text-xs text-green-600">
+                        <span className="text-green-600 text-xs">
                           읽음:{' '}
                           {formatDistanceToNow(new Date(notification.readAt), {
                             addSuffix: true,
@@ -258,11 +258,11 @@ export default function NotificationsPage() {
 
         {/* 더 보기 버튼 */}
         {notifications.length > 0 && hasMore && (
-          <div className="p-4 border-t border-gray-200">
+          <div className="border-gray-200 border-t p-4">
             <button
               onClick={handleLoadMore}
               disabled={isLoading}
-              className="w-full py-2 px-4 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full rounded-md border border-blue-200 bg-blue-50 px-4 py-2 font-medium text-blue-600 text-sm transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? '로딩 중...' : '더 보기'}
             </button>

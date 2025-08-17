@@ -8,9 +8,9 @@ import {
 } from '@heroicons/react/24/outline'
 import { formatDistanceToNow } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { typedApi } from '../services/typedApiClient'
+import { mailApiService } from '../services/api/mailApi'
 import { useAuthStore } from '../stores/authStore'
 import { useMailStore } from '../stores/mailStore'
 import { useNotificationStore } from '../stores/notificationStore'
@@ -45,48 +45,7 @@ export default function DashboardPage() {
   })
   const [isLoadingRecent, setIsLoadingRecent] = useState(false)
 
-  useEffect(() => {
-    fetchMailboxes()
-  }, [])
-
-  useEffect(() => {
-    calculateStats()
-    // Fetch recent messages only after mailboxes are loaded
-    if (mailboxes.length > 0) {
-      fetchRecentMessages()
-    }
-  }, [mailboxes])
-
-  const fetchRecentMessages = async () => {
-    setIsLoadingRecent(true)
-    try {
-      const inboxMailbox = mailboxes.find((m) => m.type === 'INBOX')
-      if (inboxMailbox) {
-        const responseData = await typedApi.mail.getMessages({
-          mailboxId: inboxMailbox.id,
-          page: 0, // typedApi는 0-based
-          size: 5,
-        })
-        const messagesData = responseData.content || []
-        // MessageDto를 RecentMessage로 변환
-        const recentMessages: RecentMessage[] = messagesData.slice(0, 5).map(msg => ({
-          id: msg.id,
-          subject: msg.subject,
-          from: msg.fromAddress,
-          fromAddress: msg.fromAddress,
-          receivedAt: msg.receivedAt || msg.createdAt || '',
-          isRead: msg.isRead
-        }))
-        setRecentMessages(recentMessages)
-      }
-    } catch (error) {
-      console.error('Failed to fetch recent messages:', error)
-    } finally {
-      setIsLoadingRecent(false)
-    }
-  }
-
-  const calculateStats = () => {
+  const calculateStats = useCallback(() => {
     const totalMessages = mailboxes.reduce((sum, mailbox) => sum + (mailbox.messageCount || 0), 0)
     const unreadMessages = mailboxes.reduce((sum, mailbox) => sum + (mailbox.unreadCount || 0), 0)
     const draftsMailbox = mailboxes.find((m) => m.type === 'DRAFTS')
@@ -98,7 +57,49 @@ export default function DashboardPage() {
       sentToday: 0, // This would need a separate API call to get today's sent count
       drafts,
     })
-  }
+  }, [mailboxes])
+
+  const fetchRecentMessages = useCallback(async () => {
+    setIsLoadingRecent(true)
+    try {
+      const inboxMailbox = mailboxes.find((m) => m.type === 'INBOX')
+      if (inboxMailbox) {
+        const responseData = await mailApiService.getMessages({
+          mailboxId: inboxMailbox.id,
+          page: 0, // api는 0-based
+          size: 5,
+        })
+        const messagesData = responseData.content || []
+        // MessageDto를 RecentMessage로 변환
+        const recentMessages: RecentMessage[] = messagesData.slice(0, 5).map((msg) => ({
+          id: msg.id,
+          subject: msg.subject,
+          from: msg.fromAddress,
+          fromAddress: msg.fromAddress,
+          receivedAt: msg.receivedAt || msg.createdAt || '',
+          isRead: msg.isRead,
+        }))
+        setRecentMessages(recentMessages)
+      }
+    } catch (error) {
+      console.error('Failed to fetch recent messages:', error)
+    } finally {
+      setIsLoadingRecent(false)
+    }
+  }, [mailboxes])
+
+  useEffect(() => {
+    fetchMailboxes()
+  }, [fetchMailboxes])
+
+  useEffect(() => {
+    calculateStats()
+    // Fetch recent messages only after mailboxes are loaded
+    if (mailboxes.length > 0) {
+      fetchRecentMessages()
+    }
+  }, [mailboxes]) // calculateStats와 fetchRecentMessages는 제거 - 무한 루프 방지
+  // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const getMailboxIcon = (type: string) => {
     switch (type) {
@@ -158,60 +159,60 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-6">
       {/* Welcome Section */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <h1 className="mb-2 font-bold text-3xl text-gray-900">
           안녕하세요, {user?.name || '사용자'}님 👋
         </h1>
         <p className="text-gray-600">오늘도 효율적인 메일 관리를 시작해보세요.</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">전체 메일</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalMessages}</p>
+              <p className="text-gray-600 text-sm">전체 메일</p>
+              <p className="font-bold text-2xl text-gray-900">{stats.totalMessages}</p>
             </div>
-            <div className="p-3 bg-blue-100 rounded-lg">
+            <div className="rounded-lg bg-blue-100 p-3">
               <EnvelopeIcon className="h-6 w-6 text-blue-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">읽지 않은 메일</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.unreadMessages}</p>
+              <p className="text-gray-600 text-sm">읽지 않은 메일</p>
+              <p className="font-bold text-2xl text-gray-900">{stats.unreadMessages}</p>
             </div>
-            <div className="p-3 bg-red-100 rounded-lg">
+            <div className="rounded-lg bg-red-100 p-3">
               <EnvelopeIcon className="h-6 w-6 text-red-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">임시보관</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.drafts}</p>
+              <p className="text-gray-600 text-sm">임시보관</p>
+              <p className="font-bold text-2xl text-gray-900">{stats.drafts}</p>
             </div>
-            <div className="p-3 bg-yellow-100 rounded-lg">
+            <div className="rounded-lg bg-yellow-100 p-3">
               <ClockIcon className="h-6 w-6 text-yellow-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">알림</p>
-              <p className="text-2xl font-bold text-gray-900">{unreadCount}</p>
+              <p className="text-gray-600 text-sm">알림</p>
+              <p className="font-bold text-2xl text-gray-900">{unreadCount}</p>
             </div>
-            <div className="p-3 bg-purple-100 rounded-lg">
+            <div className="rounded-lg bg-purple-100 p-3">
               <ChartBarIcon className="h-6 w-6 text-purple-600" />
             </div>
           </div>
@@ -219,25 +220,25 @@ export default function DashboardPage() {
       </div>
 
       {/* Mailboxes */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {mailboxes.map((mailbox) => (
           <div
             key={mailbox.id}
-            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-all cursor-pointer group"
+            className="group cursor-pointer rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md"
             onClick={() => navigateToMailbox(mailbox)}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <span className="text-2xl mr-3">{getMailboxIcon(mailbox.type)}</span>
+                <span className="mr-3 text-2xl">{getMailboxIcon(mailbox.type)}</span>
                 <div>
-                  <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                  <h3 className="font-semibold text-gray-900 transition-colors group-hover:text-blue-600">
                     {getMailboxDisplayName(mailbox.type, mailbox.name)}
                   </h3>
-                  <p className="text-sm text-gray-500">{mailbox.messageCount || 0}개 메일</p>
+                  <p className="text-gray-500 text-sm">{mailbox.messageCount || 0}개 메일</p>
                 </div>
               </div>
               {(mailbox.unreadCount || 0) > 0 && (
-                <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded-full">
+                <span className="rounded-full bg-blue-600 px-2 py-1 text-white text-xs">
                   {mailbox.unreadCount || 0}
                 </span>
               )}
@@ -246,39 +247,39 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Recent Messages */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">최근 받은 메일</h2>
+        <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="border-gray-200 border-b px-6 py-4">
+            <h2 className="font-semibold text-gray-900 text-lg">최근 받은 메일</h2>
           </div>
           <div className="divide-y divide-gray-100">
             {isLoadingRecent ? (
               <div className="p-6 text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                <p className="mt-2 text-sm text-gray-500">로딩 중...</p>
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-gray-900 border-b-2"></div>
+                <p className="mt-2 text-gray-500 text-sm">로딩 중...</p>
               </div>
             ) : recentMessages.length > 0 ? (
               recentMessages.map((message) => (
                 <div
                   key={message.id}
-                  className="p-4 hover:bg-gray-50 cursor-pointer transition-colors"
+                  className="cursor-pointer p-4 transition-colors hover:bg-gray-50"
                   onClick={() => navigate(`/mailbox/inbox?messageId=${message.id}`)}
                 >
                   <div className="flex items-start space-x-3">
                     <div className="flex-shrink-0">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-600 font-semibold text-white">
                         {message.from?.charAt(0).toUpperCase() || 'U'}
                       </div>
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between">
                         <p
-                          className={`text-sm font-medium truncate ${!message.isRead ? 'text-gray-900' : 'text-gray-600'}`}
+                          className={`truncate font-medium text-sm ${!message.isRead ? 'text-gray-900' : 'text-gray-600'}`}
                         >
                           {message.from || 'Unknown Sender'}
                         </p>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-gray-500 text-xs">
                           {formatDistanceToNow(new Date(message.receivedAt), {
                             addSuffix: true,
                             locale: ko,
@@ -286,7 +287,7 @@ export default function DashboardPage() {
                         </span>
                       </div>
                       <p
-                        className={`text-sm truncate ${!message.isRead ? 'text-gray-900 font-medium' : 'text-gray-600'}`}
+                        className={`truncate text-sm ${!message.isRead ? 'font-medium text-gray-900' : 'text-gray-600'}`}
                       >
                         {message.subject || '(제목 없음)'}
                       </p>
@@ -296,16 +297,16 @@ export default function DashboardPage() {
               ))
             ) : (
               <div className="p-6 text-center text-gray-500">
-                <EnvelopeIcon className="h-12 w-12 mx-auto mb-2 text-gray-300" />
+                <EnvelopeIcon className="mx-auto mb-2 h-12 w-12 text-gray-300" />
                 <p className="text-sm">최근 메일이 없습니다</p>
               </div>
             )}
           </div>
           {recentMessages.length > 0 && (
-            <div className="px-6 py-3 border-t border-gray-200">
+            <div className="border-gray-200 border-t px-6 py-3">
               <button
                 onClick={() => navigate('/mail/inbox')}
-                className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                className="font-medium text-blue-600 text-sm hover:text-blue-800"
               >
                 모든 메일 보기 →
               </button>
@@ -314,60 +315,60 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">빠른 작업</h2>
+        <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="border-gray-200 border-b px-6 py-4">
+            <h2 className="font-semibold text-gray-900 text-lg">빠른 작업</h2>
           </div>
-          <div className="p-6 space-y-3">
+          <div className="space-y-3 p-6">
             <button
               onClick={() => handleQuickAction('compose')}
-              className="w-full flex items-center space-x-3 p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors group"
+              className="group flex w-full items-center space-x-3 rounded-lg bg-blue-50 p-4 transition-colors hover:bg-blue-100"
             >
               <div className="flex-shrink-0">
                 <EnvelopeIcon className="h-5 w-5 text-blue-600 group-hover:text-blue-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-sm font-medium text-gray-900">새 메일 작성</p>
-                <p className="text-xs text-gray-500">새로운 메일을 작성합니다</p>
+                <p className="font-medium text-gray-900 text-sm">새 메일 작성</p>
+                <p className="text-gray-500 text-xs">새로운 메일을 작성합니다</p>
               </div>
             </button>
 
             <button
               onClick={() => handleQuickAction('search')}
-              className="w-full flex items-center space-x-3 p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors group"
+              className="group flex w-full items-center space-x-3 rounded-lg bg-green-50 p-4 transition-colors hover:bg-green-100"
             >
               <div className="flex-shrink-0">
                 <MagnifyingGlassIcon className="h-5 w-5 text-green-600 group-hover:text-green-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-sm font-medium text-gray-900">메일 검색</p>
-                <p className="text-xs text-gray-500">메일을 검색합니다</p>
+                <p className="font-medium text-gray-900 text-sm">메일 검색</p>
+                <p className="text-gray-500 text-xs">메일을 검색합니다</p>
               </div>
             </button>
 
             <button
               onClick={() => handleQuickAction('contacts')}
-              className="w-full flex items-center space-x-3 p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors group"
+              className="group flex w-full items-center space-x-3 rounded-lg bg-yellow-50 p-4 transition-colors hover:bg-yellow-100"
             >
               <div className="flex-shrink-0">
                 <UserGroupIcon className="h-5 w-5 text-yellow-600 group-hover:text-yellow-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-sm font-medium text-gray-900">연락처 관리</p>
-                <p className="text-xs text-gray-500">연락처를 관리합니다</p>
+                <p className="font-medium text-gray-900 text-sm">연락처 관리</p>
+                <p className="text-gray-500 text-xs">연락처를 관리합니다</p>
               </div>
             </button>
 
             <button
               onClick={() => navigate('/mailbox/starred')}
-              className="w-full flex items-center space-x-3 p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors group"
+              className="group flex w-full items-center space-x-3 rounded-lg bg-purple-50 p-4 transition-colors hover:bg-purple-100"
             >
               <div className="flex-shrink-0">
                 <StarIcon className="h-5 w-5 text-purple-600 group-hover:text-purple-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-sm font-medium text-gray-900">중요 메일</p>
-                <p className="text-xs text-gray-500">별표 표시된 메일을 봅니다</p>
+                <p className="font-medium text-gray-900 text-sm">중요 메일</p>
+                <p className="text-gray-500 text-xs">별표 표시된 메일을 봅니다</p>
               </div>
             </button>
           </div>

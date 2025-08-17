@@ -8,7 +8,7 @@ interface ConditionBuilderProps {
 }
 
 const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata, onChange }) => {
-  const handleChange = (field: keyof FilterCondition, value: any) => {
+  const handleChange = (field: keyof FilterCondition, value: string | boolean) => {
     onChange({
       ...condition,
       [field]: value,
@@ -48,7 +48,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
         <select
           value={condition.value || ''}
           onChange={(e) => handleChange('value', e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">선택하세요</option>
           <option value="LOW">낮음</option>
@@ -66,11 +66,11 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
             type="number"
             value={condition.value || ''}
             onChange={(e) => handleChange('value', e.target.value)}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="크기 (바이트)"
             min="0"
           />
-          <span className="text-sm text-gray-500">바이트</span>
+          <span className="text-gray-500 text-sm">바이트</span>
         </div>
       )
     }
@@ -83,7 +83,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
         type="text"
         value={condition.value || ''}
         onChange={(e) => handleChange('value', e.target.value)}
-        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         placeholder={placeholder}
       />
     )
@@ -119,9 +119,9 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
   return (
     <div className="space-y-3">
       {/* 조건 타입 선택 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">조건 대상</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">조건 대상</label>
           <select
             value={condition.conditionType}
             onChange={(e) => {
@@ -129,7 +129,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
               handleChange('operator', '') // 연산자 초기화
               handleChange('value', '') // 값 초기화
             }}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">선택하세요</option>
             {metadata.conditionTypes.map((type) => (
@@ -141,12 +141,12 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">조건</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">조건</label>
           <select
             value={condition.operator}
             onChange={(e) => handleChange('operator', e.target.value)}
             disabled={!condition.conditionType}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
           >
             <option value="">선택하세요</option>
             {availableOperators.map((operator) => (
@@ -161,7 +161,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 값 입력 */}
       {condition.conditionType && condition.operator && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">값</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">값</label>
           {renderValueInput()}
         </div>
       )}
@@ -175,9 +175,9 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
                 type="checkbox"
                 checked={condition.caseSensitive || false}
                 onChange={(e) => handleChange('caseSensitive', e.target.checked)}
-                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="ml-2 text-sm text-gray-700">대소문자 구분</span>
+              <span className="ml-2 text-gray-700 text-sm">대소문자 구분</span>
             </label>
 
             <label className="flex items-center">
@@ -185,14 +185,14 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
                 type="checkbox"
                 checked={condition.isRegex || false}
                 onChange={(e) => handleChange('isRegex', e.target.checked)}
-                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="ml-2 text-sm text-gray-700">정규식 사용</span>
+              <span className="ml-2 text-gray-700 text-sm">정규식 사용</span>
             </label>
           </div>
 
           {condition.isRegex && (
-            <div className="text-xs text-gray-500 bg-yellow-50 border border-yellow-200 rounded p-2">
+            <div className="rounded border border-yellow-200 bg-yellow-50 p-2 text-gray-500 text-xs">
               <strong>정규식 팁:</strong>
               <ul className="mt-1 space-y-1">
                 <li>
@@ -212,7 +212,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
 
       {/* 조건 설명 */}
       {condition.conditionType && condition.operator && (
-        <div className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded p-2">
+        <div className="rounded border border-gray-200 bg-gray-50 p-2 text-gray-500 text-xs">
           <strong>이 조건은:</strong> {getConditionDescription()}
         </div>
       )}

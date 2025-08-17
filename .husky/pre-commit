@@ -1,0 +1,7 @@
+#!/bin/sh
+
+# frontend 디렉토리에서만 실행
+cd frontend
+
+# lint-staged 실행
+npx lint-staged

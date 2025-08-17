@@ -64,10 +64,10 @@ export default function Pagination({
   const pageNumbers = getPageNumbers()
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 bg-white border-t border-gray-200">
+    <div className="flex items-center justify-between border-gray-200 border-t bg-white px-6 py-4">
       {/* Left: Items info */}
       <div className="flex items-center space-x-4">
-        <p className="text-sm text-gray-700">
+        <p className="text-gray-700 text-sm">
           {totalItems === 0 ? (
             '항목 없음'
           ) : (
@@ -84,11 +84,11 @@ export default function Pagination({
 
         {onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <label className="text-sm text-gray-600">페이지당:</label>
+            <label className="text-gray-600 text-sm">페이지당:</label>
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-              className="px-2 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-md border border-gray-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value={10}>10</option>
               <option value={20}>20</option>
@@ -105,28 +105,28 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(1)}
           disabled={currentPage === 1}
-          className={`p-2 rounded-lg transition-colors ${
+          className={`rounded-lg p-2 transition-colors ${
             currentPage === 1
-              ? 'text-gray-300 cursor-not-allowed'
+              ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
           title="처음 페이지"
         >
-          <ChevronsLeft className="w-5 h-5" />
+          <ChevronsLeft className="h-5 w-5" />
         </button>
 
         {/* Previous page */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className={`p-2 rounded-lg transition-colors ${
+          className={`rounded-lg p-2 transition-colors ${
             currentPage === 1
-              ? 'text-gray-300 cursor-not-allowed'
+              ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
           title="이전 페이지"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="h-5 w-5" />
         </button>
 
         {/* Page numbers */}
@@ -134,7 +134,7 @@ export default function Pagination({
           {pageNumbers.map((page, index) => {
             if (page === '...') {
               return (
-                <span key={`ellipsis-${index}`} className="px-3 py-2 text-sm text-gray-500">
+                <span key={`ellipsis-${index}`} className="px-3 py-2 text-gray-500 text-sm">
                   ...
                 </span>
               )
@@ -147,7 +147,7 @@ export default function Pagination({
               <button
                 key={pageNum}
                 onClick={() => onPageChange(pageNum)}
-                className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                className={`rounded-lg px-3 py-2 font-medium text-sm transition-colors ${
                   isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
@@ -161,28 +161,28 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className={`p-2 rounded-lg transition-colors ${
+          className={`rounded-lg p-2 transition-colors ${
             currentPage === totalPages
-              ? 'text-gray-300 cursor-not-allowed'
+              ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
           title="다음 페이지"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="h-5 w-5" />
         </button>
 
         {/* Last page */}
         <button
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage === totalPages}
-          className={`p-2 rounded-lg transition-colors ${
+          className={`rounded-lg p-2 transition-colors ${
             currentPage === totalPages
-              ? 'text-gray-300 cursor-not-allowed'
+              ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
           title="마지막 페이지"
         >
-          <ChevronsRight className="w-5 h-5" />
+          <ChevronsRight className="h-5 w-5" />
         </button>
       </div>
     </div>

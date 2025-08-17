@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 알림 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 알림 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - 알림 조회 및 관리
  * - 알림 읽음 상태 관리
@@ -119,10 +119,10 @@ class NotificationApiService {
 
   /**
    * 사용자의 알림 목록을 페이지네이션으로 조회합니다.
-   * 
+   *
    * @param params 검색 및 페이지네이션 파라미터
    * @returns Promise<PageResponse<NotificationDto>> 알림 목록
-   * 
+   *
    * @example
    * ```typescript
    * const notifications = await notificationApiService.getNotifications({
@@ -132,13 +132,15 @@ class NotificationApiService {
    * })
    * ```
    */
-  async getNotifications(params?: NotificationSearchParams): Promise<PageResponse<NotificationDto>> {
+  async getNotifications(
+    params?: NotificationSearchParams
+  ): Promise<PageResponse<NotificationDto>> {
     return TypedApiClient.getPage<NotificationDto>('/notifications', { params })
   }
 
   /**
    * 특정 알림의 상세 정보를 조회합니다.
-   * 
+   *
    * @param notificationId 알림 ID
    * @returns Promise<NotificationDto> 알림 상세 정보
    */
@@ -148,7 +150,7 @@ class NotificationApiService {
 
   /**
    * 읽지 않은 알림 목록을 조회합니다.
-   * 
+   *
    * @param params 페이지네이션 파라미터
    * @returns Promise<PageResponse<NotificationDto>> 읽지 않은 알림 목록
    */
@@ -158,9 +160,9 @@ class NotificationApiService {
 
   /**
    * 읽지 않은 알림 개수를 조회합니다.
-   * 
+   *
    * @returns Promise<number> 읽지 않은 알림 개수
-   * 
+   *
    * @example
    * ```typescript
    * const unreadCount = await notificationApiService.getUnreadCount()
@@ -175,17 +177,20 @@ class NotificationApiService {
 
   /**
    * 새 알림을 생성합니다. (관리자용)
-   * 
+   *
    * @param request 알림 생성 요청
    * @returns Promise<NotificationDto> 생성된 알림
    */
   async createNotification(request: CreateNotificationRequest): Promise<NotificationDto> {
-    return TypedApiClient.post<NotificationDto, CreateNotificationRequest>('/notifications', request)
+    return TypedApiClient.post<NotificationDto, CreateNotificationRequest>(
+      '/notifications',
+      request
+    )
   }
 
   /**
    * 알림을 수정합니다.
-   * 
+   *
    * @param notificationId 알림 ID
    * @param request 알림 수정 요청
    * @returns Promise<NotificationDto> 수정된 알림
@@ -202,10 +207,10 @@ class NotificationApiService {
 
   /**
    * 알림을 삭제합니다.
-   * 
+   *
    * @param notificationId 알림 ID
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await notificationApiService.deleteNotification('notification-uuid')
@@ -220,11 +225,11 @@ class NotificationApiService {
 
   /**
    * 알림을 읽음으로 표시합니다.
-   * 
+   *
    * @param notificationId 알림 ID
    * @param isRead 읽음 여부 (기본값: true)
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await notificationApiService.markAsRead('notification-uuid')
@@ -233,16 +238,16 @@ class NotificationApiService {
    */
   async markAsRead(notificationId: string, isRead: boolean = true): Promise<void> {
     return TypedApiClient.patch<void>(`/notifications/${notificationId}/read`, undefined, {
-      params: { isRead }
+      params: { isRead },
     })
   }
 
   /**
    * 여러 알림의 읽음 상태를 일괄 변경합니다.
-   * 
+   *
    * @param request 일괄 읽음 처리 요청
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await notificationApiService.bulkMarkAsRead({
@@ -257,9 +262,9 @@ class NotificationApiService {
 
   /**
    * 모든 알림을 읽음으로 표시합니다.
-   * 
+   *
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await notificationApiService.markAllAsRead()
@@ -274,7 +279,7 @@ class NotificationApiService {
 
   /**
    * 사용자의 알림 설정을 조회합니다.
-   * 
+   *
    * @returns Promise<NotificationSettings> 알림 설정
    */
   async getNotificationSettings(): Promise<NotificationSettings> {
@@ -283,10 +288,10 @@ class NotificationApiService {
 
   /**
    * 사용자의 알림 설정을 업데이트합니다.
-   * 
+   *
    * @param settings 알림 설정
    * @returns Promise<NotificationSettings> 업데이트된 알림 설정
-   * 
+   *
    * @example
    * ```typescript
    * const settings = await notificationApiService.updateNotificationSettings({
@@ -300,7 +305,9 @@ class NotificationApiService {
    * })
    * ```
    */
-  async updateNotificationSettings(settings: Partial<NotificationSettings>): Promise<NotificationSettings> {
+  async updateNotificationSettings(
+    settings: Partial<NotificationSettings>
+  ): Promise<NotificationSettings> {
     return TypedApiClient.put<NotificationSettings, Partial<NotificationSettings>>(
       '/notifications/settings',
       settings
@@ -311,9 +318,9 @@ class NotificationApiService {
 
   /**
    * 알림 통계를 조회합니다.
-   * 
+   *
    * @returns Promise<NotificationStatistics> 알림 통계
-   * 
+   *
    * @example
    * ```typescript
    * const stats = await notificationApiService.getStatistics()
@@ -328,10 +335,10 @@ class NotificationApiService {
 
   /**
    * 여러 알림을 일괄 삭제합니다.
-   * 
+   *
    * @param notificationIds 삭제할 알림 ID 목록
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await notificationApiService.bulkDeleteNotifications(['id1', 'id2', 'id3'])
@@ -340,16 +347,16 @@ class NotificationApiService {
    */
   async bulkDeleteNotifications(notificationIds: string[]): Promise<void> {
     return TypedApiClient.delete('/notifications/bulk', {
-      data: { notificationIds }
+      data: { notificationIds },
     })
   }
 
   /**
    * 오래된 알림을 정리합니다.
-   * 
+   *
    * @param daysOld 삭제할 알림의 기준 일수 (기본값: 30일)
    * @returns Promise<number> 삭제된 알림 개수
-   * 
+   *
    * @example
    * ```typescript
    * const deletedCount = await notificationApiService.cleanupOldNotifications(7)
@@ -357,64 +364,68 @@ class NotificationApiService {
    * ```
    */
   async cleanupOldNotifications(daysOld: number = 30): Promise<number> {
-    return TypedApiClient.post<number>('/notifications/cleanup', {}, {
-      params: { daysOld }
-    })
+    return TypedApiClient.post<number>(
+      '/notifications/cleanup',
+      {},
+      {
+        params: { daysOld },
+      }
+    )
   }
 
   // ==================== 유틸리티 메서드 ====================
 
   /**
    * 알림 타입을 한국어로 변환합니다.
-   * 
+   *
    * @param type 알림 타입
    * @returns string 한국어 타입 이름
    */
   getNotificationTypeLabel(type: NotificationDto['type']): string {
     const typeLabels: Record<NotificationDto['type'], string> = {
-      'NEW_MESSAGE': '새 메시지',
-      'SYSTEM': '시스템',
-      'WARNING': '경고',
-      'ERROR': '오류'
+      NEW_MESSAGE: '새 메시지',
+      SYSTEM: '시스템',
+      WARNING: '경고',
+      ERROR: '오류',
     }
     return typeLabels[type] || type
   }
 
   /**
    * 알림 타입에 따른 아이콘을 반환합니다.
-   * 
+   *
    * @param type 알림 타입
    * @returns string 아이콘 이름
    */
   getNotificationIcon(type: NotificationDto['type']): string {
     const iconMap: Record<NotificationDto['type'], string> = {
-      'NEW_MESSAGE': 'mail',
-      'SYSTEM': 'settings',
-      'WARNING': 'alert-triangle',
-      'ERROR': 'alert-circle'
+      NEW_MESSAGE: 'mail',
+      SYSTEM: 'settings',
+      WARNING: 'alert-triangle',
+      ERROR: 'alert-circle',
     }
     return iconMap[type] || 'bell'
   }
 
   /**
    * 알림 타입에 따른 색상을 반환합니다.
-   * 
+   *
    * @param type 알림 타입
    * @returns string CSS 색상 클래스
    */
   getNotificationColor(type: NotificationDto['type']): string {
     const colorMap: Record<NotificationDto['type'], string> = {
-      'NEW_MESSAGE': 'text-blue-600',
-      'SYSTEM': 'text-gray-600',
-      'WARNING': 'text-yellow-600',
-      'ERROR': 'text-red-600'
+      NEW_MESSAGE: 'text-blue-600',
+      SYSTEM: 'text-gray-600',
+      WARNING: 'text-yellow-600',
+      ERROR: 'text-red-600',
     }
     return colorMap[type] || 'text-gray-600'
   }
 
   /**
    * 상대 시간을 한국어로 포맷합니다.
-   * 
+   *
    * @param createdAt 생성 시간 (ISO 문자열)
    * @returns string 상대 시간 (예: "2분 전", "1시간 전")
    */
@@ -442,7 +453,7 @@ class NotificationApiService {
 
   /**
    * 브라우저 알림 권한을 요청합니다.
-   * 
+   *
    * @returns Promise<boolean> 권한 승인 여부
    */
   async requestBrowserNotificationPermission(): Promise<boolean> {
@@ -463,7 +474,7 @@ class NotificationApiService {
 
   /**
    * 브라우저 알림을 표시합니다.
-   * 
+   *
    * @param notification 알림 객체
    */
   showBrowserNotification(notification: NotificationDto): void {

@@ -8,50 +8,50 @@ interface FilterStatsProps {
 
 const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
   return (
-    <div className="bg-white shadow rounded-lg p-6">
-      <div className="flex items-center mb-6">
-        <BarChart3 className="h-6 w-6 text-blue-600 mr-2" />
-        <h2 className="text-lg font-medium text-gray-900">필터 사용 통계</h2>
+    <div className="rounded-lg bg-white p-6 shadow">
+      <div className="mb-6 flex items-center">
+        <BarChart3 className="mr-2 h-6 w-6 text-blue-600" />
+        <h2 className="font-medium text-gray-900 text-lg">필터 사용 통계</h2>
       </div>
 
       {/* 요약 통계 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-blue-50 rounded-lg p-4">
+      <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-lg bg-blue-50 p-4">
           <div className="flex items-center">
             <Filter className="h-8 w-8 text-blue-600" />
             <div className="ml-3">
-              <p className="text-sm font-medium text-blue-900">전체 필터</p>
-              <p className="text-2xl font-semibold text-blue-900">{statistics.totalFilters}</p>
+              <p className="font-medium text-blue-900 text-sm">전체 필터</p>
+              <p className="font-semibold text-2xl text-blue-900">{statistics.totalFilters}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-green-50 rounded-lg p-4">
+        <div className="rounded-lg bg-green-50 p-4">
           <div className="flex items-center">
             <Activity className="h-8 w-8 text-green-600" />
             <div className="ml-3">
-              <p className="text-sm font-medium text-green-900">활성 필터</p>
-              <p className="text-2xl font-semibold text-green-900">{statistics.activeFilters}</p>
+              <p className="font-medium text-green-900 text-sm">활성 필터</p>
+              <p className="font-semibold text-2xl text-green-900">{statistics.activeFilters}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-4">
+        <div className="rounded-lg bg-gray-50 p-4">
           <div className="flex items-center">
             <Activity className="h-8 w-8 text-gray-600" />
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-900">비활성 필터</p>
-              <p className="text-2xl font-semibold text-gray-900">{statistics.inactiveFilters}</p>
+              <p className="font-medium text-gray-900 text-sm">비활성 필터</p>
+              <p className="font-semibold text-2xl text-gray-900">{statistics.inactiveFilters}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-purple-50 rounded-lg p-4">
+        <div className="rounded-lg bg-purple-50 p-4">
           <div className="flex items-center">
             <Zap className="h-8 w-8 text-purple-600" />
             <div className="ml-3">
-              <p className="text-sm font-medium text-purple-900">총 실행 횟수</p>
-              <p className="text-2xl font-semibold text-purple-900">
+              <p className="font-medium text-purple-900 text-sm">총 실행 횟수</p>
+              <p className="font-semibold text-2xl text-purple-900">
                 {statistics.totalExecutions.toLocaleString()}
               </p>
             </div>
@@ -61,18 +61,18 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
 
       {/* 활성화 비율 */}
       <div className="mb-8">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-gray-700">필터 활성화 비율</span>
-          <span className="text-sm text-gray-500">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="font-medium text-gray-700 text-sm">필터 활성화 비율</span>
+          <span className="text-gray-500 text-sm">
             {statistics.totalFilters > 0
               ? Math.round((statistics.activeFilters / statistics.totalFilters) * 100)
               : 0}
             %
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="h-2 w-full rounded-full bg-gray-200">
           <div
-            className="bg-green-600 h-2 rounded-full"
+            className="h-2 rounded-full bg-green-600"
             style={{
               width:
                 statistics.totalFilters > 0
@@ -86,18 +86,16 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
       {/* 상위 필터 목록 */}
       {statistics.topFilters && statistics.topFilters.length > 0 && (
         <div>
-          <h3 className="text-md font-medium text-gray-900 mb-4">가장 많이 실행된 필터</h3>
+          <h3 className="mb-4 font-medium text-gray-900 text-md">가장 많이 실행된 필터</h3>
           <div className="space-y-3">
             {statistics.topFilters.map((filter, index) => (
               <div
                 key={filter.id}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                className="flex items-center justify-between rounded-lg bg-gray-50 p-3"
               >
                 <div className="flex items-center space-x-3">
                   <div
-                    className={`
-                    flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium
-                    ${
+                    className={`flex h-6 w-6 items-center justify-center rounded-full font-medium text-xs ${
                       index === 0
                         ? 'bg-yellow-100 text-yellow-800'
                         : index === 1
@@ -111,23 +109,21 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
                     {index + 1}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{filter.name}</p>
+                    <p className="font-medium text-gray-900 text-sm">{filter.name}</p>
                     {filter.description && (
-                      <p className="text-xs text-gray-500 truncate max-w-md">
+                      <p className="max-w-md truncate text-gray-500 text-xs">
                         {filter.description}
                       </p>
                     )}
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="font-medium text-gray-900 text-sm">
                     {filter.stats?.executionCount?.toLocaleString() || 0}회
                   </p>
                   <div className="flex items-center space-x-2">
                     <span
-                      className={`
-                      inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
-                      ${
+                      className={`inline-flex items-center rounded-full px-2 py-1 font-medium text-xs ${
                         filter.isActive
                           ? 'bg-green-100 text-green-800'
                           : 'bg-gray-100 text-gray-800'
@@ -136,7 +132,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
                     >
                       {filter.isActive ? '활성' : '비활성'}
                     </span>
-                    <span className="text-xs text-gray-500">조건 {filter.conditionCount}개</span>
+                    <span className="text-gray-500 text-xs">조건 {filter.conditionCount}개</span>
                   </div>
                 </div>
               </div>
@@ -147,10 +143,10 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
 
       {/* 필터가 없는 경우 */}
       {statistics.totalFilters === 0 && (
-        <div className="text-center py-8">
+        <div className="py-8 text-center">
           <Filter className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">필터가 없습니다</h3>
-          <p className="mt-1 text-sm text-gray-500">필터를 생성하면 여기에 통계가 표시됩니다.</p>
+          <h3 className="mt-2 font-medium text-gray-900 text-sm">필터가 없습니다</h3>
+          <p className="mt-1 text-gray-500 text-sm">필터를 생성하면 여기에 통계가 표시됩니다.</p>
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { apiClient } from './api'
+import { apiClient } from './apiClient'
 
 // 타입 정의
 export interface TemplateCategory {
@@ -183,7 +183,9 @@ export const deleteTemplate = async (templateId: string): Promise<void> => {
 /**
  * 템플릿 사용 (변수 치환)
  */
-export const useTemplate = async (data: UseTemplateRequest): Promise<UseTemplateResponse> => {
+export const applyTemplateUsage = async (
+  data: UseTemplateRequest
+): Promise<UseTemplateResponse> => {
   const response = await apiClient.post('/templates/use', data)
   return response.data.data || response.data
 }

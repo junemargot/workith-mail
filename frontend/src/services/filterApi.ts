@@ -11,7 +11,7 @@ import type {
   FilterTestResult,
   UpdateFilterRequest,
 } from '../types/filter'
-import { apiClient } from './api'
+import { apiClient } from './apiClient'
 
 class FilterApiService {
   /**
@@ -132,7 +132,7 @@ class FilterApiService {
    */
   downloadFilterAsJson(filter: Filter, filename?: string) {
     const dataStr = JSON.stringify(filter, null, 2)
-    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr)
+    const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`
 
     const exportFileDefaultName = filename || `filter-${filter.name.replace(/\s+/g, '-')}.json`
 
@@ -152,7 +152,7 @@ class FilterApiService {
         try {
           const json = JSON.parse(e.target?.result as string)
           resolve(json)
-        } catch (error) {
+        } catch (_error) {
           reject(new Error('Invalid JSON file'))
         }
       }

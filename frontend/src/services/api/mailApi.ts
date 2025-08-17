@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 메일 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 메일 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - 메일박스 관리 (받은편지함, 보낸편지함, 휴지통 등)
  * - 메시지 조회, 전송, 답장, 전달
@@ -14,13 +14,13 @@
 
 import type { PageRequest, PageResponse } from '@/types/generated/common'
 import type {
+  ForwardRequest,
   MailboxDto,
   MessageDto,
-  SendMessageRequest,
   ReplyRequest,
-  ForwardRequest,
+  SendMessageRequest,
 } from '@/types/generated/models'
-import { TypedApiClient, type MessageQueryParams, type SearchParams } from './index'
+import { type MessageQueryParams, type SearchParams, TypedApiClient } from './index'
 
 /**
  * 메시지 이동 요청 타입
@@ -68,9 +68,9 @@ class MailApiService {
   /**
    * 사용자의 모든 메일박스 목록을 조회합니다.
    * 받은편지함, 보낸편지함, 휴지통, 사용자 정의 폴더 등을 포함합니다.
-   * 
+   *
    * @returns Promise<MailboxDto[]> 메일박스 목록
-   * 
+   *
    * @example
    * ```typescript
    * const mailboxes = await mailApiService.getMailboxes()
@@ -88,10 +88,10 @@ class MailApiService {
   /**
    * 메시지 목록을 페이지네이션으로 조회합니다.
    * 메일박스, 정렬, 필터링 조건을 지원합니다.
-   * 
+   *
    * @param params 조회 조건 및 페이지네이션 파라미터
    * @returns Promise<PageResponse<MessageDto>> 페이지네이션된 메시지 목록
-   * 
+   *
    * @example
    * ```typescript
    * // 받은편지함의 첫 번째 페이지 조회
@@ -112,10 +112,10 @@ class MailApiService {
   /**
    * 특정 메시지의 상세 정보를 조회합니다.
    * 첨부파일 정보도 함께 반환됩니다.
-   * 
+   *
    * @param messageId 메시지 ID
    * @returns Promise<MessageDto> 메시지 상세 정보
-   * 
+   *
    * @example
    * ```typescript
    * const message = await mailApiService.getMessage('message-uuid')
@@ -132,10 +132,10 @@ class MailApiService {
   /**
    * 새 메시지를 전송합니다.
    * 수신자, 제목, 본문, 첨부파일 등을 포함할 수 있습니다.
-   * 
+   *
    * @param message 전송할 메시지 정보
    * @returns Promise<MessageDto> 전송된 메시지 정보
-   * 
+   *
    * @example
    * ```typescript
    * const sentMessage = await mailApiService.sendMessage({
@@ -169,7 +169,7 @@ class MailApiService {
   /**
    * 임시저장(초안)을 저장합니다.
    * 작성 중인 메시지를 나중에 계속 편집할 수 있도록 저장합니다.
-   * 
+   *
    * @param message 저장할 메시지 정보
    * @returns Promise<MessageDto> 저장된 초안 정보
    */
@@ -196,7 +196,7 @@ class MailApiService {
   /**
    * 메시지에 답장합니다.
    * 원본 메시지의 발신자에게만 답장을 보냅니다.
-   * 
+   *
    * @param reply 답장 정보
    * @returns Promise<MessageDto> 답장 메시지 정보
    */
@@ -218,7 +218,7 @@ class MailApiService {
   /**
    * 메시지에 전체 답장합니다.
    * 원본 메시지의 모든 수신자에게 답장을 보냅니다.
-   * 
+   *
    * @param reply 답장 정보
    * @returns Promise<MessageDto> 답장 메시지 정보
    */
@@ -240,7 +240,7 @@ class MailApiService {
   /**
    * 메시지를 전달합니다.
    * 원본 메시지를 새로운 수신자에게 전달합니다.
-   * 
+   *
    * @param forward 전달 정보
    * @returns Promise<MessageDto> 전달 메시지 정보
    */
@@ -266,16 +266,16 @@ class MailApiService {
 
   /**
    * 메시지의 읽음 상태를 변경합니다.
-   * 
+   *
    * @param messageId 메시지 ID
    * @param isRead 읽음 여부 (기본값: true)
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * // 메시지를 읽음으로 표시
    * await mailApiService.markAsRead('message-uuid', true)
-   * 
+   *
    * // 메시지를 안읽음으로 표시
    * await mailApiService.markAsRead('message-uuid', false)
    * ```
@@ -283,22 +283,22 @@ class MailApiService {
   async markAsRead(messageId: string, isRead: boolean = true): Promise<void> {
     // operations['markAsRead']와 일치하는 파라미터 사용
     return TypedApiClient.patch<void>(`/messages/${messageId}/read`, undefined, {
-      params: { isRead }
+      params: { isRead },
     })
   }
 
   /**
    * 메시지의 중요 표시를 토글합니다.
-   * 
+   *
    * @param messageId 메시지 ID
    * @param isStarred 중요 표시 여부
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * // 메시지에 중요 표시 추가
    * await mailApiService.toggleStar('message-uuid', true)
-   * 
+   *
    * // 메시지의 중요 표시 제거
    * await mailApiService.toggleStar('message-uuid', false)
    * ```
@@ -306,35 +306,35 @@ class MailApiService {
   async toggleStar(messageId: string, isStarred: boolean): Promise<void> {
     // operations['toggleStar']와 일치하는 파라미터 사용
     return TypedApiClient.patch<void>(`/messages/${messageId}/star`, undefined, {
-      params: { isStarred }
+      params: { isStarred },
     })
   }
 
   /**
    * 메시지를 다른 메일박스로 이동합니다.
-   * 
+   *
    * @param messageId 메시지 ID
    * @param targetMailboxId 대상 메일박스 ID
    * @returns Promise<void>
    */
   async moveMessage(messageId: string, targetMailboxId: string): Promise<void> {
     return TypedApiClient.patch<void>(`/messages/${messageId}/move`, undefined, {
-      params: { targetMailboxId }
+      params: { targetMailboxId },
     })
   }
 
   /**
    * 메시지를 삭제합니다.
-   * 
+   *
    * @param messageId 메시지 ID
    * @param options 삭제 옵션
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * // 휴지통으로 이동 (소프트 삭제)
    * await mailApiService.deleteMessage('message-uuid')
-   * 
+   *
    * // 영구 삭제
    * await mailApiService.deleteMessage('message-uuid', { permanent: true })
    * ```
@@ -342,7 +342,7 @@ class MailApiService {
   async deleteMessage(messageId: string, options: DeleteMessageOptions = {}): Promise<void> {
     // operations['deleteMessage']와 일치하는 파라미터 사용
     return TypedApiClient.delete(`/messages/${messageId}`, {
-      params: { permanent: options.permanent || false }
+      params: { permanent: options.permanent || false },
     })
   }
 
@@ -351,11 +351,11 @@ class MailApiService {
   /**
    * 메시지를 검색합니다.
    * 제목, 본문, 발신자 등에서 키워드를 검색합니다.
-   * 
+   *
    * @param keyword 검색 키워드
    * @param params 페이지네이션 파라미터
    * @returns Promise<PageResponse<MessageDto>> 검색된 메시지 목록
-   * 
+   *
    * @example
    * ```typescript
    * const results = await mailApiService.searchMessages('프로젝트', {
@@ -368,13 +368,13 @@ class MailApiService {
   async searchMessages(keyword: string, params?: PageRequest): Promise<PageResponse<MessageDto>> {
     const searchParams: SearchParams = { keyword, ...params }
     return TypedApiClient.getPage<MessageDto>('/messages/search', {
-      params: searchParams
+      params: searchParams,
     })
   }
 
   /**
    * 읽지 않은 메시지 목록을 조회합니다.
-   * 
+   *
    * @param params 페이지네이션 파라미터
    * @returns Promise<PageResponse<MessageDto>> 읽지 않은 메시지 목록
    */
@@ -384,7 +384,7 @@ class MailApiService {
 
   /**
    * 중요 표시된 메시지 목록을 조회합니다.
-   * 
+   *
    * @param params 페이지네이션 파라미터
    * @returns Promise<PageResponse<MessageDto>> 중요 표시된 메시지 목록
    */
@@ -394,7 +394,7 @@ class MailApiService {
 
   /**
    * 첨부파일이 있는 메시지 목록을 조회합니다.
-   * 
+   *
    * @param params 페이지네이션 파라미터
    * @returns Promise<PageResponse<MessageDto>> 첨부파일이 있는 메시지 목록
    */
@@ -407,9 +407,9 @@ class MailApiService {
   /**
    * 읽지 않은 메시지 개수를 조회합니다.
    * 대시보드나 메뉴에서 안읽음 수를 표시할 때 사용합니다.
-   * 
+   *
    * @returns Promise<number> 읽지 않은 메시지 개수
-   * 
+   *
    * @example
    * ```typescript
    * const unreadCount = await mailApiService.getUnreadCount()
@@ -425,7 +425,7 @@ class MailApiService {
 
   /**
    * 메시지가 읽지 않은 상태인지 확인합니다.
-   * 
+   *
    * @param message 메시지 객체
    * @returns boolean 읽지 않은 상태 여부
    */
@@ -435,7 +435,7 @@ class MailApiService {
 
   /**
    * 메시지가 중요 표시되어 있는지 확인합니다.
-   * 
+   *
    * @param message 메시지 객체
    * @returns boolean 중요 표시 여부
    */
@@ -445,7 +445,7 @@ class MailApiService {
 
   /**
    * 메시지에 첨부파일이 있는지 확인합니다.
-   * 
+   *
    * @param message 메시지 객체
    * @returns boolean 첨부파일 존재 여부
    */
@@ -455,7 +455,7 @@ class MailApiService {
 
   /**
    * 메시지의 크기를 사람이 읽기 쉬운 형태로 포맷합니다.
-   * 
+   *
    * @param sizeBytes 바이트 크기
    * @returns string 포맷된 크기 (예: "1.2 MB")
    */
