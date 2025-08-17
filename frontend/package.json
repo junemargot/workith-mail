@@ -19,8 +19,7 @@
     "generate:api": "pnpm run generate:types && pnpm run generate:client",
     "generate:api:file": "openapi-typescript ./openapi.json -o src/types/generated/schema.ts --enum --date-type=string && openapi-typescript-codegen --input ./openapi.json --output src/types/generated --client axios",
     "update:openapi": "curl -s http://localhost:8082/api-docs > openapi.json && echo 'OpenAPI 스펙 파일 업데이트 완료: openapi.json'",
-    "dev:generate": "pnpm run update:openapi && pnpm run generate:api:file",
-    "prepare": "husky"
+    "dev:generate": "pnpm run update:openapi && pnpm run generate:api:file"
   },
   "dependencies": {
     "@headlessui/react": "^2.1.2",
