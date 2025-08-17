@@ -31,10 +31,10 @@ ENV SPRING_PROFILES_ACTIVE=dev
 ENV JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC"
 
 # 애플리케이션 사용자 생성 (보안 강화)
-# Debian/Ubuntu 기반 이미지용 명령어 사용
-# GID/UID가 이미 존재할 수 있으므로 -f 옵션 사용
-RUN groupadd -f -g 1000 workith && \
-    useradd -u 1000 -g workith -m -s /bin/bash workith || true
+# eclipse-temurin 이미지는 이미 UID/GID 1000을 ubuntu 사용자가 사용 중
+# 따라서 1001을 사용하여 충돌 방지
+RUN groupadd -g 1001 workith && \
+    useradd -u 1001 -g workith -m -s /bin/bash workith
 
 # 작업 디렉토리 설정
 WORKDIR /app
