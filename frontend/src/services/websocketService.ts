@@ -18,8 +18,14 @@ export class WebSocketService {
   }
 
   private setupClient() {
+    const hostname = window.location.hostname
+    const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:'
+    const wsUrl = hostname === 'localhost' 
+      ? 'http://localhost:8082/ws'
+      : `${protocol}//${hostname}/ws`
+    
     this.client = new Client({
-      webSocketFactory: () => new SockJS('http://localhost:8082/ws'),
+      webSocketFactory: () => new SockJS(wsUrl),
       connectHeaders: {},
       debug: (str) => {
         console.log('WebSocket Debug:', str)

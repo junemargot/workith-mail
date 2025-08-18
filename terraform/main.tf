@@ -74,12 +74,12 @@ module "security_groups" {
   allowed_ssh_cidrs = var.allowed_ssh_cidrs
 }
 
-# ECR 컨테이너 레지스트리 모듈 호출
-module "ecr" {
-  source = "./modules/ecr"
-  
-  environment = var.environment
-}
+# ECR 컨테이너 레지스트리 모듈 호출 - 밑에 이미 선언됨
+# module "ecr" {
+#   source = "./modules/ecr"
+#
+#   environment = var.environment
+# }
 
 # EC2 인스턴스 모듈 호출
 module "ec2" {

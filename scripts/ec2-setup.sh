@@ -61,10 +61,10 @@ else
 fi
 
 # 6. docker-compose.aws.yml 파일 생성
-echo "6. Creating docker-compose.aws.yml..."
+echo "6. Creating docker-compose.aws-dev.yml..."
 cd /opt/workith-mail
 
-cat > docker-compose.aws.yml << 'EOF'
+cat > docker-compose.aws-dev.yml << 'EOF'
 version: '3.8'
 
 services:

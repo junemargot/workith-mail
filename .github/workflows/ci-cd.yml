@@ -351,8 +351,8 @@ jobs:
             --parameters 'commands=[
               "cd /opt/workith-mail",
               "git pull origin develop",
-              "docker-compose -f docker-compose.aws.yml pull",
-              "docker-compose -f docker-compose.aws.yml up -d",
+              "docker-compose -f docker-compose.aws-dev.yml pull",
+              "docker-compose -f docker-compose.aws-dev.yml up -d",
               "docker system prune -f"
             ]' \
             --output text

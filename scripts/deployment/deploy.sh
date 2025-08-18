@@ -12,7 +12,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # 기본 설정
 DEFAULT_ENVIRONMENT="dev"
 DEFAULT_BRANCH="develop"
-DEFAULT_COMPOSE_FILE="docker-compose.aws.yml"
+DEFAULT_COMPOSE_FILE="docker-compose.aws-dev.yml"
 
 # 색상 코드
 RED='\033[0;31m'
@@ -55,7 +55,7 @@ Workith Mail 배포 스크립트
 옵션:
     -e, --env ENVIRONMENT      배포 환경 (dev, staging, prod) [기본값: dev]
     -b, --branch BRANCH        Git 브랜치 [기본값: develop]
-    -f, --file COMPOSE_FILE    Docker Compose 파일 [기본값: docker-compose.aws.yml]
+    -f, --file COMPOSE_FILE    Docker Compose 파일 [기본값: docker-compose.aws-dev.yml]
     -s, --skip-build          빌드 건너뛰기
     -q, --quiet               조용한 모드 (최소한의 출력)
     -h, --help                이 도움말 표시

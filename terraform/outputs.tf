@@ -92,10 +92,10 @@ output "docker_commands" {
   value = {
     clone_repository = "git clone https://github.com/workith/workith-mail.git"
     navigate_to_dir  = "cd workith-mail"
-    start_services   = "docker-compose -f docker-compose.aws.yml up -d"
-    check_status     = "docker-compose -f docker-compose.aws.yml ps"
-    view_logs        = "docker-compose -f docker-compose.aws.yml logs -f"
-    stop_services    = "docker-compose -f docker-compose.aws.yml down"
+    start_services   = "docker-compose -f docker-compose.aws-dev.yml up -d"
+    check_status     = "docker-compose -f docker-compose.aws-dev.yml ps"
+    view_logs        = "docker-compose -f docker-compose.aws-dev.yml logs -f"
+    stop_services    = "docker-compose -f docker-compose.aws-dev.yml down"
   }
 }
 

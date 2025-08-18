@@ -137,7 +137,7 @@ fi
 if [ "$NGINX_RUNNING" = true ]; then
     log "nginx 컨테이너를 재시작합니다..."
     cd /opt/workith-mail
-    docker-compose -f docker-compose.aws.yml up -d nginx
+    docker-compose -f docker-compose.aws-dev.yml up -d nginx
     
     # nginx 설정 테스트 및 리로드
     sleep 10

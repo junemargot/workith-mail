@@ -196,16 +196,22 @@ export const useAuthStore = create<AuthStore>()(
           const errorMessage = extractErrorMessage(error)
           if (errorMessage.includes('인증이 필요합니다')) {
             console.log('[checkAuthStatus] 401 error, clearing auth')
+            set({
+              user: null,
+              token: null,
+              refreshToken: null,
+              isAuthenticated: false,
+              isLoading: false,
+              error: null,
+            })
+          } else {
+            // 다른 에러의 경우 토큰은 유지하고 로딩만 false로
+            console.log('[checkAuthStatus] Non-401 error, keeping tokens')
+            set({
+              isLoading: false,
+              error: errorMessage,
+            })
           }
-
-          set({
-            user: null,
-            token: null,
-            refreshToken: null,
-            isAuthenticated: false,
-            isLoading: false,
-            error: null,
-          })
         }
       },
 

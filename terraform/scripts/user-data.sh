@@ -255,15 +255,15 @@ if ! systemctl is-active --quiet docker; then
 fi
 
 # Docker Compose 파일 존재 확인
-if [ -f "/opt/workith-mail/docker-compose.aws.yml" ]; then
+if [ -f "/opt/workith-mail/docker-compose.aws-dev.yml" ]; then
     cd /opt/workith-mail
     
     # 중지된 컨테이너 확인 및 재시작
-    STOPPED_CONTAINERS=$(docker-compose -f docker-compose.aws.yml ps -q --filter "status=exited")
+    STOPPED_CONTAINERS=$(docker-compose -f docker-compose.aws-dev.yml ps -q --filter "status=exited")
     
     if [ ! -z "$STOPPED_CONTAINERS" ]; then
         log "WARNING: Found stopped containers. Attempting to restart..."
-        docker-compose -f docker-compose.aws.yml up -d
+        docker-compose -f docker-compose.aws-dev.yml up -d
         log "INFO: Containers restarted"
     fi
     
@@ -324,7 +324,7 @@ cat > /etc/motd << 'EOF'
 
 유용한 명령어:
 - 애플리케이션 로그: sudo tail -f /opt/workith-mail/logs/*.log
-- Docker 상태 확인: docker-compose -f /opt/workith-mail/docker-compose.aws.yml ps
+- Docker 상태 확인: docker-compose -f /opt/workith-mail/docker-compose.aws-dev.yml ps
 - 시스템 모니터링: htop
 - 헬스 체크: /opt/workith-mail/scripts/health-check.sh
 

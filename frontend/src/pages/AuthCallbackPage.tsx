@@ -42,16 +42,20 @@ export default function AuthCallbackPage() {
         console.log('[AuthCallback] Setting auth tokens')
         setAuthTokens(accessToken, refreshToken)
 
-        // 사용자 정보 가져오기
-        console.log('[AuthCallback] Checking auth status')
-        await checkAuthStatus()
-
         // 성공 메시지 표시
         toast.success('로그인되었습니다!')
 
-        // 대시보드로 리다이렉트
+        // 대시보드로 리다이렉트 (사용자 정보는 대시보드에서 가져옴)
         console.log('[AuthCallback] Redirecting to dashboard')
         navigate('/dashboard', { replace: true })
+        
+        // 백그라운드에서 사용자 정보 가져오기 (옵션)
+        setTimeout(() => {
+          console.log('[AuthCallback] Fetching user info in background')
+          checkAuthStatus().catch(err => {
+            console.error('[AuthCallback] Background auth check failed:', err)
+          })
+        }, 500)
 
       } catch (error) {
         console.error('[AuthCallback] Error processing callback:', error)

@@ -361,3 +361,6 @@ Base URL: `http://localhost:8080/api/v1`
 - MinIO intelligent tiering and advanced features
 
 - shell 명령어를 실행할때는 항상 현재 경로 확인 뒤 실행
+- nginx 설정이 변경되면 항상 @nginx/ 밑의 코드에도 적용
+- dev/prod 환경에서는 항상 ssl 적용
+- @docker-compose.aws*.yml 변경이 있을때는 로컬에도 적용
