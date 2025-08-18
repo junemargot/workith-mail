@@ -200,20 +200,7 @@ module "ses" {
 module "ecr" {
   source = "./modules/ecr"
   
-  project_name = var.project_name
   environment  = var.environment
-  
-  # 이미지 관리 설정
-  image_tag_mutability    = "MUTABLE"
-  scan_on_push           = true
-  image_retention_count  = 10
-  untagged_retention_days = 7
-  
-  # EC2 인스턴스와 현재 AWS 계정이 접근 가능하도록 설정
-  allowed_principals = [
-    "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root",
-    module.ec2.iam_role_arn
-  ]
 }
 
 # Lambda 함수 모듈 호출
