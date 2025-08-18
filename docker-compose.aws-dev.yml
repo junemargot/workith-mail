@@ -111,14 +111,14 @@ services:
     container_name: workith-mail-backend
     environment:
       # 스프링 프로파일 설정
-      SPRING_PROFILES_ACTIVE: dev
+      SPRING_PROFILES_ACTIVE: aws-dev
       # 데이터베이스 연결 정보
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mail_db
       SPRING_DATASOURCE_USERNAME: mail_user
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       # Redis 연결 정보
-      SPRING_REDIS_HOST: redis
-      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
       # MinIO 연결 정보
       MINIO_URL: http://minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
