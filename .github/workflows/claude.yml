@@ -57,7 +57,11 @@ jobs:
           #   Follow our coding standards
           #   Ensure all new code has tests
           #   Use TypeScript for new files
-          
+          custom_instructions: |
+            Always think in English, speak in Korean
+            Follow the CLAUDE.md guidelines in this repository
+            Use Korean strings as i18n keys with English translations
+            Always run pnpm-based commands instead of npm
           # Optional: Custom environment variables for Claude
           # claude_env: |
           #   NODE_ENV: test
