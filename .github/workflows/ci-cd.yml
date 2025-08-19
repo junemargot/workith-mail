@@ -215,78 +215,28 @@ jobs:
           name: frontend-build
           path: frontend/dist/
 
-  # Docker 빌드 승인 대기
-  approve-docker-build:
-    name: 'Docker 빌드 승인 대기'
+  # 빌드 완료 알림
+  build-complete:
+    name: '빌드 및 테스트 완료'
     runs-on: ubuntu-latest
     needs: [backend-build, frontend-build]
-    if: |
-      always() && 
-      (needs.backend-build.result == 'success' || needs.frontend-build.result == 'success')
-    environment: docker-build-approval  # 수동 승인을 위한 environment
+    if: always() && (needs.backend-build.result == 'success' || needs.frontend-build.result == 'success')
     
     steps:
-      - name: '승인 완료'
+      - name: '빌드 결과 요약'
         run: |
-          echo "✅ Docker 이미지 빌드가 승인되었습니다."
-          echo "🔨 이미지 빌드를 시작합니다..."
-
-  # Docker 이미지 빌드 및 푸시
-  docker-build:
-    name: 'Docker 이미지 빌드'
-    runs-on: ubuntu-latest
-    needs: [approve-docker-build]
-    if: needs.approve-docker-build.result == 'success'
-    
-    steps:
-      - name: 'Checkout 코드'
-        uses: actions/checkout@v4
-
-      - name: 'Docker Buildx 설정'
-        uses: docker/setup-buildx-action@v3
-
-      - name: 'AWS 자격 증명 설정'
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: 'ECR 로그인'
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: '이미지 태그 생성'
-        id: meta
-        run: |
-          echo "BACKEND_TAG=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:${{ github.sha }}" >> $GITHUB_OUTPUT
-          echo "FRONTEND_TAG=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:${{ github.sha }}" >> $GITHUB_OUTPUT
-
-      - name: 'Backend Docker 이미지 빌드 및 푸시'
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          file: ./backend/Dockerfile
-          push: true
-          tags: |
-            ${{ steps.meta.outputs.BACKEND_TAG }}
-            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          platforms: linux/amd64,linux/arm64
-
-      - name: 'Frontend Docker 이미지 빌드 및 푸시'
-        uses: docker/build-push-action@v5
-        with:
-          context: ./frontend
-          file: ./frontend/Dockerfile
-          push: true
-          tags: |
-            ${{ steps.meta.outputs.FRONTEND_TAG }}
-            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          platforms: linux/amd64,linux/arm64
+          echo "### 🎉 빌드 및 테스트 완료" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| 컴포넌트 | 상태 |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Backend | ${{ needs.backend-build.result == 'success' && '✅ 성공' || needs.backend-build.result == 'skipped' && '⏭️ 건너뜀' || '❌ 실패' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Frontend | ${{ needs.frontend-build.result == 'success' && '✅ 성공' || needs.frontend-build.result == 'skipped' && '⏭️ 건너뜀' || '❌ 실패' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📦 다음 단계" >> $GITHUB_STEP_SUMMARY
+          echo "Docker 이미지 빌드 및 배포가 필요한 경우:" >> $GITHUB_STEP_SUMMARY
+          echo "1. Actions 탭에서 **'Docker Build & Deploy (Manual)'** 워크플로우 선택" >> $GITHUB_STEP_SUMMARY
+          echo "2. **'Run workflow'** 버튼 클릭" >> $GITHUB_STEP_SUMMARY
+          echo "3. 옵션 선택 후 실행" >> $GITHUB_STEP_SUMMARY
 
   # 보안 검사
   security-scan:
@@ -296,6 +246,7 @@ jobs:
     permissions:
       security-events: write  # SARIF 파일 업로드를 위한 권한
       contents: read
+      actions: read  # 워크플로우 실행 정보 읽기 권한
 
     steps:
       - name: 'Checkout 코드'
@@ -311,19 +262,29 @@ jobs:
 
       - name: '스캔 결과 업로드'
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        # fork가 아닌 경우에만 업로드 (fork에서는 security-events 권한 제한)
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
         with:
           sarif_file: 'trivy-results.sarif'
+      
+      - name: '스캔 결과 아티팩트 저장'
+        # fork에서도 결과를 볼 수 있도록 아티팩트로 저장
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-scan-results
+          path: trivy-results.sarif
 
-  # Dev 환경 배포
-  deploy-dev:
-    name: 'Dev 환경 배포'
+  # Dev 환경 자동 배포 (develop 브랜치 직접 푸시 시)
+  auto-deploy-dev:
+    name: 'Dev 환경 자동 배포'
     runs-on: ubuntu-latest
-    needs: [docker-build]
-    # develop 브랜치에 직접 푸시했거나 수동 배포일 때만 실행
+    needs: [backend-build, frontend-build]
+    # develop 브랜치에 직접 푸시했을 때만 자동 배포
     if: |
-      needs.docker-build.result == 'success' &&
-      (github.ref == 'refs/heads/develop' || github.event.inputs.deploy_environment == 'dev')
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      (needs.backend-build.result == 'success' || needs.frontend-build.result == 'success')
     environment: dev
     
     steps:
@@ -365,33 +326,35 @@ jobs:
           aws ec2 start-instances --instance-ids ${{ steps.instance-check.outputs.instance_id }}
           aws ec2 wait instance-running --instance-ids ${{ steps.instance-check.outputs.instance_id }}
 
-      - name: '배포 스크립트 실행'
+      - name: '코드 동기화'
         run: |
-          # EC2 인스턴스에 배포 명령 전송
+          # EC2 인스턴스에 최신 코드만 동기화 (Docker 이미지는 수동 빌드 필요)
           aws ssm send-command \
             --instance-ids ${{ steps.instance-check.outputs.instance_id }} \
             --document-name "AWS-RunShellScript" \
             --parameters 'commands=[
               "cd /opt/workith-mail",
               "git pull origin develop",
-              "docker-compose -f docker-compose.aws-dev.yml pull",
-              "docker-compose -f docker-compose.aws-dev.yml up -d",
-              "docker system prune -f"
+              "echo \"⚠️ 코드만 업데이트됨. Docker 이미지 업데이트는 수동 빌드 필요\""
             ]' \
             --output text
 
       - name: '배포 완료 알림'
         if: success()
         run: |
-          echo "✅ Dev 환경 배포가 완료되었습니다."
+          echo "✅ Dev 환경 코드 동기화가 완료되었습니다."
+          echo "⚠️ Docker 이미지 업데이트가 필요한 경우 'Docker Build & Deploy (Manual)' 워크플로우를 실행하세요."
           echo "🌐 URL: https://dev.workith.com"
 
-  # 운영 환경 배포 (수동 승인 필요)
-  deploy-prod:
-    name: '운영 환경 배포'
+  # 운영 환경 배포 알림 (main 브랜치)
+  prod-deploy-notify:
+    name: '운영 배포 준비 알림'
     runs-on: ubuntu-latest
-    needs: [docker-build]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [backend-build, frontend-build]
+    if: |
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      (needs.backend-build.result == 'success' || needs.frontend-build.result == 'success')
     environment: prod
     
     steps:
@@ -400,17 +363,22 @@ jobs:
 
       - name: '운영 배포 알림'
         run: |
-          echo "🚀 운영 환경 배포 준비 완료"
-          echo "📋 수동 승인 후 배포가 진행됩니다."
+          echo "### 🚀 운영 환경 배포 준비 완료" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Main 브랜치의 빌드 및 테스트가 성공적으로 완료되었습니다." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📦 운영 배포 방법" >> $GITHUB_STEP_SUMMARY
+          echo "1. Actions 탭에서 **'Docker Build & Deploy (Manual)'** 워크플로우 선택" >> $GITHUB_STEP_SUMMARY
+          echo "2. **'Run workflow'** 버튼 클릭" >> $GITHUB_STEP_SUMMARY
+          echo "3. Environment로 **'prod'** 선택" >> $GITHUB_STEP_SUMMARY
+          echo "4. 필요한 옵션 선택 후 실행" >> $GITHUB_STEP_SUMMARY
 
-  # 알림
-  notify:
-    name: '배포 상태 알림'
+  # 최종 상태 알림
+  final-status:
+    name: '최종 상태'
     runs-on: ubuntu-latest
-    needs: [deploy-dev, deploy-prod]
-    if: |
-      always() &&
-      (needs.deploy-dev.result != 'skipped' || needs.deploy-prod.result != 'skipped')
+    needs: [build-complete, security-scan, auto-deploy-dev, prod-deploy-notify]
+    if: always()
     
     steps:
       - name: '슬랙 알림 (성공)'
