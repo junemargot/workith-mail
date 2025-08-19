@@ -243,37 +243,109 @@ jobs:
     name: '보안 스캔'
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
-    permissions:
-      security-events: write  # SARIF 파일 업로드를 위한 권한
-      contents: read
-      actions: read  # 워크플로우 실행 정보 읽기 권한
-
+    
     steps:
       - name: 'Checkout 코드'
         uses: actions/checkout@v4
 
-      - name: 'Trivy 취약점 스캔'
+      - name: 'Trivy 취약점 스캔 (테이블 형식)'
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: '.'
-          format: 'sarif'
-          output: 'trivy-results.sarif'
+          format: 'table'
+          exit-code: '0'  # 취약점이 발견되어도 실패하지 않음
+          severity: 'CRITICAL,HIGH,MEDIUM'  # 표시할 심각도 레벨
+          output: 'trivy-results.txt'
 
-      - name: '스캔 결과 업로드'
-        uses: github/codeql-action/upload-sarif@v3
-        # fork가 아닌 경우에만 업로드 (fork에서는 security-events 권한 제한)
-        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+      - name: 'Trivy 취약점 스캔 (JSON 형식)'
+        if: always()
+        uses: aquasecurity/trivy-action@master
         with:
-          sarif_file: 'trivy-results.sarif'
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'json'
+          exit-code: '0'
+          output: 'trivy-results.json'
+
+      - name: '스캔 결과 요약'
+        if: always()
+        run: |
+          echo "### 🔒 보안 스캔 결과" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f trivy-results.txt ]; then
+            echo "#### 취약점 요약" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            head -n 50 trivy-results.txt >> $GITHUB_STEP_SUMMARY || echo "결과 없음" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "전체 결과는 아티팩트에서 확인하세요." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "스캔 결과를 찾을 수 없습니다." >> $GITHUB_STEP_SUMMARY
+          fi
       
       - name: '스캔 결과 아티팩트 저장'
-        # fork에서도 결과를 볼 수 있도록 아티팩트로 저장
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: trivy-scan-results
-          path: trivy-results.sarif
+          path: |
+            trivy-results.txt
+            trivy-results.json
+      
+      - name: 'PR 코멘트 작성'
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let comment = '## 🔒 보안 스캔 결과\n\n';
+            
+            try {
+              const results = fs.readFileSync('trivy-results.txt', 'utf8');
+              const lines = results.split('\n').slice(0, 30);
+              
+              comment += '```\n';
+              comment += lines.join('\n');
+              comment += '\n```\n\n';
+              
+              if (results.split('\n').length > 30) {
+                comment += '> 결과가 잘렸습니다. 전체 결과는 Actions 아티팩트에서 확인하세요.\n';
+              }
+            } catch (error) {
+              comment += '스캔 결과를 읽을 수 없습니다.\n';
+            }
+            
+            // 기존 코멘트 찾기
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('🔒 보안 스캔 결과')
+            );
+            
+            if (botComment) {
+              // 기존 코멘트 업데이트
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: comment
+              });
+            } else {
+              // 새 코멘트 생성
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment
+              });
+            }
 
   # Dev 환경 자동 배포 (develop 브랜치 직접 푸시 시)
   auto-deploy-dev:
