@@ -161,11 +161,11 @@ export const useMailStore = create<MailStore>((set, get) => ({
   // Actions
   fetchMailboxes: async () => {
     console.log('[MailStore] fetchMailboxes called')
-    console.log('[MailStore] fetchMailboxes called')
     set({ isLoading: true, error: null })
 
     try {
-      const mailboxesData = await api.mail.getMailboxes()
+      const mailboxesData = await typedApi.mail.getMailboxes()
+      console.log('[MailStore] Mailboxes fetched:', mailboxesData.length)
       // MailboxDto를 Mailbox로 변환
       const mailboxes: Mailbox[] = mailboxesData.map((mailbox: MailboxDto) => ({
         id: mailbox.id,
