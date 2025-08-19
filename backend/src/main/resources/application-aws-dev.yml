@@ -1,4 +1,4 @@
-# Workith Mail - AWS Dev 환경 설정
+# Workith Mail - AWS Dev 환경에서 현재 사용되는 설정
 # 단일 EC2 인스턴스 기반 개발 환경 최적화
 
 spring:

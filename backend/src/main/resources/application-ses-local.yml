@@ -1,0 +1,161 @@
+# Workith Mail - 로컬 DB + AWS SES 설정 예시
+# 로컬 데이터베이스와 AWS SES를 사용하는 개발 환경
+
+spring:
+  config:
+    activate:
+      on-profile: ses-local
+
+  # 로컬 데이터베이스 설정
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mail_db
+    username: mail_user
+    password: mail_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      pool-name: "WorkithMailLocalHikariCP"
+
+  # JPA 설정
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  # 로컬 Redis 설정
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: mail_redis_password
+      timeout: 3000ms
+      jedis:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+
+  # OAuth2 설정
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:your-google-client-secret}
+            scope:
+              - email
+              - profile
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+  # Flyway 설정
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # 파일 업로드 설정
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+      enabled: true
+
+# 서버 설정
+server:
+  port: 8082
+
+# 메일 설정 - AWS SES 사용
+mail:
+  provider: ses
+  default-from-email: joonsung.um@gmail.com
+  default-from-name: "Workith Mail System"
+  async-enabled: true
+  retry:
+    enabled: true
+    max-attempts: 3
+    delay: 1000
+  
+  # AWS SES 설정
+  ses:
+    region: ap-northeast-2
+    from-email: joonsung.um@gmail.com
+    from-name: "Workith Mail"
+    max-retries: 3
+    configuration-set: ""
+    # AWS 자격 증명은 환경 변수 또는 IAM role 사용
+    # AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY 환경 변수 필요
+
+# MinIO 설정 (로컬)
+minio:
+  endpoint: http://localhost:9000
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  bucket-name: workith-mail-attachments
+  secure: false
+  auto-create-bucket: true
+
+# 로깅 설정
+logging:
+  level:
+    root: INFO
+    com.workith.mail: DEBUG
+    com.workith.mail.service.EmailService: DEBUG
+    com.workith.mail.service.SesEmailService: DEBUG
+    com.workith.mail.service.MessageService: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# JWT 설정
+jwt:
+  secret-key: ${JWT_SECRET_KEY:ThisIsAVeryLongSecretKeyForJWTTokenGenerationAndValidation123456789}
+  access-token-validity: 3600000      # 1시간
+  refresh-token-validity: 604800000   # 7일
+
+# CORS 설정
+cors:
+  allowed-origins:
+    - http://localhost:3001
+    - http://localhost:3000
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - OPTIONS
+  allowed-headers:
+    - "*"
+  exposed-headers:
+    - Authorization
+    - Content-Disposition
+  allow-credentials: true
+  max-age: 3600
+
+# Mock 인증 설정 (개발용)
+auth:
+  mock:
+    enabled: true
+    user:
+      email: test@workith.com
+      name: Test User
+      provider: mock
