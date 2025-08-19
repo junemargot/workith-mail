@@ -1,4 +1,4 @@
-# GitHub Environment 설정 가이드
+# GitHub Environment 설정 가이드 (유료 플랜용)
 
 ## Docker 빌드 수동 승인 환경 설정
 
