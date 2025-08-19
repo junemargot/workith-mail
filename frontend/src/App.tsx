@@ -4,13 +4,12 @@ import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 // Components
 import LoadingSpinner from './components/ui/LoadingSpinner'
+// Pages
 import AuthCallbackPage from './pages/AuthCallbackPage'
 import ComposePage from './pages/ComposePage'
 import DashboardPage from './pages/DashboardPage'
 import FiltersPage from './pages/FiltersPage'
-// Pages
 import LoginPage from './pages/LoginPage'
-import AuthCallbackPage from './pages/AuthCallbackPage'
 import MailboxPage from './pages/MailboxPage'
 import MessageDetailPage from './pages/MessageDetailPage'
 import NotificationsPage from './pages/NotificationsPage'
