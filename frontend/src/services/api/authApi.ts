@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 인증 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 인증 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - Google OAuth2.0 로그인
  * - 개발용 Mock 로그인
@@ -43,7 +43,7 @@ class AuthApiService {
   initiateGoogleLogin(): void {
     // 환경에 따라 적절한 OAuth URL 설정
     const hostname = window.location.hostname
-    
+
     if (hostname === 'localhost') {
       // 로컬 개발 환경 - 백엔드로 직접 연결
       window.location.href = 'http://localhost:8082/api/v1/oauth2/authorization/google'
@@ -57,7 +57,7 @@ class AuthApiService {
   /**
    * 개발용 목 로그인을 수행합니다.
    * 실제 OAuth2 없이 테스트용 사용자로 로그인할 수 있습니다.
-   * 
+   *
    * @param loginData 로그인 정보
    * @returns Promise<TokenInfo> JWT 토큰 정보
    */
@@ -68,7 +68,7 @@ class AuthApiService {
   /**
    * 현재 사용자의 로그아웃을 수행합니다.
    * 서버에서 세션을 무효화하고 토큰을 폐기합니다.
-   * 
+   *
    * @returns Promise<void>
    */
   async logout(): Promise<void> {
@@ -79,7 +79,7 @@ class AuthApiService {
   /**
    * 리프레시 토큰을 사용하여 새로운 액세스 토큰을 발급받습니다.
    * 액세스 토큰이 만료되었을 때 자동으로 호출됩니다.
-   * 
+   *
    * @param refreshToken 리프레시 토큰
    * @returns Promise<TokenInfo> 새로운 JWT 토큰 정보
    */
@@ -91,9 +91,9 @@ class AuthApiService {
   /**
    * 현재 인증된 사용자의 정보를 조회합니다.
    * JWT 토큰을 통해 사용자 정보를 반환합니다.
-   * 
+   *
    * @returns Promise<UserDto> 현재 사용자 정보
-   * 
+   *
    * @example
    * ```typescript
    * const user = await authApiService.getCurrentUser()
@@ -108,7 +108,7 @@ class AuthApiService {
   /**
    * 현재 사용자 정보를 조회합니다. (getCurrentUser의 별칭)
    * Zustand store에서 사용하기 위한 편의 메서드입니다.
-   * 
+   *
    * @returns Promise<UserDto> 현재 사용자 정보
    */
   async getMe(): Promise<UserDto> {
@@ -118,14 +118,14 @@ class AuthApiService {
   /**
    * 사용자의 인증 상태를 확인합니다.
    * 토큰의 유효성을 검증하고 사용자 정보를 반환합니다.
-   * 
+   *
    * @returns Promise<boolean> 인증 상태 (true: 인증됨, false: 인증되지 않음)
    */
   async checkAuthStatus(): Promise<boolean> {
     try {
       await this.getCurrentUser()
       return true
-    } catch (error) {
+    } catch (_error) {
       // 401, 403 등의 에러는 인증되지 않음을 의미
       return false
     }
@@ -134,7 +134,7 @@ class AuthApiService {
   /**
    * 토큰의 만료 시간을 확인합니다.
    * JWT 토큰을 디코딩하여 만료 시간을 반환합니다.
-   * 
+   *
    * @param token JWT 액세스 토큰
    * @returns number | null 만료 시간 (Unix timestamp) 또는 null (유효하지 않은 토큰)
    */
@@ -152,7 +152,7 @@ class AuthApiService {
   /**
    * 토큰이 만료되었는지 확인합니다.
    * 현재 시간과 토큰의 만료 시간을 비교합니다.
-   * 
+   *
    * @param token JWT 액세스 토큰
    * @param bufferTimeMs 만료 전 미리 갱신할 시간 (밀리초, 기본값: 5분)
    * @returns boolean 만료 여부 (true: 만료됨, false: 유효함)
@@ -162,15 +162,15 @@ class AuthApiService {
     if (!expirationTime) {
       return true // 만료 시간을 읽을 수 없으면 만료된 것으로 간주
     }
-    
+
     const currentTime = Date.now()
-    return currentTime >= (expirationTime - bufferTimeMs)
+    return currentTime >= expirationTime - bufferTimeMs
   }
 
   /**
    * 토큰에서 사용자 ID를 추출합니다.
    * JWT 토큰의 payload에서 사용자 식별 정보를 반환합니다.
-   * 
+   *
    * @param token JWT 액세스 토큰
    * @returns string | null 사용자 ID 또는 null (유효하지 않은 토큰)
    */

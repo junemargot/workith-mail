@@ -1,5 +1,5 @@
 import type { Notification, UnreadCount } from '../types/notification'
-import { apiClient } from './api'
+import { apiClient } from './apiClient'
 
 interface PaginatedResponse<T> {
   content: T[]

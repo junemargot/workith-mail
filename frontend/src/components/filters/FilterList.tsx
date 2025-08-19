@@ -128,10 +128,10 @@ const FilterList: React.FC<FilterListProps> = ({
 
   if (filters.length === 0) {
     return (
-      <div className="text-center py-12">
+      <div className="py-12 text-center">
         <Power className="mx-auto h-12 w-12 text-gray-400" />
-        <h3 className="mt-2 text-sm font-medium text-gray-900">필터가 없습니다</h3>
-        <p className="mt-1 text-sm text-gray-500">새 필터를 만들어 메일을 자동으로 분류해보세요.</p>
+        <h3 className="mt-2 font-medium text-gray-900 text-sm">필터가 없습니다</h3>
+        <p className="mt-1 text-gray-500 text-sm">새 필터를 만들어 메일을 자동으로 분류해보세요.</p>
       </div>
     )
   }
@@ -140,9 +140,9 @@ const FilterList: React.FC<FilterListProps> = ({
   const someSelected = selectedFilters.length > 0 && selectedFilters.length < filters.length
 
   return (
-    <div className="bg-white shadow rounded-lg">
+    <div className="rounded-lg bg-white shadow">
       {/* 헤더 */}
-      <div className="px-4 py-3 border-b border-gray-200 sm:px-6">
+      <div className="border-gray-200 border-b px-4 py-3 sm:px-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <input
@@ -152,13 +152,13 @@ const FilterList: React.FC<FilterListProps> = ({
                 if (input) input.indeterminate = someSelected
               }}
               onChange={(e) => handleSelectAll(e.target.checked)}
-              className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <span className="ml-3 text-sm font-medium text-gray-900">
+            <span className="ml-3 font-medium text-gray-900 text-sm">
               필터 목록 ({filters.length}개)
             </span>
           </div>
-          <div className="text-sm text-gray-500">우선순위 순으로 정렬됨</div>
+          <div className="text-gray-500 text-sm">우선순위 순으로 정렬됨</div>
         </div>
       </div>
 
@@ -171,31 +171,27 @@ const FilterList: React.FC<FilterListProps> = ({
             onDragStart={(e) => handleDragStart(e, filter.id)}
             onDragOver={(e) => handleDragOver(e, filter.id)}
             onDrop={(e) => handleDrop(e, filter.id)}
-            className={`
-              relative px-4 py-4 sm:px-6 hover:bg-gray-50 transition-colors
-              ${draggedFilter === filter.id ? 'opacity-50' : ''}
-              ${dropTarget === filter.id ? 'bg-blue-50 border-blue-200' : ''}
+            className={`relative px-4 py-4 transition-colors hover:bg-gray-50 sm:px-6 ${draggedFilter === filter.id ? 'opacity-50' : ''}
+              ${dropTarget === filter.id ? 'border-blue-200 bg-blue-50' : ''}
             `}
           >
             <div className="flex items-center justify-between">
               {/* 왼쪽: 체크박스, 드래그 핸들, 필터 정보 */}
-              <div className="flex items-center space-x-3 flex-1 min-w-0">
+              <div className="flex min-w-0 flex-1 items-center space-x-3">
                 <input
                   type="checkbox"
                   checked={selectedFilters.includes(filter.id)}
                   onChange={(e) => handleSelectFilter(filter.id, e.target.checked)}
-                  className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                 />
 
-                <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
+                <GripVertical className="h-4 w-4 cursor-move text-gray-400" />
 
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center space-x-2">
                     {/* 필터 상태 표시 */}
                     <div
-                      className={`
-                      flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium
-                      ${
+                      className={`flex items-center space-x-1 rounded-full px-2 py-1 font-medium text-xs ${
                         filter.isActive
                           ? 'bg-green-100 text-green-800'
                           : 'bg-gray-100 text-gray-800'
@@ -211,21 +207,21 @@ const FilterList: React.FC<FilterListProps> = ({
                     </div>
 
                     {/* 우선순위 */}
-                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                    <span className="rounded bg-gray-100 px-2 py-1 text-gray-500 text-xs">
                       #{filter.priority}
                     </span>
 
                     {/* 필터명 */}
-                    <h3 className="text-sm font-medium text-gray-900 truncate">{filter.name}</h3>
+                    <h3 className="truncate font-medium text-gray-900 text-sm">{filter.name}</h3>
                   </div>
 
                   {/* 설명 */}
                   {filter.description && (
-                    <p className="mt-1 text-sm text-gray-500 truncate">{filter.description}</p>
+                    <p className="mt-1 truncate text-gray-500 text-sm">{filter.description}</p>
                   )}
 
                   {/* 조건 및 액션 개수, 통계 */}
-                  <div className="mt-2 flex items-center space-x-4 text-xs text-gray-500">
+                  <div className="mt-2 flex items-center space-x-4 text-gray-500 text-xs">
                     <span>조건 {filter.conditionCount}개</span>
                     <span>액션 {filter.actionCount}개</span>
                     {filter.stats && (
@@ -245,14 +241,14 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => handlePriorityChange(filter.id, 'up')}
                     disabled={index === 0}
-                    className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-1 text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ChevronUp className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => handlePriorityChange(filter.id, 'down')}
                     disabled={index === filters.length - 1}
-                    className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-1 text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ChevronDown className="h-4 w-4" />
                   </button>

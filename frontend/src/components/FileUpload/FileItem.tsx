@@ -26,7 +26,7 @@ import { formatFileSize, getFileIconType } from '../../types/attachment'
  */
 const getFileIcon = (filename: string, className?: string) => {
   const iconType = getFileIconType(filename)
-  const iconProps = { className: cn('w-5 h-5', className) }
+  const iconProps = { className: cn('h-5 w-5', className) }
 
   switch (iconType) {
     case 'image':
@@ -52,7 +52,7 @@ const getFileIcon = (filename: string, className?: string) => {
  * 업로드 상태에 따른 아이콘 반환
  */
 const getStatusIcon = (status: string, className?: string) => {
-  const iconProps = { className: cn('w-5 h-5', className) }
+  const iconProps = { className: cn('h-5 w-5', className) }
 
   switch (status) {
     case 'success':
@@ -63,7 +63,7 @@ const getStatusIcon = (status: string, className?: string) => {
       return (
         <div
           className={cn(
-            'w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin',
+            'h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent',
             className
           )}
         />
@@ -97,7 +97,7 @@ export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) =
 
   return (
     <div
-      className={cn('flex items-center gap-3 p-3 bg-gray-50 rounded-lg border transition-colors', {
+      className={cn('flex items-center gap-3 rounded-lg border bg-gray-50 p-3 transition-colors', {
         'border-green-200 bg-green-50': status === 'success',
         'border-red-200 bg-red-50': status === 'error',
         'border-blue-200 bg-blue-50': status === 'uploading',
@@ -108,60 +108,62 @@ export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) =
       <div className="flex-shrink-0">{getFileIcon(file.name)}</div>
 
       {/* 파일 정보 */}
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-gray-900 truncate" title={file.name}>
+          <p className="truncate font-medium text-gray-900 text-sm" title={file.name}>
             {file.name}
           </p>
-          <span className="text-xs text-gray-500 flex-shrink-0">{formatFileSize(file.size)}</span>
+          <span className="flex-shrink-0 text-gray-500 text-xs">{formatFileSize(file.size)}</span>
         </div>
 
         {/* 진행률 바 (업로드 중일 때만 표시) */}
         {status === 'uploading' && (
           <div className="mt-2">
             <div className="flex items-center gap-2">
-              <div className="flex-1 bg-gray-200 rounded-full h-2">
+              <div className="h-2 flex-1 rounded-full bg-gray-200">
                 <div
-                  className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                  className="h-2 rounded-full bg-blue-500 transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <span className="text-xs text-gray-600 font-medium">{progress}%</span>
+              <span className="font-medium text-gray-600 text-xs">{progress}%</span>
             </div>
           </div>
         )}
 
         {/* 에러 메시지 */}
-        {status === 'error' && error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        {status === 'error' && error && <p className="mt-1 text-red-600 text-xs">{error}</p>}
 
         {/* 성공 메시지 */}
-        {status === 'success' && <p className="mt-1 text-xs text-green-600">업로드 완료</p>}
+        {status === 'success' && <p className="mt-1 text-green-600 text-xs">업로드 완료</p>}
       </div>
 
       {/* 상태 아이콘 및 액션 버튼 */}
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex flex-shrink-0 items-center gap-2">
         {/* 상태 아이콘 */}
         {getStatusIcon(status)}
 
         {/* 재시도 버튼 (에러 상태일 때만 표시) */}
         {status === 'error' && onRetry && (
           <button
+            type="button"
             onClick={handleRetry}
-            className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
+            className="p-1 text-gray-400 transition-colors hover:text-blue-500"
             title="다시 시도"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="h-4 w-4" />
           </button>
         )}
 
         {/* 삭제 버튼 (업로드 중이 아닐 때만 표시) */}
         {status !== 'uploading' && (
           <button
+            type="button"
             onClick={handleRemove}
-            className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+            className="p-1 text-gray-400 transition-colors hover:text-red-500"
             title="제거"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         )}
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate, useParams } from 'react-router-dom'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import { typedApi } from '../services/typedApiClient'
+import api from '../services/api/index'
 import { useMailStore } from '../stores/mailStore'
 
 export default function MessageDetailPage() {
@@ -22,7 +22,7 @@ export default function MessageDetailPage() {
 
   if (isLoading || !selectedMessage) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex h-64 items-center justify-center">
         <LoadingSpinner />
       </div>
     )
@@ -41,7 +41,7 @@ export default function MessageDetailPage() {
     try {
       await toggleStar(selectedMessage.id)
       toast.success(selectedMessage.isStarred ? '별표 해제' : '별표 표시')
-    } catch (error) {
+    } catch (_error) {
       toast.error('별표 처리에 실패했습니다.')
     }
   }
@@ -52,7 +52,7 @@ export default function MessageDetailPage() {
         await deleteMessage(selectedMessage.id)
         toast.success('메일이 삭제되었습니다.')
         navigate(-1)
-      } catch (error) {
+      } catch (_error) {
         toast.error('삭제에 실패했습니다.')
       }
     }
@@ -62,7 +62,7 @@ export default function MessageDetailPage() {
     try {
       await markAsUnread(selectedMessage.id)
       toast.success('읽지 않음으로 표시')
-    } catch (error) {
+    } catch (_error) {
       toast.error('처리에 실패했습니다.')
     }
   }
@@ -72,14 +72,14 @@ export default function MessageDetailPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="mx-auto max-w-4xl p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <button
           onClick={() => navigate(-1)}
           className="flex items-center text-gray-600 hover:text-gray-900"
         >
-          <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="mr-1 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -94,7 +94,7 @@ export default function MessageDetailPage() {
           {/* Reply Button */}
           <button
             onClick={() => handleReply('reply')}
-            className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="rounded-md border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
             답장
           </button>
@@ -102,7 +102,7 @@ export default function MessageDetailPage() {
           {/* Reply All Button */}
           <button
             onClick={() => handleReply('reply-all')}
-            className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="rounded-md border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
             전체답장
           </button>
@@ -110,7 +110,7 @@ export default function MessageDetailPage() {
           {/* Forward Button */}
           <button
             onClick={handleForward}
-            className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="rounded-md border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
             전달
           </button>
@@ -118,14 +118,14 @@ export default function MessageDetailPage() {
           {/* Star Button */}
           <button
             onClick={handleStar}
-            className={`p-2 rounded-md ${
+            className={`rounded-md p-2 ${
               selectedMessage.isStarred
-                ? 'text-yellow-500 bg-yellow-50 hover:bg-yellow-100'
-                : 'text-gray-400 bg-white hover:bg-gray-50 border border-gray-300'
+                ? 'bg-yellow-50 text-yellow-500 hover:bg-yellow-100'
+                : 'border border-gray-300 bg-white text-gray-400 hover:bg-gray-50'
             }`}
           >
             <svg
-              className="w-5 h-5"
+              className="h-5 w-5"
               fill={selectedMessage.isStarred ? 'currentColor' : 'none'}
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -142,9 +142,9 @@ export default function MessageDetailPage() {
           {/* Mark as Unread Button */}
           <button
             onClick={handleMarkUnread}
-            className="p-2 text-gray-400 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            className="rounded-md border border-gray-300 bg-white p-2 text-gray-400 hover:bg-gray-50"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -157,9 +157,9 @@ export default function MessageDetailPage() {
           {/* Delete Button */}
           <button
             onClick={handleDelete}
-            className="p-2 text-red-400 bg-white border border-gray-300 rounded-md hover:bg-red-50 hover:text-red-600"
+            className="rounded-md border border-gray-300 bg-white p-2 text-red-400 hover:bg-red-50 hover:text-red-600"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -172,45 +172,45 @@ export default function MessageDetailPage() {
       </div>
 
       {/* Message Content */}
-      <div className="bg-white shadow rounded-lg">
+      <div className="rounded-lg bg-white shadow">
         <div className="p-6">
           {/* Subject */}
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+          <h1 className="mb-4 font-bold text-2xl text-gray-900">
             {selectedMessage.subject || '(제목 없음)'}
           </h1>
 
           {/* Message Info */}
-          <div className="space-y-3 mb-6 pb-6 border-b border-gray-200">
-            <div className="flex items-center text-sm text-gray-600">
-              <span className="font-medium text-gray-900 mr-2">보낸사람:</span>
+          <div className="mb-6 space-y-3 border-gray-200 border-b pb-6">
+            <div className="flex items-center text-gray-600 text-sm">
+              <span className="mr-2 font-medium text-gray-900">보낸사람:</span>
               {selectedMessage.fromName ||
                 selectedMessage.from ||
                 selectedMessage.fromAddress ||
                 '(보낸사람 없음)'}
             </div>
 
-            <div className="flex items-center text-sm text-gray-600">
-              <span className="font-medium text-gray-900 mr-2">받는사람:</span>
+            <div className="flex items-center text-gray-600 text-sm">
+              <span className="mr-2 font-medium text-gray-900">받는사람:</span>
               {(selectedMessage.toAddresses || selectedMessage.to || []).join(', ') ||
                 '(받는사람 없음)'}
             </div>
 
             {(selectedMessage.ccAddresses || selectedMessage.cc) &&
-              (selectedMessage.ccAddresses || selectedMessage.cc)!.length > 0 && (
-                <div className="flex items-center text-sm text-gray-600">
-                  <span className="font-medium text-gray-900 mr-2">참조:</span>
-                  {(selectedMessage.ccAddresses || selectedMessage.cc)!.join(', ')}
+              ((selectedMessage.ccAddresses || selectedMessage.cc)?.length ?? 0) > 0 && (
+                <div className="flex items-center text-gray-600 text-sm">
+                  <span className="mr-2 font-medium text-gray-900">참조:</span>
+                  {(selectedMessage.ccAddresses || selectedMessage.cc)?.join(', ')}
                 </div>
               )}
 
-            <div className="flex items-center text-sm text-gray-600">
-              <span className="font-medium text-gray-900 mr-2">날짜:</span>
+            <div className="flex items-center text-gray-600 text-sm">
+              <span className="mr-2 font-medium text-gray-900">날짜:</span>
               {formatDate(selectedMessage.receivedAt)}
             </div>
 
             {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
-              <div className="flex items-center text-sm text-gray-600">
-                <span className="font-medium text-gray-900 mr-2">첨부파일:</span>
+              <div className="flex items-center text-gray-600 text-sm">
+                <span className="mr-2 font-medium text-gray-900">첨부파일:</span>
                 <span className="text-blue-600">{selectedMessage.attachments.length}개 파일</span>
               </div>
             )}
@@ -225,17 +225,17 @@ export default function MessageDetailPage() {
 
           {/* Attachments */}
           {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <h3 className="text-lg font-medium text-gray-900 mb-3">첨부파일</h3>
+            <div className="mt-6 border-gray-200 border-t pt-6">
+              <h3 className="mb-3 font-medium text-gray-900 text-lg">첨부파일</h3>
               <div className="space-y-2">
                 {selectedMessage.attachments.map((attachment) => (
                   <div
                     key={attachment.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-md"
+                    className="flex items-center justify-between rounded-md bg-gray-50 p-3"
                   >
                     <div className="flex items-center">
                       <svg
-                        className="w-5 h-5 text-gray-400 mr-2"
+                        className="mr-2 h-5 w-5 text-gray-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -247,10 +247,10 @@ export default function MessageDetailPage() {
                           d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
                         />
                       </svg>
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="font-medium text-gray-900 text-sm">
                         {attachment.displayName || attachment.filename || '파일'}
                       </span>
-                      <span className="text-xs text-gray-500 ml-2">
+                      <span className="ml-2 text-gray-500 text-xs">
                         (
                         {attachment.formattedSize ||
                           (attachment.size
@@ -264,13 +264,13 @@ export default function MessageDetailPage() {
                         try {
                           const filename =
                             attachment.displayName || attachment.filename || 'download'
-                          await typedApi.attachment.downloadFile(attachment.id, filename)
+                          await api.attachment.downloadFile(attachment.id, filename)
                           toast.success('파일 다운로드가 시작되었습니다.')
-                        } catch (error) {
+                        } catch (_error) {
                           toast.error('파일 다운로드에 실패했습니다.')
                         }
                       }}
-                      className="text-sm text-blue-600 hover:text-blue-800"
+                      className="text-blue-600 text-sm hover:text-blue-800"
                     >
                       다운로드
                     </button>
@@ -338,7 +338,7 @@ function ReplyModal({
 
       onClose()
       navigate('/mailbox/sent')
-    } catch (error) {
+    } catch (_error) {
       toast.error('답장 발송에 실패했습니다.')
     } finally {
       setIsSubmitting(false)
@@ -346,12 +346,12 @@ function ReplyModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold">{type === 'reply' ? '답장' : '전체 답장'}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-bold text-xl">{type === 'reply' ? '답장' : '전체 답장'}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -364,23 +364,23 @@ function ReplyModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">제목</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">제목</label>
             <input
               type="text"
               value={formData.subject}
               onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">내용</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">내용</label>
             <textarea
               value={formData.body}
               onChange={(e) => setFormData((prev) => ({ ...prev, body: e.target.value }))}
               rows={12}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
               placeholder="답장 내용을 입력하세요..."
               required
             />
@@ -390,14 +390,14 @@ function ReplyModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+              className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50"
             >
               취소
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {isSubmitting ? '발송 중...' : '답장 보내기'}
             </button>
@@ -475,7 +475,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
       toast.success('메일이 전달되었습니다!')
       onClose()
       navigate('/mailbox/sent')
-    } catch (error) {
+    } catch (_error) {
       toast.error('메일 전달에 실패했습니다.')
     } finally {
       setIsSubmitting(false)
@@ -483,12 +483,12 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold">메일 전달</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-bold text-xl">메일 전달</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -502,13 +502,13 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* To Field */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">받는사람 *</label>
-            <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
-              <div className="flex flex-wrap gap-2 mb-2">
+            <label className="mb-1 block font-medium text-gray-700 text-sm">받는사람 *</label>
+            <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+              <div className="mb-2 flex flex-wrap gap-2">
                 {formData.to.map((email, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center px-2 py-1 text-sm bg-blue-100 text-blue-800 rounded"
+                    className="inline-flex items-center rounded bg-blue-100 px-2 py-1 text-blue-800 text-sm"
                   >
                     {email}
                     <button
@@ -527,13 +527,13 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
                 onChange={(e) => setToInput(e.target.value)}
                 onKeyDown={(e) => handleEmailInputKeyDown(e, 'to')}
                 placeholder="이메일 주소를 입력하고 Enter를 누르세요"
-                className="w-full border-none outline-none text-sm"
+                className="w-full border-none text-sm outline-none"
               />
             </div>
             <button
               type="button"
               onClick={() => setShowCC(!showCC)}
-              className="mt-1 text-sm text-gray-600 hover:text-gray-900"
+              className="mt-1 text-gray-600 text-sm hover:text-gray-900"
             >
               참조
             </button>
@@ -542,13 +542,13 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
           {/* CC Field */}
           {showCC && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">참조</label>
-              <div className="border border-gray-300 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
-                <div className="flex flex-wrap gap-2 mb-2">
+              <label className="mb-1 block font-medium text-gray-700 text-sm">참조</label>
+              <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
+                <div className="mb-2 flex flex-wrap gap-2">
                   {formData.cc.map((email, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2 py-1 text-sm bg-gray-100 text-gray-800 rounded"
+                      className="inline-flex items-center rounded bg-gray-100 px-2 py-1 text-gray-800 text-sm"
                     >
                       {email}
                       <button
@@ -567,30 +567,30 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
                   onChange={(e) => setCcInput(e.target.value)}
                   onKeyDown={(e) => handleEmailInputKeyDown(e, 'cc')}
                   placeholder="참조할 이메일 주소를 입력하세요"
-                  className="w-full border-none outline-none text-sm"
+                  className="w-full border-none text-sm outline-none"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">제목</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">제목</label>
             <input
               type="text"
               value={formData.subject}
               onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">내용</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">내용</label>
             <textarea
               value={formData.body}
               onChange={(e) => setFormData((prev) => ({ ...prev, body: e.target.value }))}
               rows={8}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
               placeholder="전달 메시지를 입력하세요..."
             />
           </div>
@@ -599,14 +599,14 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+              className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50"
             >
               취소
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {isSubmitting ? '전달 중...' : '전달하기'}
             </button>

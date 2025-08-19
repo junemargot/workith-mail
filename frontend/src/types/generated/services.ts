@@ -72,11 +72,11 @@ import type {
 } from './common'
 
 import type {
-  UserDto,
+  AttachmentDto,
+  ForwardRequest, 
   MailboxDto,
   MessageDto,
-  AttachmentDto,
-  SendMessageRequest,
   ReplyRequest,
-  ForwardRequest
+  SendMessageRequest,
+  UserDto
 } from './models'

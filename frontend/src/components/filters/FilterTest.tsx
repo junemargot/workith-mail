@@ -107,33 +107,31 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+      <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-lg bg-white shadow-xl">
         {/* 헤더 */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-lg font-medium text-gray-900">필터 테스트</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+        <div className="flex items-center justify-between border-gray-200 border-b p-6">
+          <h2 className="font-medium text-gray-900 text-lg">필터 테스트</h2>
+          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="h-6 w-6" />
           </button>
         </div>
 
         {/* 내용 */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-150px)]">
+        <div className="max-h-[calc(90vh-150px)] overflow-y-auto p-6">
           <div className="space-y-6">
             {/* 메시지 선택 */}
             <div>
-              <h3 className="text-md font-medium text-gray-900 mb-3">테스트할 메시지 선택</h3>
+              <h3 className="mb-3 font-medium text-gray-900 text-md">테스트할 메시지 선택</h3>
               <div className="space-y-3">
                 {MOCK_MESSAGES.map((message) => (
                   <label
                     key={message.id}
-                    className={`
-                      block p-4 border rounded-lg cursor-pointer transition-colors
-                      ${
-                        selectedMessageId === message.id
-                          ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 hover:border-gray-300'
-                      }
+                    className={`block cursor-pointer rounded-lg border p-4 transition-colors ${
+                      selectedMessageId === message.id
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }
                     `}
                   >
                     <input
@@ -145,20 +143,18 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                       className="sr-only"
                     />
                     <div className="flex items-start justify-between">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <h4 className="text-sm font-medium text-gray-900 truncate">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex items-center space-x-2">
+                          <h4 className="truncate font-medium text-gray-900 text-sm">
                             {message.subject}
                           </h4>
                           {message.hasAttachments && (
-                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 font-medium text-gray-800 text-xs">
                               📎 첨부
                             </span>
                           )}
                           <span
-                            className={`
-                            inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
-                            ${
+                            className={`inline-flex items-center rounded-full px-2 py-1 font-medium text-xs ${
                               message.importance === 'HIGH'
                                 ? 'bg-red-100 text-red-800'
                                 : message.importance === 'LOW'
@@ -174,16 +170,16 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                                 : '보통'}
                           </span>
                         </div>
-                        <div className="text-sm text-gray-600 mb-1">
+                        <div className="mb-1 text-gray-600 text-sm">
                           <strong>발신자:</strong> {message.fromName} ({message.fromAddress})
                         </div>
-                        <div className="text-xs text-gray-500 truncate">{message.bodyText}</div>
-                        <div className="text-xs text-gray-400 mt-2">
+                        <div className="truncate text-gray-500 text-xs">{message.bodyText}</div>
+                        <div className="mt-2 text-gray-400 text-xs">
                           {formatDate(message.receivedAt)}
                         </div>
                       </div>
                       {selectedMessageId === message.id && (
-                        <CheckCircle className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                        <CheckCircle className="h-5 w-5 flex-shrink-0 text-blue-600" />
                       )}
                     </div>
                   </label>
@@ -193,8 +189,8 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
             {/* 선택된 메시지 상세 정보 */}
             {selectedMessageId && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-gray-900 mb-3">선택된 메시지 상세 정보</h4>
+              <div className="rounded-lg bg-gray-50 p-4">
+                <h4 className="mb-3 font-medium text-gray-900 text-sm">선택된 메시지 상세 정보</h4>
                 {(() => {
                   const message = getSelectedMessage()
                   if (!message) return null
@@ -239,50 +235,51 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
             {/* 오류 메시지 */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-md p-4">
+              <div className="rounded-md border border-red-200 bg-red-50 p-4">
                 <div className="flex items-center">
-                  <XCircle className="h-5 w-5 text-red-400 mr-2" />
-                  <div className="text-sm text-red-700">{error}</div>
+                  <XCircle className="mr-2 h-5 w-5 text-red-400" />
+                  <div className="text-red-700 text-sm">{error}</div>
                 </div>
               </div>
             )}
 
             {/* 테스트 결과 */}
             {testResult && (
-              <div className="bg-white border border-gray-200 rounded-lg p-4">
-                <h4 className="text-md font-medium text-gray-900 mb-3">테스트 결과</h4>
+              <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <h4 className="mb-3 font-medium text-gray-900 text-md">테스트 결과</h4>
 
                 <div
-                  className={`
-                  flex items-center p-4 rounded-lg mb-4
-                  ${
+                  className={`mb-4 flex items-center rounded-lg p-4 ${
                     testResult.matched
-                      ? 'bg-green-50 border border-green-200'
-                      : 'bg-yellow-50 border border-yellow-200'
+                      ? 'border border-green-200 bg-green-50'
+                      : 'border border-yellow-200 bg-yellow-50'
                   }
                 `}
                 >
                   {testResult.matched ? (
-                    <CheckCircle className="h-6 w-6 text-green-600 mr-3" />
+                    <CheckCircle className="mr-3 h-6 w-6 text-green-600" />
                   ) : (
-                    <AlertCircle className="h-6 w-6 text-yellow-600 mr-3" />
+                    <AlertCircle className="mr-3 h-6 w-6 text-yellow-600" />
                   )}
                   <div>
                     <div className="font-medium">
                       {testResult.matched ? '필터 조건에 일치함' : '필터 조건에 일치하지 않음'}
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">{testResult.reason}</div>
+                    <div className="mt-1 text-gray-600 text-sm">{testResult.reason}</div>
                   </div>
                 </div>
 
                 {/* 일치한 조건들 */}
                 {testResult.matchedConditions.length > 0 && (
                   <div className="mb-4">
-                    <h5 className="text-sm font-medium text-gray-900 mb-2">일치한 조건:</h5>
+                    <h5 className="mb-2 font-medium text-gray-900 text-sm">일치한 조건:</h5>
                     <ul className="space-y-1">
                       {testResult.matchedConditions.map((condition, index) => (
-                        <li key={index} className="flex items-center text-sm text-green-600">
-                          <CheckCircle className="h-4 w-4 mr-2" />
+                        <li
+                          key={`matched-condition-${condition}-${index}`}
+                          className="flex items-center text-green-600 text-sm"
+                        >
+                          <CheckCircle className="mr-2 h-4 w-4" />
                           {condition}
                         </li>
                       ))}
@@ -293,11 +290,14 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                 {/* 적용될 액션들 */}
                 {testResult.appliedActions.length > 0 && (
                   <div>
-                    <h5 className="text-sm font-medium text-gray-900 mb-2">적용될 액션:</h5>
+                    <h5 className="mb-2 font-medium text-gray-900 text-sm">적용될 액션:</h5>
                     <ul className="space-y-1">
                       {testResult.appliedActions.map((action, index) => (
-                        <li key={index} className="flex items-center text-sm text-blue-600">
-                          <Play className="h-4 w-4 mr-2" />
+                        <li
+                          key={`applied-action-${action}-${index}`}
+                          className="flex items-center text-blue-600 text-sm"
+                        >
+                          <Play className="mr-2 h-4 w-4" />
                           {action}
                         </li>
                       ))}
@@ -310,11 +310,11 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
         </div>
 
         {/* 푸터 */}
-        <div className="flex items-center justify-end p-6 border-t border-gray-200 bg-gray-50 space-x-3">
+        <div className="flex items-center justify-end space-x-3 border-gray-200 border-t bg-gray-50 p-6">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50"
           >
             닫기
           </button>
@@ -322,7 +322,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             type="button"
             onClick={handleTest}
             disabled={!selectedMessageId || loading}
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -331,7 +331,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
               </>
             ) : (
               <>
-                <Play className="h-4 w-4 mr-2" />
+                <Play className="mr-2 h-4 w-4" />
                 테스트 실행
               </>
             )}

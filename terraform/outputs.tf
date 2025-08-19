@@ -54,6 +54,22 @@ output "ssh_security_group_id" {
   value       = module.security_groups.ssh_security_group_id
 }
 
+# ECR 레지스트리 정보
+output "ecr_backend_repository_url" {
+  description = "Backend ECR 저장소 URL"
+  value       = module.ecr.backend_repository_url
+}
+
+output "ecr_frontend_repository_url" {
+  description = "Frontend ECR 저장소 URL"
+  value       = module.ecr.frontend_repository_url
+}
+
+output "ecr_registry_id" {
+  description = "ECR 레지스트리 ID"
+  value       = module.ecr.registry_id
+}
+
 # DNS 정보
 output "application_url" {
   description = "애플리케이션 접근 URL"
@@ -76,10 +92,10 @@ output "docker_commands" {
   value = {
     clone_repository = "git clone https://github.com/workith/workith-mail.git"
     navigate_to_dir  = "cd workith-mail"
-    start_services   = "docker-compose -f docker-compose.aws.yml up -d"
-    check_status     = "docker-compose -f docker-compose.aws.yml ps"
-    view_logs        = "docker-compose -f docker-compose.aws.yml logs -f"
-    stop_services    = "docker-compose -f docker-compose.aws.yml down"
+    start_services   = "docker-compose -f docker-compose.aws-dev.yml up -d"
+    check_status     = "docker-compose -f docker-compose.aws-dev.yml ps"
+    view_logs        = "docker-compose -f docker-compose.aws-dev.yml logs -f"
+    stop_services    = "docker-compose -f docker-compose.aws-dev.yml down"
   }
 }
 
@@ -149,6 +165,20 @@ output "security_configuration" {
     encryption_at_rest = "EBS 볼륨 암호화 활성화됨"
     ssl_certificate   = "Let's Encrypt 자동 갱신 설정"
   }
+}
+
+# ECR 리포지토리 정보
+output "ecr_repositories" {
+  description = "ECR 리포지토리 URL"
+  value = {
+    backend  = module.ecr.backend_repository_url
+    frontend = module.ecr.frontend_repository_url
+  }
+}
+
+output "ecr_login_command" {
+  description = "ECR 로그인 명령어"
+  value       = "aws ecr get-login-password --region ${var.aws_region} | docker login --username AWS --password-stdin ${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.aws_region}.amazonaws.com"
 }
 
 # SES 이메일 서비스 정보

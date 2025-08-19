@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { type MailboxDto, type MessageDto, typedApi } from '../services/typedApiClient'
+import api from '../services/api/index'
+import type { MailboxDto, MessageDto } from '../types/generated/models'
 import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 // 백엔드 MessageDto를 기반으로 한 Message 타입 (호환성 유지)
@@ -204,7 +205,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
     try {
       // 프론트엔드는 1부터 시작하지만 백엔드는 0부터 시작
-      const responseData = await typedApi.mail.getMessages({ mailboxId, page: page - 1, size: 20 })
+      const responseData = await api.mail.getMessages({ mailboxId, page: page - 1, size: 20 })
 
       // MessageDto를 Message로 변환
       const messagesData = responseData.content || []
@@ -298,7 +299,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await typedApi.mail.sendMessage(message)
+      await api.mail.sendMessage(message)
       set({ isLoading: false })
     } catch (error) {
       logError(error, 'sendMessage')
@@ -314,7 +315,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await typedApi.mail.replyToMessage(reply)
+      await api.mail.replyToMessage(reply)
       set({ isLoading: false })
     } catch (error) {
       logError(error, 'replyToMessage')
@@ -330,7 +331,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await typedApi.mail.replyAllToMessage(reply)
+      await api.mail.replyAllToMessage(reply)
       set({ isLoading: false })
     } catch (error) {
       logError(error, 'replyAllToMessage')
@@ -346,7 +347,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await typedApi.mail.forwardMessage(forward)
+      await api.mail.forwardMessage(forward)
       set({ isLoading: false })
     } catch (error) {
       logError(error, 'forwardMessage')
@@ -362,7 +363,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      await typedApi.mail.saveDraft(message)
+      await api.mail.saveDraft(message)
       set({ isLoading: false })
     } catch (error) {
       logError(error, 'saveDraft')
@@ -378,7 +379,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      const messageData = await typedApi.mail.getMessage(messageId)
+      const messageData = await api.mail.getMessage(messageId)
       // MessageDto를 Message로 변환
       const selectedMessage: Message = {
         id: messageData.id,
@@ -426,14 +427,14 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
   markAsRead: async (messageId: string) => {
     try {
-      await typedApi.mail.markAsRead(messageId)
+      await api.mail.markAsRead(messageId)
 
       const messages = get().messages.map((msg) =>
         msg.id === messageId ? { ...msg, isRead: true } : msg
       )
 
       // 메일함의 읽지 않은 개수를 로컬에서 업데이트
-      const message = get().messages.find(m => m.id === messageId)
+      const message = get().messages.find((m) => m.id === messageId)
       if (message && !message.isRead) {
         const mailboxes = get().mailboxes.map((mailbox) => {
           if (mailbox.id === message.mailboxId) {
@@ -453,14 +454,14 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
   markAsUnread: async (messageId: string) => {
     try {
-      await typedApi.mail.markAsRead(messageId, false)
+      await api.mail.markAsRead(messageId, false)
 
       const messages = get().messages.map((msg) =>
         msg.id === messageId ? { ...msg, isRead: false } : msg
       )
 
       // 메일함의 읽지 않은 개수를 로컬에서 업데이트
-      const message = get().messages.find(m => m.id === messageId)
+      const message = get().messages.find((m) => m.id === messageId)
       if (message && message.isRead) {
         const mailboxes = get().mailboxes.map((mailbox) => {
           if (mailbox.id === message.mailboxId) {
@@ -483,7 +484,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
       const message = get().messages.find((m) => m.id === messageId)
       if (!message) return
 
-      await typedApi.mail.toggleStar(messageId, !message.isStarred)
+      await api.mail.toggleStar(messageId, !message.isStarred)
 
       const messages = get().messages.map((msg) =>
         msg.id === messageId ? { ...msg, isStarred: !msg.isStarred } : msg
@@ -498,12 +499,13 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
   deleteMessage: async (messageId: string) => {
     try {
-      await typedApi.mail.deleteMessage(messageId)
+      await api.mail.deleteMessage(messageId)
 
+      const deletedMessage = get().messages.find((msg) => msg.id === messageId)
       const messages = get().messages.filter((msg) => msg.id !== messageId)
-      
+
       // 메일함 카운트를 로컬에서 업데이트
-      const deletedMessage = get().messages.find(m => m.id === messageId)
+      const deletedMessage = get().messages.find((m) => m.id === messageId)
       if (deletedMessage) {
         const mailboxes = get().mailboxes.map((mailbox) => {
           if (mailbox.id === deletedMessage.mailboxId) {
@@ -511,7 +513,9 @@ export const useMailStore = create<MailStore>((set, get) => ({
               ...mailbox,
               messageCount: Math.max(0, mailbox.messageCount - 1),
               totalCount: Math.max(0, mailbox.totalCount - 1),
-              unreadCount: deletedMessage.isRead ? mailbox.unreadCount : Math.max(0, mailbox.unreadCount - 1)
+              unreadCount: deletedMessage.isRead
+                ? mailbox.unreadCount
+                : Math.max(0, mailbox.unreadCount - 1),
             }
           }
           return mailbox
@@ -530,7 +534,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
     set({ isLoading: true, error: null })
 
     try {
-      const responseData = await typedApi.mail.searchMessages(query)
+      const responseData = await api.mail.searchMessages(query)
       // MessageDto를 Message로 변환 (검색 결과)
       const messagesData = responseData.content || []
       const messages: Message[] = messagesData.map((msg: MessageDto) => ({

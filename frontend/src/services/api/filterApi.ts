@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 필터 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 필터 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - 메일 필터 생성, 수정, 삭제
  * - 필터 조건 및 액션 관리
@@ -13,7 +13,7 @@
  * - 필터 사용 통계
  */
 
-import type { FilterDto, FilterCriteria, FilterAction } from '@/types/generated/models'
+import type { FilterAction, FilterCriteria, FilterDto } from '@/types/generated/models'
 import { TypedApiClient } from './index'
 
 /**
@@ -176,9 +176,9 @@ class FilterApiService {
   /**
    * 필터 메타데이터를 조회합니다.
    * 조건 타입, 연산자, 액션 타입 등의 정보를 반환합니다.
-   * 
+   *
    * @returns Promise<FilterMetadata> 필터 메타데이터
-   * 
+   *
    * @example
    * ```typescript
    * const metadata = await filterApiService.getFilterMetadata()
@@ -193,9 +193,9 @@ class FilterApiService {
 
   /**
    * 사용자의 모든 필터를 조회합니다.
-   * 
+   *
    * @returns Promise<FilterSummary[]> 필터 목록
-   * 
+   *
    * @example
    * ```typescript
    * const filters = await filterApiService.getUserFilters()
@@ -208,10 +208,10 @@ class FilterApiService {
 
   /**
    * 필터 상세 정보를 조회합니다.
-   * 
+   *
    * @param filterId 필터 ID
    * @returns Promise<FilterDto> 필터 상세 정보
-   * 
+   *
    * @example
    * ```typescript
    * const filter = await filterApiService.getFilter('filter-uuid')
@@ -226,10 +226,10 @@ class FilterApiService {
 
   /**
    * 새로운 필터를 생성합니다.
-   * 
+   *
    * @param request 필터 생성 요청
    * @returns Promise<FilterDto> 생성된 필터 정보
-   * 
+   *
    * @example
    * ```typescript
    * const newFilter = await filterApiService.createFilter({
@@ -259,11 +259,11 @@ class FilterApiService {
 
   /**
    * 기존 필터를 수정합니다.
-   * 
+   *
    * @param filterId 필터 ID
    * @param request 필터 수정 요청
    * @returns Promise<FilterDto> 수정된 필터 정보
-   * 
+   *
    * @example
    * ```typescript
    * const updatedFilter = await filterApiService.updateFilter('filter-uuid', {
@@ -278,10 +278,10 @@ class FilterApiService {
 
   /**
    * 필터를 삭제합니다.
-   * 
+   *
    * @param filterId 필터 ID
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await filterApiService.deleteFilter('filter-uuid')
@@ -296,10 +296,10 @@ class FilterApiService {
 
   /**
    * 필터의 우선순위를 변경합니다.
-   * 
+   *
    * @param updates 우선순위 변경 목록
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await filterApiService.updateFilterPriority([
@@ -314,10 +314,10 @@ class FilterApiService {
 
   /**
    * 여러 필터의 활성화 상태를 일괄 변경합니다.
-   * 
+   *
    * @param request 상태 변경 요청
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * // 선택된 필터들을 모두 비활성화
@@ -335,10 +335,10 @@ class FilterApiService {
 
   /**
    * 특정 메시지에 필터를 적용합니다 (수동 실행).
-   * 
+   *
    * @param messageId 메시지 ID
    * @returns Promise<string[]> 적용된 필터 ID 목록
-   * 
+   *
    * @example
    * ```typescript
    * const appliedFilters = await filterApiService.applyFiltersToMessage('message-uuid')
@@ -352,11 +352,11 @@ class FilterApiService {
   /**
    * 필터를 테스트합니다.
    * 실제로 액션을 실행하지 않고 조건 일치 여부만 확인합니다.
-   * 
+   *
    * @param filterId 필터 ID
    * @param request 테스트 요청
    * @returns Promise<FilterTestResult> 테스트 결과
-   * 
+   *
    * @example
    * ```typescript
    * const result = await filterApiService.testFilter('filter-uuid', {
@@ -382,11 +382,11 @@ class FilterApiService {
 
   /**
    * 기존 필터를 복사하여 새 필터를 생성합니다.
-   * 
+   *
    * @param filterId 복사할 필터 ID
    * @param name 새 필터 이름 (선택사항)
    * @returns Promise<FilterDto> 복사된 필터 정보
-   * 
+   *
    * @example
    * ```typescript
    * const copiedFilter = await filterApiService.copyFilter('filter-uuid', '복사된 필터')
@@ -400,7 +400,7 @@ class FilterApiService {
 
   /**
    * 필터를 내보내기 형식으로 조회합니다.
-   * 
+   *
    * @param filterId 필터 ID
    * @returns Promise<FilterDto> 내보내기용 필터 정보
    */
@@ -410,7 +410,7 @@ class FilterApiService {
 
   /**
    * 필터를 가져옵니다.
-   * 
+   *
    * @param request 가져올 필터 정보
    * @returns Promise<FilterDto> 가져온 필터 정보
    */
@@ -422,9 +422,9 @@ class FilterApiService {
 
   /**
    * 필터 사용 통계를 조회합니다.
-   * 
+   *
    * @returns Promise<FilterStatistics> 필터 통계 정보
-   * 
+   *
    * @example
    * ```typescript
    * const stats = await filterApiService.getFilterStatistics()
@@ -439,13 +439,13 @@ class FilterApiService {
 
   /**
    * 필터를 JSON 파일로 다운로드합니다.
-   * 
+   *
    * @param filter 다운로드할 필터
    * @param filename 파일명 (선택사항)
    */
   downloadFilterAsJson(filter: FilterDto, filename?: string): void {
     const dataStr = JSON.stringify(filter, null, 2)
-    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr)
+    const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`
 
     const exportFileDefaultName = filename || `filter-${filter.name.replace(/\s+/g, '-')}.json`
 
@@ -457,7 +457,7 @@ class FilterApiService {
 
   /**
    * JSON 파일에서 필터를 읽어옵니다.
-   * 
+   *
    * @param file JSON 파일
    * @returns Promise<CreateFilterRequest> 필터 생성 요청 데이터
    */
@@ -468,7 +468,7 @@ class FilterApiService {
         try {
           const json = JSON.parse(e.target?.result as string)
           resolve(json)
-        } catch (error) {
+        } catch (_error) {
           reject(new Error('올바르지 않은 JSON 파일입니다.'))
         }
       }
@@ -479,25 +479,25 @@ class FilterApiService {
 
   /**
    * 필터 조건을 사람이 읽기 쉬운 형태로 포맷합니다.
-   * 
+   *
    * @param criteria 필터 조건
    * @returns string 포맷된 조건 문자열
    */
   formatCriteria(criteria: FilterCriteria): string {
     const fieldNames: Record<string, string> = {
-      'SUBJECT': '제목',
-      'FROM': '발신자',
-      'TO': '수신자',
-      'BODY': '본문',
-      'HAS_ATTACHMENT': '첨부파일'
+      SUBJECT: '제목',
+      FROM: '발신자',
+      TO: '수신자',
+      BODY: '본문',
+      HAS_ATTACHMENT: '첨부파일',
     }
 
     const operatorNames: Record<string, string> = {
-      'CONTAINS': '포함',
-      'EQUALS': '일치',
-      'STARTS_WITH': '시작',
-      'ENDS_WITH': '끝',
-      'REGEX': '정규식'
+      CONTAINS: '포함',
+      EQUALS: '일치',
+      STARTS_WITH: '시작',
+      ENDS_WITH: '끝',
+      REGEX: '정규식',
     }
 
     const fieldName = fieldNames[criteria.field] || criteria.field
@@ -508,20 +508,20 @@ class FilterApiService {
 
   /**
    * 필터 액션을 사람이 읽기 쉬운 형태로 포맷합니다.
-   * 
+   *
    * @param actions 필터 액션 목록
    * @returns string[] 포맷된 액션 문자열 배열
    */
   formatActions(actions: FilterAction[]): string[] {
     const actionNames: Record<string, string> = {
-      'MOVE_TO_FOLDER': '폴더로 이동',
-      'MARK_AS_READ': '읽음으로 표시',
-      'MARK_AS_STARRED': '중요 표시',
-      'DELETE': '삭제',
-      'ADD_LABEL': '라벨 추가'
+      MOVE_TO_FOLDER: '폴더로 이동',
+      MARK_AS_READ: '읽음으로 표시',
+      MARK_AS_STARRED: '중요 표시',
+      DELETE: '삭제',
+      ADD_LABEL: '라벨 추가',
     }
 
-    return actions.map(action => {
+    return actions.map((action) => {
       const actionName = actionNames[action.type] || action.type
       return action.value ? `${actionName}: ${action.value}` : actionName
     })
@@ -529,7 +529,7 @@ class FilterApiService {
 
   /**
    * 필터가 활성화되어 있는지 확인합니다.
-   * 
+   *
    * @param filter 필터 객체
    * @returns boolean 활성화 여부
    */

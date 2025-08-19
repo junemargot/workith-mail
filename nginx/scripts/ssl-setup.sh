@@ -104,7 +104,7 @@ fi
 # nginx 컨테이너 재시작
 log "nginx 컨테이너를 재시작합니다..."
 cd /opt/workith-mail
-docker-compose -f docker-compose.aws.yml up -d nginx || error_exit "nginx 컨테이너 시작에 실패했습니다."
+docker-compose -f docker-compose.aws-dev.yml up -d nginx || error_exit "nginx 컨테이너 시작에 실패했습니다."
 
 # nginx 설정 테스트
 sleep 5

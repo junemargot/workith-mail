@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { typedApi } from '../services/typedApiClient'
+import api from '../services/api/index'
 import { extractErrorMessage, logError } from '../utils/errorHandler'
 
 export interface User {
@@ -31,6 +31,7 @@ interface AuthActions {
   checkAuthStatus: () => Promise<void>
   initializeAuth: () => void
   clearError: () => void
+  setAuthTokens: (accessToken: string, refreshToken: string) => void
 }
 
 export type AuthStore = AuthState & AuthActions
@@ -48,7 +49,7 @@ export const useAuthStore = create<AuthStore>()(
 
       // Actions
       loginWithGoogle: () => {
-        typedApi.auth.initiateGoogleLogin()
+        api.auth.initiateGoogleLogin()
       },
 
       mockLogin: async (email: string, name: string) => {
@@ -56,7 +57,7 @@ export const useAuthStore = create<AuthStore>()(
 
         try {
           // 1. Mock login으로 토큰 받기
-          const tokenData = await typedApi.auth.mockLogin({ email, name })
+          const tokenData = await api.auth.mockLogin({ email, name })
 
           console.log('[Mock Login] Token response received:', {
             hasToken: !!tokenData.accessToken,
@@ -64,7 +65,7 @@ export const useAuthStore = create<AuthStore>()(
             expiresIn: tokenData.expiresIn,
           })
 
-          // 2. 토큰을 임시로 state에 설정 (사용자 정보 조회를 위해)
+          // 2. 토큰을 state에 설정하고 localStorage에 저장 대기
           set({
             token: tokenData.accessToken,
             refreshToken: tokenData.refreshToken,
@@ -73,13 +74,16 @@ export const useAuthStore = create<AuthStore>()(
             error: null,
           })
 
-          // 3. 설정된 토큰으로 사용자 정보 조회
+          // 3. state 업데이트가 완료되도록 짧은 대기
+          await new Promise(resolve => setTimeout(resolve, 100))
+
+          // 4. 설정된 토큰으로 사용자 정보 조회
           console.log('[Mock Login] Fetching user info from /auth/me...')
-          const userData = await typedApi.auth.getMe()
+          const userData = await api.auth.getMe()
 
           console.log('[Mock Login] User data received:', userData)
 
-          // 4. 토큰과 사용자 정보 모두 포함하여 최종 상태 업데이트
+          // 5. 토큰과 사용자 정보 모두 포함하여 최종 상태 업데이트
           set({
             user: userData,
             token: tokenData.accessToken,
@@ -111,7 +115,7 @@ export const useAuthStore = create<AuthStore>()(
       logout: async () => {
         try {
           // 서버에 로그아웃 요청
-          await typedApi.auth.logout()
+          await api.auth.logout()
         } catch (error) {
           logError(error, '로그아웃 API 호출')
         } finally {
@@ -136,7 +140,7 @@ export const useAuthStore = create<AuthStore>()(
         }
 
         try {
-          const tokenData = await typedApi.auth.refreshToken(refreshToken)
+          const tokenData = await api.auth.refreshToken(refreshToken)
 
           set({
             token: tokenData.accessToken,
@@ -175,7 +179,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true })
 
         try {
-          const userData = await typedApi.auth.getMe()
+          const userData = await api.auth.getMe()
 
           console.log('[checkAuthStatus] User data received:', userData)
 
@@ -192,26 +196,51 @@ export const useAuthStore = create<AuthStore>()(
           const errorMessage = extractErrorMessage(error)
           if (errorMessage.includes('인증이 필요합니다')) {
             console.log('[checkAuthStatus] 401 error, clearing auth')
+            set({
+              user: null,
+              token: null,
+              refreshToken: null,
+              isAuthenticated: false,
+              isLoading: false,
+              error: null,
+            })
+          } else {
+            // 다른 에러의 경우 토큰은 유지하고 로딩만 false로
+            console.log('[checkAuthStatus] Non-401 error, keeping tokens')
+            set({
+              isLoading: false,
+              error: errorMessage,
+            })
           }
-
-          set({
-            user: null,
-            token: null,
-            refreshToken: null,
-            isAuthenticated: false,
-            isLoading: false,
-            error: null,
-          })
         }
       },
 
       initializeAuth: async () => {
+        const state = get()
+        
+        // 이미 인증되어 있고 사용자 정보가 있으면 다시 확인하지 않음
+        if (state.isAuthenticated && state.user && state.token) {
+          console.log('[initializeAuth] Already authenticated, skipping check')
+          return
+        }
+        
         // 페이지 로드 시 인증 상태 확인
+        console.log('[initializeAuth] Checking auth status...')
         await get().checkAuthStatus()
       },
 
       clearError: () => {
         set({ error: null })
+      },
+
+      setAuthTokens: (accessToken: string, refreshToken: string) => {
+        console.log('[AuthStore] Setting auth tokens')
+        set({
+          token: accessToken,
+          refreshToken: refreshToken,
+          isAuthenticated: false, // 사용자 정보를 아직 가져오지 않았으므로
+          error: null,
+        })
       },
     }),
     {

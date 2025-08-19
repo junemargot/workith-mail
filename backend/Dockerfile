@@ -3,7 +3,8 @@
 # 비용 최적화를 위한 최소 이미지 사이즈 구성
 
 # Build Stage: Gradle을 사용한 애플리케이션 빌드
-FROM gradle:8.5-jdk17-alpine AS builder
+# gradle:8.5-jdk17 이미지는 ARM64와 AMD64 모두 지원
+FROM gradle:8.5-jdk17 AS builder
 
 # 작업 디렉토리 설정
 WORKDIR /app
@@ -22,15 +23,18 @@ COPY src src
 RUN ./gradlew bootJar --no-daemon -x test
 
 # Runtime Stage: 최소한의 JRE로 실행 환경 구성
-FROM eclipse-temurin:17-jre-alpine
+# eclipse-temurin:17-jre 이미지는 ARM64와 AMD64 모두 지원
+FROM eclipse-temurin:17-jre
 
 # 운영 환경 설정
 ENV SPRING_PROFILES_ACTIVE=dev
 ENV JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC"
 
 # 애플리케이션 사용자 생성 (보안 강화)
-RUN addgroup -g 1000 workith && \
-    adduser -D -u 1000 -G workith workith
+# eclipse-temurin 이미지는 이미 UID/GID 1000을 ubuntu 사용자가 사용 중
+# 따라서 1001을 사용하여 충돌 방지
+RUN groupadd -g 1001 workith && \
+    useradd -u 1001 -g workith -m -s /bin/bash workith
 
 # 작업 디렉토리 설정
 WORKDIR /app
@@ -42,12 +46,16 @@ RUN mkdir -p /app/logs && \
 # 빌드된 JAR 파일 복사
 COPY --from=builder --chown=workith:workith /app/build/libs/*.jar app.jar
 
+# curl 설치 (헬스체크용) - root 권한으로 설치
+RUN apt-get update && apt-get install -y --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
+
 # 비권한 사용자로 전환
 USER workith
 
 # 헬스 체크 설정 (AWS ELB 타겟 그룹 연동)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8082/actuator/health || exit 1
+    CMD curl -f http://localhost:8082/actuator/health || exit 1
 
 # 애플리케이션 포트 노출
 EXPOSE 8082

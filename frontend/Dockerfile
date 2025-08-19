@@ -36,13 +36,10 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # nginx 커스텀 설정 복사 (SPA 라우팅 지원)
 COPY nginx.conf /etc/nginx/nginx.conf
 
-# 로그 디렉토리 설정
-RUN mkdir -p /var/log/nginx && \
-    chown -R nginx:nginx /var/log/nginx && \
+# nginx 캐시 디렉토리 권한 설정 (root로 실행하므로 필요 없음)
+RUN mkdir -p /var/log/nginx /var/cache/nginx && \
+    chown -R nginx:nginx /var/log/nginx /var/cache/nginx && \
     chown -R nginx:nginx /usr/share/nginx/html
-
-# nginx 사용자로 실행 (보안 강화)
-USER nginx
 
 # 헬스 체크 설정
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
@@ -51,7 +48,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 # 포트 노출
 EXPOSE 3000
 
-# nginx 실행
+# nginx 실행 (root로 실행하여 권한 문제 방지)
 CMD ["nginx", "-g", "daemon off;"]
 
 # 메타데이터 라벨

@@ -151,7 +151,7 @@ sudo nano /home/ec2-user/workith-mail/.env
 
 # Docker Compose 실행
 cd /home/ec2-user/workith-mail
-docker-compose -f docker-compose.aws.yml up -d
+docker-compose -f docker-compose.aws-[env].yml up -d
 
 # 로그 확인
 docker-compose logs -f

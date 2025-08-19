@@ -34,6 +34,10 @@ public final class UUIDv7Generator implements IdentifierGenerator {
     private static volatile int counter = 0;
     private static final Object LOCK = new Object();
     
+    // 과거 시점에 대한 카운터 관리를 위한 ThreadLocal
+    private static final ThreadLocal<Long> pastTimestamp = new ThreadLocal<>();
+    private static final ThreadLocal<Integer> pastCounter = new ThreadLocal<>();
+    
     // 암호학적으로 안전한 랜덤 생성기
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     
@@ -68,6 +72,7 @@ public final class UUIDv7Generator implements IdentifierGenerator {
         int currentCounter;
         synchronized (LOCK) {
             if (timestampMs == lastTimestamp) {
+                // 동일한 타임스탬프인 경우 카운터 증가
                 counter = (counter + 1) & 0x3FFF; // 14비트 마스크
                 if (counter == 0) {
                     // 카운터 오버플로우 시 1ms 증가
@@ -76,19 +81,29 @@ public final class UUIDv7Generator implements IdentifierGenerator {
                 }
                 currentCounter = counter;
             } else if (timestampMs > lastTimestamp) {
+                // 미래 시간인 경우 정상 처리
                 counter = ThreadLocalRandom.current().nextInt(0x1000); // 12비트 랜덤 시작값
                 currentCounter = counter;
                 lastTimestamp = timestampMs;
             } else {
-                // 시계가 뒤로 간 경우 - 마지막 타임스탬프 사용하고 카운터 증가
-                timestampMs = lastTimestamp;
-                counter = (counter + 1) & 0x3FFF;
-                if (counter == 0) {
-                    // 카운터 오버플로우 시 1ms 증가
-                    timestampMs++;
-                    lastTimestamp = timestampMs;
+                // 과거 시간에 대한 UUID 생성 요청
+                // ThreadLocal을 사용하여 동일 시점에 대한 순서 보장
+                Long prevPastTimestamp = pastTimestamp.get();
+                Integer prevPastCounter = pastCounter.get();
+                
+                if (prevPastTimestamp != null && prevPastTimestamp == timestampMs) {
+                    // 동일한 과거 시점에 대한 연속 생성 - 카운터 증가
+                    currentCounter = (prevPastCounter + 1) & 0x3FFF;
+                } else {
+                    // 새로운 과거 시점 - 랜덤 시작값
+                    currentCounter = ThreadLocalRandom.current().nextInt(0x1000);
                 }
-                currentCounter = counter;
+                
+                // ThreadLocal 업데이트 (과거 시점 전용)
+                pastTimestamp.set(timestampMs);
+                pastCounter.set(currentCounter);
+                
+                // lastTimestamp는 업데이트하지 않음 (과거 시점이므로)
             }
         }
         
@@ -106,7 +121,7 @@ public final class UUIDv7Generator implements IdentifierGenerator {
         // UUIDv7 구조 생성 (RFC 4122 기반)
         // 상위 64비트: [timestamp_ms(48)] [version(4)] [rand_a(12)]
         long mostSigBits = (timestampMs & 0xFFFFFFFFFFFFL) << 16; // 48비트 타임스탬프
-        mostSigBits |= (7L << 12); // 4비트 버전 7
+        mostSigBits |= 0x7000L; // 4비트 버전 7 (비트 12-15에 0111)
         mostSigBits |= (counter >>> 2) & 0x0FFF; // 상위 12비트 counter
         
         // 하위 64비트: [variant(2)] [rand_b(62)]
@@ -131,7 +146,8 @@ public final class UUIDv7Generator implements IdentifierGenerator {
         
         // 상위 48비트에서 타임스탬프 추출
         // mostSigBits의 상위 48비트가 타임스탬프
-        long timestampMs = uuid.getMostSignificantBits() >>> 16;
+        // 48비트 마스크를 적용하여 정확한 타임스탬프 추출
+        long timestampMs = (uuid.getMostSignificantBits() >>> 16) & 0xFFFFFFFFFFFFL;
         return Instant.ofEpochMilli(timestampMs);
     }
     

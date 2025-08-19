@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 서명 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 서명 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - 이메일 서명 생성, 수정, 삭제
  * - 기본 서명 설정
@@ -121,10 +121,10 @@ class SignatureApiService {
 
   /**
    * 사용자의 모든 서명을 조회합니다.
-   * 
+   *
    * @param params 검색 및 페이지네이션 파라미터
    * @returns Promise<PageResponse<SignatureDto>> 서명 목록
-   * 
+   *
    * @example
    * ```typescript
    * const signatures = await signatureApiService.getSignatures({
@@ -140,7 +140,7 @@ class SignatureApiService {
 
   /**
    * 특정 서명의 상세 정보를 조회합니다.
-   * 
+   *
    * @param signatureId 서명 ID
    * @returns Promise<SignatureDto> 서명 상세 정보
    */
@@ -150,7 +150,7 @@ class SignatureApiService {
 
   /**
    * 활성화된 서명 목록을 조회합니다.
-   * 
+   *
    * @returns Promise<SignatureDto[]> 활성화된 서명 목록
    */
   async getActiveSignatures(): Promise<SignatureDto[]> {
@@ -160,9 +160,9 @@ class SignatureApiService {
 
   /**
    * 기본 서명을 조회합니다.
-   * 
+   *
    * @returns Promise<SignatureDto | null> 기본 서명 (없으면 null)
-   * 
+   *
    * @example
    * ```typescript
    * const defaultSignature = await signatureApiService.getDefaultSignature()
@@ -174,7 +174,7 @@ class SignatureApiService {
   async getDefaultSignature(): Promise<SignatureDto | null> {
     try {
       return await TypedApiClient.get<SignatureDto>('/signatures/default')
-    } catch (error) {
+    } catch (_error) {
       // 기본 서명이 없는 경우 null 반환
       return null
     }
@@ -184,10 +184,10 @@ class SignatureApiService {
 
   /**
    * 새로운 서명을 생성합니다.
-   * 
+   *
    * @param request 서명 생성 요청
    * @returns Promise<SignatureDto> 생성된 서명
-   * 
+   *
    * @example
    * ```typescript
    * const newSignature = await signatureApiService.createSignature({
@@ -211,21 +211,27 @@ class SignatureApiService {
 
   /**
    * 기존 서명을 수정합니다.
-   * 
+   *
    * @param signatureId 서명 ID
    * @param request 서명 수정 요청
    * @returns Promise<SignatureDto> 수정된 서명
    */
-  async updateSignature(signatureId: string, request: UpdateSignatureRequest): Promise<SignatureDto> {
-    return TypedApiClient.put<SignatureDto, UpdateSignatureRequest>(`/signatures/${signatureId}`, request)
+  async updateSignature(
+    signatureId: string,
+    request: UpdateSignatureRequest
+  ): Promise<SignatureDto> {
+    return TypedApiClient.put<SignatureDto, UpdateSignatureRequest>(
+      `/signatures/${signatureId}`,
+      request
+    )
   }
 
   /**
    * 서명을 삭제합니다.
-   * 
+   *
    * @param signatureId 서명 ID
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await signatureApiService.deleteSignature('signature-uuid')
@@ -240,10 +246,10 @@ class SignatureApiService {
 
   /**
    * 서명을 기본 서명으로 설정합니다.
-   * 
+   *
    * @param signatureId 서명 ID
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await signatureApiService.setAsDefault('signature-uuid')
@@ -256,20 +262,20 @@ class SignatureApiService {
 
   /**
    * 서명의 활성화 상태를 변경합니다.
-   * 
+   *
    * @param signatureId 서명 ID
    * @param isActive 활성화 여부
    * @returns Promise<void>
    */
   async toggleActive(signatureId: string, isActive: boolean): Promise<void> {
     return TypedApiClient.patch<void>(`/signatures/${signatureId}/active`, undefined, {
-      params: { isActive }
+      params: { isActive },
     })
   }
 
   /**
    * 여러 서명의 활성화 상태를 일괄 변경합니다.
-   * 
+   *
    * @param signatureIds 서명 ID 목록
    * @param isActive 활성화 여부
    * @returns Promise<void>
@@ -277,7 +283,7 @@ class SignatureApiService {
   async bulkToggleActive(signatureIds: string[], isActive: boolean): Promise<void> {
     return TypedApiClient.patch<void>('/signatures/bulk/active', {
       signatureIds,
-      isActive
+      isActive,
     })
   }
 
@@ -285,10 +291,10 @@ class SignatureApiService {
 
   /**
    * 서명의 미리보기를 생성합니다.
-   * 
+   *
    * @param request 미리보기 요청
    * @returns Promise<SignaturePreviewResponse> 미리보기 결과
-   * 
+   *
    * @example
    * ```typescript
    * const preview = await signatureApiService.previewSignature({
@@ -309,7 +315,7 @@ class SignatureApiService {
 
   /**
    * 사용 가능한 서명 템플릿 목록을 조회합니다.
-   * 
+   *
    * @returns Promise<SignatureTemplate[]> 서명 템플릿 목록
    */
   async getSignatureTemplates(): Promise<SignatureTemplate[]> {
@@ -318,19 +324,21 @@ class SignatureApiService {
 
   /**
    * 특정 카테고리의 서명 템플릿을 조회합니다.
-   * 
+   *
    * @param category 템플릿 카테고리
    * @returns Promise<SignatureTemplate[]> 카테고리별 템플릿 목록
    */
-  async getTemplatesByCategory(category: SignatureTemplate['category']): Promise<SignatureTemplate[]> {
+  async getTemplatesByCategory(
+    category: SignatureTemplate['category']
+  ): Promise<SignatureTemplate[]> {
     return TypedApiClient.get<SignatureTemplate[]>('/signatures/templates', {
-      params: { category }
+      params: { category },
     })
   }
 
   /**
    * 템플릿으로부터 서명을 생성합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @param name 서명 이름
    * @param variables 템플릿 변수 (선택사항)
@@ -343,7 +351,7 @@ class SignatureApiService {
   ): Promise<SignatureDto> {
     return TypedApiClient.post<SignatureDto>(`/signatures/templates/${templateId}/create`, {
       name,
-      variables: variables || {}
+      variables: variables || {},
     })
   }
 
@@ -351,7 +359,7 @@ class SignatureApiService {
 
   /**
    * 서명 사용 통계를 조회합니다.
-   * 
+   *
    * @returns Promise<SignatureStatistics> 서명 통계
    */
   async getStatistics(): Promise<SignatureStatistics> {
@@ -362,19 +370,19 @@ class SignatureApiService {
 
   /**
    * 여러 서명을 일괄 삭제합니다.
-   * 
+   *
    * @param signatureIds 삭제할 서명 ID 목록
    * @returns Promise<void>
    */
   async bulkDeleteSignatures(signatureIds: string[]): Promise<void> {
     return TypedApiClient.delete('/signatures/bulk', {
-      data: { signatureIds }
+      data: { signatureIds },
     })
   }
 
   /**
    * 서명을 복사합니다.
-   * 
+   *
    * @param signatureId 복사할 서명 ID
    * @param name 새 서명 이름
    * @returns Promise<SignatureDto> 복사된 서명
@@ -387,7 +395,7 @@ class SignatureApiService {
 
   /**
    * HTML 서명을 텍스트로 변환합니다.
-   * 
+   *
    * @param htmlContent HTML 내용
    * @returns string 텍스트 내용
    */
@@ -400,7 +408,7 @@ class SignatureApiService {
 
   /**
    * 서명 내용에서 변수를 실제 값으로 치환합니다.
-   * 
+   *
    * @param content 서명 내용
    * @param variables 치환할 변수들
    * @returns string 치환된 내용
@@ -416,7 +424,7 @@ class SignatureApiService {
 
   /**
    * 서명이 기본 서명인지 확인합니다.
-   * 
+   *
    * @param signature 서명 객체
    * @returns boolean 기본 서명 여부
    */
@@ -426,7 +434,7 @@ class SignatureApiService {
 
   /**
    * 서명이 활성화되어 있는지 확인합니다.
-   * 
+   *
    * @param signature 서명 객체
    * @returns boolean 활성화 여부
    */
@@ -436,7 +444,7 @@ class SignatureApiService {
 
   /**
    * 서명 내용의 길이를 검증합니다.
-   * 
+   *
    * @param content 서명 내용
    * @param maxLength 최대 길이 (기본값: 2000자)
    * @returns boolean 유효성 여부
@@ -449,7 +457,7 @@ class SignatureApiService {
 
   /**
    * 서명 이름의 유효성을 검증합니다.
-   * 
+   *
    * @param name 서명 이름
    * @returns { valid: boolean; error?: string } 검증 결과
    */
@@ -473,14 +481,14 @@ class SignatureApiService {
 
   /**
    * 서명 내용에서 사용된 변수를 추출합니다.
-   * 
+   *
    * @param content 서명 내용
    * @returns string[] 변수 목록
    */
   extractVariables(content: string): string[] {
     const variableRegex = /{{(\w+)}}/g
     const variables: string[] = []
-    let match
+    let match: RegExpExecArray | null
 
     while ((match = variableRegex.exec(content)) !== null) {
       if (!variables.includes(match[1])) {

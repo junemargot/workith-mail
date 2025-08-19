@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import * as signatureApi from '../services/signatureApi'
-import { useAuthStore } from './authStore'
 import { extractErrorMessage, logError } from '../utils/errorHandler'
+import { useAuthStore } from './authStore'
 
 interface SignatureStore {
   // 상태

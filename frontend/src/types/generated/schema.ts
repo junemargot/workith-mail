@@ -247,12 +247,12 @@ export interface operations {
 
 // Import types from models
 import type {
-  UserDto,
+  AttachmentDto,
   MailboxDto,
   MessageDto,
-  AttachmentDto,
-  SendMessageRequest,
   // ReplyRequest, // 현재 사용되지 않음
   // ForwardRequest, // 현재 사용되지 않음
-  PageResponse
+  PageResponse, 
+  SendMessageRequest,
+  UserDto
 } from './models'

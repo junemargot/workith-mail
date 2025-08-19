@@ -102,10 +102,8 @@ CREATE INDEX idx_filter_execution_logs_executed_at ON filter_execution_logs(exec
 -- Create triggers for updated_at columns
 CREATE TRIGGER update_mail_filters_updated_at BEFORE UPDATE ON mail_filters FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- Add some default system filters for common use cases
-INSERT INTO mail_filters (id, user_id, name, description, is_active, priority) VALUES
-    ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Spam Detection', 'Automatically detect and move spam emails', TRUE, 1000),
-    ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Newsletter Filter', 'Filter newsletters to specific folder', FALSE, 500);
+-- Note: Default system filters should be added after users are created
+-- Example filters can be added programmatically or via separate migration
 
 -- Create function to get next filter priority
 CREATE OR REPLACE FUNCTION get_next_filter_priority(p_user_id UUID)

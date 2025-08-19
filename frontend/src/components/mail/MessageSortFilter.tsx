@@ -70,29 +70,31 @@ export default function MessageSortFilter({
   const activeFilterCount = Object.values(filterOption).filter((v) => v === true).length
 
   return (
-    <div className="flex items-center justify-between px-6 py-3 bg-gray-50 border-b border-gray-200">
+    <div className="flex items-center justify-between border-gray-200 border-b bg-gray-50 px-6 py-3">
       <div className="flex items-center space-x-4">
         {/* Sort Dropdown */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => setShowSortMenu(!showSortMenu)}
-            className="flex items-center px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-50"
           >
-            <ArrowUpDown className="w-4 h-4 mr-2" />
+            <ArrowUpDown className="mr-2 h-4 w-4" />
             정렬: {sortOptions.find((o) => o.field === sortOption.field)?.label}
             {sortOption.direction === 'desc' ? ' ↓' : ' ↑'}
-            <ChevronDown className="w-4 h-4 ml-2" />
+            <ChevronDown className="ml-2 h-4 w-4" />
           </button>
 
           {showSortMenu && (
-            <div className="absolute left-0 z-10 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200">
+            <div className="absolute left-0 z-10 mt-2 w-48 rounded-lg border border-gray-200 bg-white shadow-lg">
               {sortOptions.map((option) => (
                 <button
+                  type="button"
                   key={option.field}
                   onClick={() => handleSortSelect(option.field)}
-                  className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                  className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 ${
                     sortOption.field === option.field
-                      ? 'font-medium text-blue-600 bg-blue-50'
+                      ? 'bg-blue-50 font-medium text-blue-600'
                       : 'text-gray-700'
                   }`}
                 >
@@ -113,21 +115,22 @@ export default function MessageSortFilter({
         {/* Filter Dropdown */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => setShowFilterMenu(!showFilterMenu)}
-            className="flex items-center px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-50"
           >
-            <FilterIcon className="w-4 h-4 mr-2" />
+            <FilterIcon className="mr-2 h-4 w-4" />
             필터
             {activeFilterCount > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 text-xs font-semibold text-white bg-blue-600 rounded-full">
+              <span className="ml-2 rounded-full bg-blue-600 px-1.5 py-0.5 font-semibold text-white text-xs">
                 {activeFilterCount}
               </span>
             )}
-            <ChevronDown className="w-4 h-4 ml-2" />
+            <ChevronDown className="ml-2 h-4 w-4" />
           </button>
 
           {showFilterMenu && (
-            <div className="absolute left-0 z-10 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 p-4">
+            <div className="absolute left-0 z-10 mt-2 w-56 rounded-lg border border-gray-200 bg-white p-4 shadow-lg">
               <div className="space-y-3">
                 <label className="flex items-center">
                   <input
@@ -136,7 +139,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('unread')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700">읽지 않은 메일만</span>
+                  <span className="ml-2 text-gray-700 text-sm">읽지 않은 메일만</span>
                 </label>
 
                 <label className="flex items-center">
@@ -146,7 +149,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('starred')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700">별표 메일만</span>
+                  <span className="ml-2 text-gray-700 text-sm">별표 메일만</span>
                 </label>
 
                 <label className="flex items-center">
@@ -156,14 +159,15 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('hasAttachment')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700">첨부파일 있음</span>
+                  <span className="ml-2 text-gray-700 text-sm">첨부파일 있음</span>
                 </label>
               </div>
 
               {activeFilterCount > 0 && (
                 <button
+                  type="button"
                   onClick={() => onFilterChange({})}
-                  className="mt-3 w-full text-center text-sm text-blue-600 hover:text-blue-700"
+                  className="mt-3 w-full text-center text-blue-600 text-sm hover:text-blue-700"
                 >
                   필터 초기화
                 </button>
@@ -174,7 +178,7 @@ export default function MessageSortFilter({
       </div>
 
       {/* Count Display */}
-      <div className="text-sm text-gray-600">
+      <div className="text-gray-600 text-sm">
         {filteredCount !== undefined && filteredCount !== totalCount ? (
           <>
             <span className="font-medium">{filteredCount}</span>

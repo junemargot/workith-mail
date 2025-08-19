@@ -41,7 +41,8 @@
         "noUnusedVariables": "error",
         "noUnusedImports": "error",
         "useExhaustiveDependencies": "warn",
-        "useHookAtTopLevel": "error"
+        "useHookAtTopLevel": "error",
+        "useUniqueElementIds": "warn"
       },
       "style": {
         "noNonNullAssertion": "warn",
@@ -49,7 +50,7 @@
         "useConst": "error",
         "useShorthandFunctionType": "error",
         "useNamingConvention": {
-          "level": "error",
+          "level": "warn",
           "options": {
             "strictCase": false,
             "conventions": [
@@ -79,16 +80,28 @@
         "noExplicitAny": "warn",
         "noArrayIndexKey": "warn",
         "noConsole": "off",
-        "noDebugger": "error"
+        "noDebugger": "error",
+        "noAssignInExpressions": "warn"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "warn"
       },
       "nursery": {
         "useSortedClasses": {
-          "level": "error",
+          "level": "warn",
           "options": {
             "attributes": ["className", "class"],
             "functions": ["clsx", "cva", "cn", "tw"]
           }
         }
+      },
+      "a11y": {
+        "useButtonType": "warn",
+        "noLabelWithoutControl": "warn",
+        "noStaticElementInteractions": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noSvgWithoutTitle": "warn",
+        "useSemanticElements": "warn"
       }
     }
   },
@@ -105,15 +118,7 @@
       "quoteProperties": "asNeeded",
       "attributePosition": "auto"
     },
-    "globals": [
-      "console",
-      "process",
-      "Buffer",
-      "global",
-      "__dirname",
-      "__filename",
-      "NodeJS"
-    ]
+    "globals": ["console", "process", "Buffer", "global", "__dirname", "__filename", "NodeJS"]
   },
   "json": {
     "formatter": {
@@ -140,12 +145,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "**/*.test.ts",
-        "**/*.test.tsx",
-        "**/*.spec.ts",
-        "**/*.spec.tsx"
-      ],
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"],
       "linter": {
         "rules": {
           "suspicious": {

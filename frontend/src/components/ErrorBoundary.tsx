@@ -54,17 +54,19 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-          <div className="max-w-md w-full bg-white rounded-lg shadow-xl p-8">
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+          <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-xl">
             <div className="text-center">
               {/* Error Icon */}
-              <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
                 <svg
                   className="h-10 w-10 text-red-600"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  aria-label="Error icon"
                 >
+                  <title>Error icon</title>
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -74,48 +76,53 @@ class ErrorBoundary extends Component<Props, State> {
                 </svg>
               </div>
 
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">문제가 발생했습니다</h1>
+              <h1 className="mb-2 font-bold text-2xl text-gray-900">문제가 발생했습니다</h1>
 
-              <p className="text-gray-600 mb-6">
+              <p className="mb-6 text-gray-600">
                 예기치 않은 오류가 발생했습니다. 불편을 드려 죄송합니다.
               </p>
 
               {/* Error Details (개발 환경에서만 표시) */}
-              {(import.meta as any).env?.MODE === 'development' && this.state.error && (
-                <div className="mb-6 text-left">
-                  <details className="bg-gray-100 rounded-lg p-4">
-                    <summary className="cursor-pointer text-sm font-medium text-gray-700">
-                      오류 상세 정보
-                    </summary>
-                    <div className="mt-2 text-xs text-gray-600">
-                      <p className="font-mono mb-2">{this.state.error.toString()}</p>
-                      {this.state.errorInfo && (
-                        <pre className="overflow-x-auto">{this.state.errorInfo.componentStack}</pre>
-                      )}
-                    </div>
-                  </details>
-                </div>
-              )}
+              {(import.meta as { env?: { MODE?: string } }).env?.MODE === 'development' &&
+                this.state.error && (
+                  <div className="mb-6 text-left">
+                    <details className="rounded-lg bg-gray-100 p-4">
+                      <summary className="cursor-pointer font-medium text-gray-700 text-sm">
+                        오류 상세 정보
+                      </summary>
+                      <div className="mt-2 text-gray-600 text-xs">
+                        <p className="mb-2 font-mono">{this.state.error.toString()}</p>
+                        {this.state.errorInfo && (
+                          <pre className="overflow-x-auto">
+                            {this.state.errorInfo.componentStack}
+                          </pre>
+                        )}
+                      </div>
+                    </details>
+                  </div>
+                )}
 
               {/* Action Buttons */}
               <div className="space-y-3">
                 <button
+                  type="button"
                   onClick={this.handleReset}
-                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  className="flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
                   홈으로 돌아가기
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => window.location.reload()}
-                  className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  className="flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
                   페이지 새로고침
                 </button>
               </div>
 
               {/* Support Link */}
-              <p className="mt-6 text-xs text-gray-500">
+              <p className="mt-6 text-gray-500 text-xs">
                 계속해서 문제가 발생하면{' '}
                 <a href="mailto:support@workith.com" className="text-blue-600 hover:text-blue-500">
                   지원팀에 문의

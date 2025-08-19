@@ -7,7 +7,7 @@ set -e
 
 # 설정 변수
 PROJECT_DIR="/opt/workith-mail"
-COMPOSE_FILE="docker-compose.aws.yml"
+COMPOSE_FILE="docker-compose.aws-dev.yml"
 LOG_FILE="/opt/workith-mail/logs/health-check.log"
 ALERT_THRESHOLD=3  # 연속 실패 시 알림
 RESTART_THRESHOLD=5  # 연속 실패 시 재시작

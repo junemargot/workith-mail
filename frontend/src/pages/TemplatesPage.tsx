@@ -49,7 +49,7 @@ const TemplatesPage: React.FC = () => {
     loadCategories()
     loadTemplates()
     loadPopularTemplates()
-  }, [])
+  }, [loadCategories, loadPopularTemplates, loadTemplates])
 
   const handleSearch = async () => {
     if (searchKeyword.trim()) {
@@ -65,7 +65,7 @@ const TemplatesPage: React.FC = () => {
       await createCategory(categoryForm)
       setShowCategoryModal(false)
       setCategoryForm({ name: '', description: '', color: '#3B82F6' })
-    } catch (error) {
+    } catch (_error) {
       // 에러는 스토어에서 처리됨
     }
   }
@@ -83,7 +83,7 @@ const TemplatesPage: React.FC = () => {
       setShowTemplateModal(false)
       setTemplateForm({ name: '', subject: '', content: '', categoryId: '', isShared: false })
       setEditingTemplate(null)
-    } catch (error) {
+    } catch (_error) {
       // 에러는 스토어에서 처리됨
     }
   }
@@ -92,7 +92,7 @@ const TemplatesPage: React.FC = () => {
     if (confirm('정말로 이 템플릿을 삭제하시겠습니까?')) {
       try {
         await deleteTemplate(templateId)
-      } catch (error) {
+      } catch (_error) {
         // 에러는 스토어에서 처리됨
       }
     }
@@ -102,7 +102,7 @@ const TemplatesPage: React.FC = () => {
 
   if (isLoading && templates.length === 0) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex h-64 items-center justify-center">
         <LoadingSpinner />
       </div>
     )
@@ -111,17 +111,17 @@ const TemplatesPage: React.FC = () => {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">메일 템플릿 관리</h1>
+        <h1 className="mb-4 font-bold text-2xl text-gray-900">메일 템플릿 관리</h1>
 
         {/* 에러 메시지 */}
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+          <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-4">
             <div className="flex">
               <div className="ml-3">
-                <p className="text-sm text-red-700">{error}</p>
+                <p className="text-red-700 text-sm">{error}</p>
                 <button
                   onClick={clearError}
-                  className="text-sm text-red-600 underline hover:text-red-500"
+                  className="text-red-600 text-sm underline hover:text-red-500"
                 >
                   닫기
                 </button>
@@ -131,17 +131,17 @@ const TemplatesPage: React.FC = () => {
         )}
 
         {/* 액션 버튼들 */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="mb-6 flex items-center justify-between">
           <div className="flex space-x-4">
             <button
               onClick={() => setShowCategoryModal(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
             >
               카테고리 추가
             </button>
             <button
               onClick={() => setShowTemplateModal(true)}
-              className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
+              className="rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700"
             >
               템플릿 추가
             </button>
@@ -154,12 +154,12 @@ const TemplatesPage: React.FC = () => {
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
               placeholder="템플릿 검색..."
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
             />
             <button
               onClick={handleSearch}
-              className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700"
+              className="rounded-md bg-gray-600 px-4 py-2 text-white hover:bg-gray-700"
             >
               검색
             </button>
@@ -169,7 +169,7 @@ const TemplatesPage: React.FC = () => {
                   clearSearchResults()
                   setSearchKeyword('')
                 }}
-                className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500"
+                className="rounded-md bg-gray-400 px-4 py-2 text-white hover:bg-gray-500"
               >
                 초기화
               </button>
@@ -178,15 +178,15 @@ const TemplatesPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
         {/* 사이드바 - 카테고리 */}
         <div className="lg:col-span-1">
-          <div className="bg-white p-4 rounded-lg shadow">
-            <h3 className="text-lg font-semibold mb-4">카테고리</h3>
+          <div className="rounded-lg bg-white p-4 shadow">
+            <h3 className="mb-4 font-semibold text-lg">카테고리</h3>
             <div className="space-y-2">
               <button
                 onClick={() => setSelectedCategory(null)}
-                className={`w-full text-left px-3 py-2 rounded-md text-sm ${
+                className={`w-full rounded-md px-3 py-2 text-left text-sm ${
                   selectedCategory === null
                     ? 'bg-blue-100 text-blue-700'
                     : 'text-gray-700 hover:bg-gray-100'
@@ -198,14 +198,14 @@ const TemplatesPage: React.FC = () => {
                 <button
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`w-full text-left px-3 py-2 rounded-md text-sm flex items-center ${
+                  className={`flex w-full items-center rounded-md px-3 py-2 text-left text-sm ${
                     selectedCategory === category.id
                       ? 'bg-blue-100 text-blue-700'
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
                   <div
-                    className="w-3 h-3 rounded-full mr-2"
+                    className="mr-2 h-3 w-3 rounded-full"
                     style={{ backgroundColor: category.color }}
                   ></div>
                   {category.name} ({category.templateCount})
@@ -215,12 +215,12 @@ const TemplatesPage: React.FC = () => {
           </div>
 
           {/* 인기 템플릿 */}
-          <div className="bg-white p-4 rounded-lg shadow mt-6">
-            <h3 className="text-lg font-semibold mb-4">인기 템플릿</h3>
+          <div className="mt-6 rounded-lg bg-white p-4 shadow">
+            <h3 className="mb-4 font-semibold text-lg">인기 템플릿</h3>
             <div className="space-y-2">
               {popularTemplates.slice(0, 5).map((template) => (
                 <div key={template.id} className="text-sm">
-                  <div className="font-medium text-gray-900 truncate">{template.name}</div>
+                  <div className="truncate font-medium text-gray-900">{template.name}</div>
                   <div className="text-gray-500">사용횟수: {template.usageCount}</div>
                 </div>
               ))}
@@ -230,9 +230,9 @@ const TemplatesPage: React.FC = () => {
 
         {/* 메인 콘텐츠 - 템플릿 목록 */}
         <div className="lg:col-span-3">
-          <div className="bg-white rounded-lg shadow">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">
+          <div className="rounded-lg bg-white shadow">
+            <div className="border-gray-200 border-b p-4">
+              <h3 className="font-semibold text-lg">
                 {searchResults.length > 0 ? `검색 결과 (${searchResults.length})` : '템플릿 목록'}
               </h3>
             </div>
@@ -247,21 +247,21 @@ const TemplatesPage: React.FC = () => {
               ) : (
                 filteredTemplates.map((template) => (
                   <div key={template.id} className="p-4 hover:bg-gray-50">
-                    <div className="flex justify-between items-start">
+                    <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="text-lg font-medium text-gray-900">{template.name}</h4>
+                        <h4 className="font-medium text-gray-900 text-lg">{template.name}</h4>
                         {template.subject && (
-                          <p className="text-sm text-gray-600 mt-1">제목: {template.subject}</p>
+                          <p className="mt-1 text-gray-600 text-sm">제목: {template.subject}</p>
                         )}
-                        <p className="text-sm text-gray-500 mt-2 line-clamp-2">
+                        <p className="mt-2 line-clamp-2 text-gray-500 text-sm">
                           {template.content}
                         </p>
 
-                        <div className="flex items-center mt-3 space-x-4 text-xs text-gray-500">
+                        <div className="mt-3 flex items-center space-x-4 text-gray-500 text-xs">
                           {template.categoryName && (
                             <span className="inline-flex items-center">
                               <div
-                                className="w-2 h-2 rounded-full mr-1"
+                                className="mr-1 h-2 w-2 rounded-full"
                                 style={{ backgroundColor: template.categoryColor }}
                               ></div>
                               {template.categoryName}
@@ -270,14 +270,14 @@ const TemplatesPage: React.FC = () => {
                           <span>사용: {template.usageCount}회</span>
                           <span>{new Date(template.createdAt).toLocaleDateString()}</span>
                           {template.isShared && (
-                            <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                            <span className="rounded-full bg-blue-100 px-2 py-1 text-blue-700">
                               공유됨
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="flex space-x-2 ml-4">
+                      <div className="ml-4 flex space-x-2">
                         <button
                           onClick={() => {
                             setEditingTemplate(template)
@@ -290,13 +290,13 @@ const TemplatesPage: React.FC = () => {
                             })
                             setShowTemplateModal(true)
                           }}
-                          className="text-blue-600 hover:text-blue-800 text-sm"
+                          className="text-blue-600 text-sm hover:text-blue-800"
                         >
                           수정
                         </button>
                         <button
                           onClick={() => handleDeleteTemplate(template.id)}
-                          className="text-red-600 hover:text-red-800 text-sm"
+                          className="text-red-600 text-sm hover:text-red-800"
                         >
                           삭제
                         </button>
@@ -312,51 +312,51 @@ const TemplatesPage: React.FC = () => {
 
       {/* 카테고리 추가 모달 */}
       {showCategoryModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-            <h3 className="text-lg font-semibold mb-4">카테고리 추가</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
+          <div className="w-96 rounded-lg bg-white p-6 shadow-lg">
+            <h3 className="mb-4 font-semibold text-lg">카테고리 추가</h3>
             <form onSubmit={handleCreateCategory}>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">카테고리명</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">카테고리명</label>
                 <input
                   type="text"
                   value={categoryForm.name}
                   onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">설명</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">설명</label>
                 <textarea
                   value={categoryForm.description}
                   onChange={(e) =>
                     setCategoryForm({ ...categoryForm, description: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   rows={3}
                 />
               </div>
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">색상</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">색상</label>
                 <input
                   type="color"
                   value={categoryForm.color}
                   onChange={(e) => setCategoryForm({ ...categoryForm, color: e.target.value })}
-                  className="w-full h-10 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="h-10 w-full rounded-md border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div className="flex justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => setShowCategoryModal(false)}
-                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                  className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                  className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
                   disabled={isLoading}
                 >
                   {isLoading ? '추가 중...' : '추가'}
@@ -369,28 +369,28 @@ const TemplatesPage: React.FC = () => {
 
       {/* 템플릿 추가/수정 모달 */}
       {showTemplateModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-2xl max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
+          <div className="max-h-[90vh] w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-lg">
+            <h3 className="mb-4 font-semibold text-lg">
               {editingTemplate ? '템플릿 수정' : '템플릿 추가'}
             </h3>
             <form onSubmit={handleCreateTemplate}>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">템플릿명</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">템플릿명</label>
                 <input
                   type="text"
                   value={templateForm.name}
                   onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">카테고리</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">카테고리</label>
                 <select
                   value={templateForm.categoryId}
                   onChange={(e) => setTemplateForm({ ...templateForm, categoryId: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="">카테고리 선택</option>
                   {categories.map((category) => (
@@ -401,26 +401,26 @@ const TemplatesPage: React.FC = () => {
                 </select>
               </div>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">메일 제목</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">메일 제목</label>
                 <input
                   type="text"
                   value={templateForm.subject}
                   onChange={(e) => setTemplateForm({ ...templateForm, subject: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   placeholder="{{name}}님께 안내드립니다."
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">메일 본문</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">메일 본문</label>
                 <textarea
                   value={templateForm.content}
                   onChange={(e) => setTemplateForm({ ...templateForm, content: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   rows={10}
                   placeholder="안녕하세요 {{name}}님,&#10;&#10;{{content}}&#10;&#10;감사합니다."
                   required
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="mt-1 text-gray-500 text-xs">
                   변수 사용법: {'{{name}}'}, {'{{date}}'}, {'{{company}}'} 등의 형태로 입력하세요.
                 </p>
               </div>
@@ -434,7 +434,7 @@ const TemplatesPage: React.FC = () => {
                     }
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-700">다른 사용자와 공유</span>
+                  <span className="text-gray-700 text-sm">다른 사용자와 공유</span>
                 </label>
               </div>
               <div className="flex justify-end space-x-2">
@@ -451,13 +451,13 @@ const TemplatesPage: React.FC = () => {
                       isShared: false,
                     })
                   }}
-                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                  className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                  className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
                   disabled={isLoading}
                 >
                   {isLoading

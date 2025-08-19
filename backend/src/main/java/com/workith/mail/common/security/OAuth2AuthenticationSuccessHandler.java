@@ -73,8 +73,17 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     }
 
     private String getFrontendUrl() {
-        // 첫 번째 허용된 도메인을 프론트엔드 URL로 사용
+        // 허용된 도메인 중에서 적절한 프론트엔드 URL 선택
         String[] origins = allowedOrigins.split(",");
-        return origins.length > 0 ? origins[0] : "http://localhost:3000";
+        
+        // dev.workith.com이 포함되어 있으면 우선 사용
+        for (String origin : origins) {
+            if (origin.contains("dev.workith.com")) {
+                return origin.trim();
+            }
+        }
+        
+        // 그 외에는 첫 번째 허용된 도메인 사용
+        return origins.length > 0 ? origins[0].trim() : "http://localhost:3001";
     }
 }

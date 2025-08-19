@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 템플릿 API 서비스
- * 
+ *
  * OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 템플릿 관련 API 클라이언트입니다.
- * 
+ *
  * 지원하는 기능:
  * - 메일 템플릿 생성, 수정, 삭제
  * - 템플릿 카테고리 관리
@@ -13,7 +13,7 @@
  */
 
 import type { PageRequest, PageResponse } from '@/types/generated/common'
-import type { TemplateDto, TemplateCategory } from '@/types/generated/models'
+import type { TemplateCategory, TemplateDto } from '@/types/generated/models'
 import { TypedApiClient } from './index'
 
 /**
@@ -187,10 +187,10 @@ class TemplateApiService {
 
   /**
    * 사용자의 모든 템플릿을 조회합니다.
-   * 
+   *
    * @param params 검색 및 페이지네이션 파라미터
    * @returns Promise<PageResponse<TemplateDto>> 템플릿 목록
-   * 
+   *
    * @example
    * ```typescript
    * const templates = await templateApiService.getTemplates({
@@ -207,7 +207,7 @@ class TemplateApiService {
 
   /**
    * 특정 템플릿의 상세 정보를 조회합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @returns Promise<TemplateDto> 템플릿 상세 정보
    */
@@ -217,7 +217,7 @@ class TemplateApiService {
 
   /**
    * 활성화된 템플릿 목록을 조회합니다.
-   * 
+   *
    * @param category 카테고리 필터 (선택사항)
    * @returns Promise<TemplateDto[]> 활성화된 템플릿 목록
    */
@@ -228,7 +228,7 @@ class TemplateApiService {
 
   /**
    * 특정 카테고리의 템플릿을 조회합니다.
-   * 
+   *
    * @param category 템플릿 카테고리
    * @returns Promise<TemplateDto[]> 카테고리별 템플릿 목록
    */
@@ -241,10 +241,10 @@ class TemplateApiService {
 
   /**
    * 새로운 템플릿을 생성합니다.
-   * 
+   *
    * @param request 템플릿 생성 요청
    * @returns Promise<TemplateDto> 생성된 템플릿
-   * 
+   *
    * @example
    * ```typescript
    * const newTemplate = await templateApiService.createTemplate({
@@ -271,21 +271,24 @@ class TemplateApiService {
 
   /**
    * 기존 템플릿을 수정합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @param request 템플릿 수정 요청
    * @returns Promise<TemplateDto> 수정된 템플릿
    */
   async updateTemplate(templateId: string, request: UpdateTemplateRequest): Promise<TemplateDto> {
-    return TypedApiClient.put<TemplateDto, UpdateTemplateRequest>(`/templates/${templateId}`, request)
+    return TypedApiClient.put<TemplateDto, UpdateTemplateRequest>(
+      `/templates/${templateId}`,
+      request
+    )
   }
 
   /**
    * 템플릿을 삭제합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @returns Promise<void>
-   * 
+   *
    * @example
    * ```typescript
    * await templateApiService.deleteTemplate('template-uuid')
@@ -300,20 +303,20 @@ class TemplateApiService {
 
   /**
    * 템플릿의 활성화 상태를 변경합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @param isActive 활성화 여부
    * @returns Promise<void>
    */
   async toggleActive(templateId: string, isActive: boolean): Promise<void> {
     return TypedApiClient.patch<void>(`/templates/${templateId}/active`, undefined, {
-      params: { isActive }
+      params: { isActive },
     })
   }
 
   /**
    * 여러 템플릿의 활성화 상태를 일괄 변경합니다.
-   * 
+   *
    * @param templateIds 템플릿 ID 목록
    * @param isActive 활성화 여부
    * @returns Promise<void>
@@ -321,7 +324,7 @@ class TemplateApiService {
   async bulkToggleActive(templateIds: string[], isActive: boolean): Promise<void> {
     return TypedApiClient.patch<void>('/templates/bulk/active', {
       templateIds,
-      isActive
+      isActive,
     })
   }
 
@@ -329,10 +332,10 @@ class TemplateApiService {
 
   /**
    * 템플릿의 미리보기를 생성합니다.
-   * 
+   *
    * @param request 미리보기 요청
    * @returns Promise<TemplatePreviewResponse> 미리보기 결과
-   * 
+   *
    * @example
    * ```typescript
    * const preview = await templateApiService.previewTemplate({
@@ -352,10 +355,10 @@ class TemplateApiService {
 
   /**
    * 템플릿을 메시지 작성에 적용합니다.
-   * 
+   *
    * @param request 템플릿 적용 요청
    * @returns Promise<ApplyTemplateResponse> 적용 결과
-   * 
+   *
    * @example
    * ```typescript
    * const appliedTemplate = await templateApiService.applyTemplate({
@@ -376,7 +379,7 @@ class TemplateApiService {
 
   /**
    * 기존 템플릿을 복사하여 새 템플릿을 생성합니다.
-   * 
+   *
    * @param templateId 복사할 템플릿 ID
    * @param name 새 템플릿 이름
    * @returns Promise<TemplateDto> 복사된 템플릿
@@ -387,7 +390,7 @@ class TemplateApiService {
 
   /**
    * 템플릿을 내보내기 형식으로 조회합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @returns Promise<TemplateExportData> 내보내기용 템플릿 데이터
    */
@@ -397,7 +400,7 @@ class TemplateApiService {
 
   /**
    * 템플릿을 가져옵니다.
-   * 
+   *
    * @param exportData 가져올 템플릿 데이터
    * @returns Promise<TemplateDto> 가져온 템플릿
    */
@@ -409,7 +412,7 @@ class TemplateApiService {
 
   /**
    * 템플릿에서 사용된 변수를 분석합니다.
-   * 
+   *
    * @param templateId 템플릿 ID
    * @returns Promise<TemplateVariable[]> 변수 목록
    */
@@ -419,7 +422,7 @@ class TemplateApiService {
 
   /**
    * 사용 가능한 시스템 변수 목록을 조회합니다.
-   * 
+   *
    * @returns Promise<TemplateVariable[]> 시스템 변수 목록
    */
   async getSystemVariables(): Promise<TemplateVariable[]> {
@@ -430,7 +433,7 @@ class TemplateApiService {
 
   /**
    * 템플릿 사용 통계를 조회합니다.
-   * 
+   *
    * @returns Promise<TemplateStatistics> 템플릿 통계
    */
   async getStatistics(): Promise<TemplateStatistics> {
@@ -441,19 +444,19 @@ class TemplateApiService {
 
   /**
    * 여러 템플릿을 일괄 삭제합니다.
-   * 
+   *
    * @param templateIds 삭제할 템플릿 ID 목록
    * @returns Promise<void>
    */
   async bulkDeleteTemplates(templateIds: string[]): Promise<void> {
     return TypedApiClient.delete('/templates/bulk', {
-      data: { templateIds }
+      data: { templateIds },
     })
   }
 
   /**
    * 여러 템플릿의 카테고리를 일괄 변경합니다.
-   * 
+   *
    * @param templateIds 템플릿 ID 목록
    * @param category 새 카테고리
    * @returns Promise<void>
@@ -461,7 +464,7 @@ class TemplateApiService {
   async bulkUpdateCategory(templateIds: string[], category: TemplateCategory): Promise<void> {
     return TypedApiClient.patch<void>('/templates/bulk/category', {
       templateIds,
-      category
+      category,
     })
   }
 
@@ -469,46 +472,46 @@ class TemplateApiService {
 
   /**
    * 템플릿 카테고리를 한국어로 변환합니다.
-   * 
+   *
    * @param category 템플릿 카테고리
    * @returns string 한국어 카테고리 이름
    */
   getCategoryLabel(category: TemplateCategory): string {
     const categoryLabels: Record<TemplateCategory, string> = {
-      'GENERAL': '일반',
-      'BUSINESS': '비즈니스',
-      'PERSONAL': '개인',
-      'SYSTEM': '시스템'
+      GENERAL: '일반',
+      BUSINESS: '비즈니스',
+      PERSONAL: '개인',
+      SYSTEM: '시스템',
     }
     return categoryLabels[category] || category
   }
 
   /**
    * 템플릿 카테고리에 따른 아이콘을 반환합니다.
-   * 
+   *
    * @param category 템플릿 카테고리
    * @returns string 아이콘 이름
    */
   getCategoryIcon(category: TemplateCategory): string {
     const iconMap: Record<TemplateCategory, string> = {
-      'GENERAL': 'file-text',
-      'BUSINESS': 'briefcase',
-      'PERSONAL': 'user',
-      'SYSTEM': 'settings'
+      GENERAL: 'file-text',
+      BUSINESS: 'briefcase',
+      PERSONAL: 'user',
+      SYSTEM: 'settings',
     }
     return iconMap[category] || 'file-text'
   }
 
   /**
    * 템플릿 내용에서 변수를 추출합니다.
-   * 
+   *
    * @param content 템플릿 내용
    * @returns string[] 변수 목록
    */
   extractVariables(content: string): string[] {
     const variableRegex = /{{(\w+)}}/g
     const variables: string[] = []
-    let match
+    let match: RegExpExecArray | null
 
     while ((match = variableRegex.exec(content)) !== null) {
       if (!variables.includes(match[1])) {
@@ -521,7 +524,7 @@ class TemplateApiService {
 
   /**
    * 템플릿 내용에서 변수를 실제 값으로 치환합니다.
-   * 
+   *
    * @param content 템플릿 내용
    * @param variables 치환할 변수들
    * @returns string 치환된 내용
@@ -537,7 +540,7 @@ class TemplateApiService {
 
   /**
    * 템플릿 내용의 유효성을 검증합니다.
-   * 
+   *
    * @param subject 제목 템플릿
    * @param bodyText 본문 템플릿
    * @returns { valid: boolean; errors: string[] } 검증 결과
@@ -565,7 +568,7 @@ class TemplateApiService {
     const bodyMatches = bodyText.match(invalidVariables)
 
     if (subjectMatches) {
-      subjectMatches.forEach(match => {
+      subjectMatches.forEach((match) => {
         if (!/^{{\w+}}$/.test(match)) {
           errors.push(`제목의 변수 구문이 올바르지 않습니다: ${match}`)
         }
@@ -573,7 +576,7 @@ class TemplateApiService {
     }
 
     if (bodyMatches) {
-      bodyMatches.forEach(match => {
+      bodyMatches.forEach((match) => {
         if (!/^{{\w+}}$/.test(match)) {
           errors.push(`본문의 변수 구문이 올바르지 않습니다: ${match}`)
         }
@@ -582,20 +585,20 @@ class TemplateApiService {
 
     return {
       valid: errors.length === 0,
-      errors
+      errors,
     }
   }
 
   /**
    * 템플릿을 JSON 파일로 다운로드합니다.
-   * 
+   *
    * @param template 다운로드할 템플릿
    * @param filename 파일명 (선택사항)
    */
   async downloadTemplateAsJson(template: TemplateDto, filename?: string): Promise<void> {
     const exportData = await this.exportTemplate(template.id)
     const dataStr = JSON.stringify(exportData, null, 2)
-    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr)
+    const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`
 
     const exportFileDefaultName = filename || `template-${template.name.replace(/\s+/g, '-')}.json`
 
@@ -607,7 +610,7 @@ class TemplateApiService {
 
   /**
    * JSON 파일에서 템플릿을 읽어옵니다.
-   * 
+   *
    * @param file JSON 파일
    * @returns Promise<TemplateExportData> 템플릿 데이터
    */
@@ -618,7 +621,7 @@ class TemplateApiService {
         try {
           const json = JSON.parse(e.target?.result as string) as TemplateExportData
           resolve(json)
-        } catch (error) {
+        } catch (_error) {
           reject(new Error('올바르지 않은 템플릿 파일입니다.'))
         }
       }
@@ -629,7 +632,7 @@ class TemplateApiService {
 
   /**
    * 템플릿이 활성화되어 있는지 확인합니다.
-   * 
+   *
    * @param template 템플릿 객체
    * @returns boolean 활성화 여부
    */

@@ -1,9 +1,9 @@
 /**
  * 타입 안전성이 보장된 통합 API 클라이언트
- * 
+ *
  * 이 파일은 OpenAPI 스펙에서 자동 생성된 타입들을 사용하여
  * 완전한 타입 안전성을 제공하는 API 클라이언트를 구현합니다.
- * 
+ *
  * 주요 특징:
  * - OpenAPI 스펙 기반 완전한 타입 안전성
  * - Axios 인터셉터를 통한 인증 및 에러 처리
@@ -14,27 +14,27 @@
 
 import type { AxiosResponse } from 'axios'
 import type {
+  ApiErrorResponse,
   ApiResponse,
   ApiSuccessResponse,
-  ApiErrorResponse,
   PageRequest,
   PageResponse,
   TokenInfo,
 } from '@/types/generated/common'
 import type {
-  UserDto,
+  AttachmentDto,
+  FilterDto,
+  ForwardRequest,
   MailboxDto,
   MessageDto,
-  AttachmentDto,
-  SendMessageRequest,
-  ReplyRequest,
-  ForwardRequest,
-  FilterDto,
-  TemplateDto,
-  SignatureDto,
   NotificationDto,
+  ReplyRequest,
+  SendMessageRequest,
+  SignatureDto,
+  TemplateDto,
+  UserDto,
 } from '@/types/generated/models'
-import { apiClient } from '../api'
+import { apiClient } from '../apiClient'
 
 /**
  * API 응답 처리 유틸리티 클래스
@@ -146,10 +146,7 @@ export class TypedApiClient {
    * @param config 요청 설정
    * @returns 타입이 보장된 응답 데이터
    */
-  static async get<T>(
-    url: string,
-    config?: Parameters<typeof apiClient.get>[1]
-  ): Promise<T> {
+  static async get<T>(url: string, config?: Parameters<typeof apiClient.get>[1]): Promise<T> {
     const response = await apiClient.get<ApiSuccessResponse<T>>(url, config)
     return ApiResponseHelper.extractData(response)
   }
@@ -208,10 +205,7 @@ export class TypedApiClient {
    * @param config 요청 설정
    * @returns void
    */
-  static async delete(
-    url: string,
-    config?: Parameters<typeof apiClient.delete>[1]
-  ): Promise<void> {
+  static async delete(url: string, config?: Parameters<typeof apiClient.delete>[1]): Promise<void> {
     const response = await apiClient.delete<ApiSuccessResponse<void>>(url, config)
     ApiResponseHelper.extractVoid(response)
   }
@@ -236,10 +230,7 @@ export class TypedApiClient {
    * @param config 요청 설정
    * @returns Blob 데이터
    */
-  static async getBlob(
-    url: string,
-    config?: Parameters<typeof apiClient.get>[1]
-  ): Promise<Blob> {
+  static async getBlob(url: string, config?: Parameters<typeof apiClient.get>[1]): Promise<Blob> {
     const response = await apiClient.get(url, {
       ...config,
       responseType: 'blob',
@@ -265,52 +256,52 @@ export interface SearchParams extends PageRequest {
   keyword: string
 }
 
+import { attachmentApiService } from './attachmentApi'
 // 서비스별 API 클라이언트들을 import하여 통합
 import { authApiService } from './authApi'
-import { mailApiService } from './mailApi' 
-import { attachmentApiService } from './attachmentApi'
 import { filterApiService } from './filterApi'
+import { mailApiService } from './mailApi'
 import { notificationApiService } from './notificationApi'
 import { signatureApiService } from './signatureApi'
 import { templateApiService } from './templateApi'
 
 // 개별 서비스들을 다시 export
-export { 
+export {
   authApiService,
   mailApiService,
   attachmentApiService,
   filterApiService,
   notificationApiService,
   signatureApiService,
-  templateApiService
+  templateApiService,
 }
 
 /**
  * 통합 API 클라이언트 객체
  * 모든 API 서비스를 하나의 객체로 통합하여 사용 편의성을 제공합니다.
- * 
+ *
  * @example
  * ```typescript
  * import { api } from '@/services/api'
- * 
+ *
  * // 인증
  * const user = await api.auth.getCurrentUser()
- * 
+ *
  * // 메일
  * const messages = await api.mail.getMessages({ page: 0, size: 20 })
- * 
+ *
  * // 첨부파일
  * const attachment = await api.attachment.uploadAttachment(file)
- * 
+ *
  * // 필터
  * const filters = await api.filter.getUserFilters()
- * 
+ *
  * // 알림
  * const notifications = await api.notification.getNotifications()
- * 
+ *
  * // 서명
  * const signatures = await api.signature.getSignatures()
- * 
+ *
  * // 템플릿
  * const templates = await api.template.getTemplates()
  * ```
