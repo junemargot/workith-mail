@@ -40,8 +40,8 @@ jobs:
           additional_permissions: |
             actions: read
           
-          # Optional: Specify model (defaults to Claude Sonnet 4, uncomment for Claude Opus 4)
-          # model: "claude-opus-4-20250514"
+          # Optional: Specify model (defaults to Claude Sonnet 4, uncomment for Claude Opus 4.1)
+          # model: "claude-opus-4-1-20250805"
           
           # Optional: Customize the trigger phrase (default: @claude)
           # trigger_phrase: "/claude"
@@ -57,11 +57,7 @@ jobs:
           #   Follow our coding standards
           #   Ensure all new code has tests
           #   Use TypeScript for new files
-          custom_instructions: |
-            Always think in English, speak in Korean
-            Follow the CLAUDE.md guidelines in this repository
-            Use Korean strings as i18n keys with English translations
-            Always run pnpm-based commands instead of npm
+          
           # Optional: Custom environment variables for Claude
           # claude_env: |
           #   NODE_ENV: test
