@@ -66,14 +66,17 @@ export default function ComposePage() {
 
   // 기본 서명 자동 삽입
   useEffect(() => {
-    if (defaultSignature && !formData.bodyText.includes(defaultSignature.content)) {
+    if (defaultSignature?.content &&
+        formData.bodyText !== undefined && 
+        !formData.bodyText.includes(defaultSignature.content)) {
+    
       setFormData((prev) => ({
         ...prev,
         bodyText: `${prev.bodyText}\n\n${defaultSignature.content}`,
       }))
       setSelectedSignature(defaultSignature)
     }
-  }, [defaultSignature, formData.bodyText.includes])
+  }, [defaultSignature, formData.bodyText])
 
   // 템플릿 적용 함수
   const handleApplyTemplate = async (template: MailTemplate) => {
@@ -98,7 +101,7 @@ export default function ComposePage() {
         setFormData((prev) => ({
           ...prev,
           subject: result.subject || prev.subject,
-          body: result.content,
+          bodyText: result.content,
         }))
 
         setShowTemplateModal(false)
@@ -122,7 +125,7 @@ export default function ComposePage() {
       setFormData((prev) => ({
         ...prev,
         subject: result.subject || prev.subject,
-        body: result.content,
+        bodyText: result.content,
       }))
 
       setShowVariableModal(false)
@@ -145,7 +148,7 @@ export default function ComposePage() {
     // 새 서명 추가
     setFormData((prev) => ({
       ...prev,
-      body: `${currentBody}\n\n${signature.content}`,
+      bodyText: `${currentBody}\n\n${signature.content}`,
     }))
 
     setSelectedSignature(signature)
