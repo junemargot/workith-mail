@@ -63,6 +63,7 @@ permissions:
   contents: read
   packages: write
   id-token: write
+  pull-requests: read  # PR 정보 읽기 권한 추가
 
 jobs:
   # 변경 사항 감지
@@ -276,7 +277,10 @@ jobs:
     name: '보안 스캔'
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
-    
+    permissions:
+      security-events: write  # SARIF 파일 업로드를 위한 권한
+      contents: read
+
     steps:
       - name: 'Checkout 코드'
         uses: actions/checkout@v4
@@ -290,7 +294,7 @@ jobs:
           output: 'trivy-results.sarif'
 
       - name: '스캔 결과 업로드'
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'
