@@ -47,6 +47,7 @@ export default function ComposePage() {
   const [templateVariables, setTemplateVariables] = useState<Record<string, string>>({})
   const [showVariableModal, setShowVariableModal] = useState(false)
   const [signatureInserted, setSignatureInserted] = useState(false);
+  const [removedSignature, setRemovedSignature] = useState(false);
 
   // 초기 로드 - user가 있을 때만 실행
   useEffect(() => {
@@ -69,7 +70,8 @@ export default function ComposePage() {
   useEffect(() => {
     if(defaultSignature?.content &&
       !signatureInserted &&
-      formData.bodyText === '' &&
+      !removedSignature &&
+      formData.bodyText.trim() === '' &&
       defaultSignature.content.trim() !== '') {
         
         setFormData((prev) => ({
@@ -79,7 +81,7 @@ export default function ComposePage() {
         setSelectedSignature(defaultSignature);
         setSignatureInserted(true);
       }
-  }, [defaultSignature]);
+    }, [defaultSignature, signatureInserted, formData.bodyText, removedSignature]);
 
   // 템플릿 적용 함수
   const handleApplyTemplate = async (template: MailTemplate) => {
@@ -168,6 +170,7 @@ export default function ComposePage() {
       }));
       setSelectedSignature(null);
       setSignatureInserted(false);
+      setRemovedSignature(true);
       toast.success('서명이 제거되었습니다.');
     }
   }
@@ -682,7 +685,7 @@ export default function ComposePage() {
             <h3 className="mb-4 font-semibold text-lg">서명 선택</h3>
 
             {/* 현재 선택된 서명 표시 */}
-            {selectedSignature && (
+            {selectedSignature && formData.bodyText.includes(selectedSignature.content) && (
               <div className="mb-4 rounded-md border border-blue-200 bg-blue-50 p-3">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-blue-800 text-sm">
