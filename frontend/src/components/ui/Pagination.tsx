@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 interface PaginationProps {
   currentPage: number
@@ -17,6 +18,7 @@ export default function Pagination({
   onPageChange,
   onItemsPerPageChange,
 }: PaginationProps) {
+  const { t } = useTranslation()
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
@@ -69,7 +71,7 @@ export default function Pagination({
       <div className="flex items-center space-x-4">
         <p className="text-gray-700 text-sm">
           {totalItems === 0 ? (
-            '항목 없음'
+            t('ui.pagination.noItems')
           ) : (
             <>
               <span className="font-medium">{startItem}</span>
@@ -77,14 +79,14 @@ export default function Pagination({
               <span className="font-medium">{endItem}</span>
               <span className="text-gray-500"> / </span>
               <span className="font-medium">{totalItems}</span>
-              <span className="text-gray-500"> 항목</span>
+              <span className="text-gray-500"> {t('ui.pagination.items')}</span>
             </>
           )}
         </p>
 
         {onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <label className="text-gray-600 text-sm">페이지당:</label>
+            <label className="text-gray-600 text-sm">{t('ui.pagination.itemsPerPage')}</label>
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
@@ -110,7 +112,7 @@ export default function Pagination({
               ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
-          title="처음 페이지"
+          title={t('ui.pagination.firstPage')}
         >
           <ChevronsLeft className="h-5 w-5" />
         </button>
@@ -124,7 +126,7 @@ export default function Pagination({
               ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
-          title="이전 페이지"
+          title={t('ui.pagination.previousPage')}
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -166,7 +168,7 @@ export default function Pagination({
               ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
-          title="다음 페이지"
+          title={t('ui.pagination.nextPage')}
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -180,7 +182,7 @@ export default function Pagination({
               ? 'cursor-not-allowed text-gray-300'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
-          title="마지막 페이지"
+          title={t('ui.pagination.lastPage')}
         >
           <ChevronsRight className="h-5 w-5" />
         </button>

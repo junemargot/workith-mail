@@ -10,6 +10,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { mailApiService } from '../services/api/mailApi'
 import { useAuthStore } from '../stores/authStore'
 import { useMailStore } from '../stores/mailStore'
@@ -33,6 +34,7 @@ interface DashboardStats {
 
 export default function DashboardPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const { mailboxes, fetchMailboxes, isLoading: isLoadingMailboxes } = useMailStore()
   const { unreadCount } = useNotificationStore()
@@ -125,13 +127,13 @@ export default function DashboardPage() {
   const getMailboxDisplayName = (type: string, name: string) => {
     switch (type) {
       case 'INBOX':
-        return '받은메일함'
+        return t('mail.inbox')
       case 'SENT':
-        return '보낸메일함'
+        return t('mail.sent')
       case 'DRAFTS':
-        return '임시보관함'
+        return t('mail.drafts')
       case 'TRASH':
-        return '휴지통'
+        return t('mail.trash')
       default:
         return name
     }
@@ -170,7 +172,7 @@ export default function DashboardPage() {
       <div className="flex h-screen items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-gray-900 border-b-2"></div>
-          <p className="mt-4 text-gray-600">메일함을 불러오는 중...</p>
+          <p className="mt-4 text-gray-600">{t('dashboard.loadingMailboxes')}</p>
         </div>
       </div>
     )
@@ -181,9 +183,9 @@ export default function DashboardPage() {
       {/* Welcome Section */}
       <div className="mb-8">
         <h1 className="mb-2 font-bold text-3xl text-gray-900">
-          안녕하세요, {user?.name || '사용자'}님 👋
+                      {t('dashboard.welcome', { name: user?.name || t('user.unknownUser') })}
         </h1>
-        <p className="text-gray-600">오늘도 효율적인 메일 관리를 시작해보세요.</p>
+        <p className="text-gray-600">{t('dashboard.subtitle')}</p>
       </div>
 
       {/* Stats Cards */}
@@ -191,7 +193,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">전체 메일</p>
+              <p className="text-gray-600 text-sm">{t('dashboard.totalMail')}</p>
               <p className="font-bold text-2xl text-gray-900">{stats.totalMessages}</p>
             </div>
             <div className="rounded-lg bg-blue-100 p-3">
@@ -203,7 +205,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">읽지 않은 메일</p>
+              <p className="text-gray-600 text-sm">{t('dashboard.unreadMail')}</p>
               <p className="font-bold text-2xl text-gray-900">{stats.unreadMessages}</p>
             </div>
             <div className="rounded-lg bg-red-100 p-3">
@@ -215,7 +217,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">임시보관</p>
+              <p className="text-gray-600 text-sm">{t('dashboard.drafts')}</p>
               <p className="font-bold text-2xl text-gray-900">{stats.drafts}</p>
             </div>
             <div className="rounded-lg bg-yellow-100 p-3">
@@ -227,7 +229,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">알림</p>
+              <p className="text-gray-600 text-sm">{t('dashboard.notifications')}</p>
               <p className="font-bold text-2xl text-gray-900">{unreadCount}</p>
             </div>
             <div className="rounded-lg bg-purple-100 p-3">
@@ -252,7 +254,7 @@ export default function DashboardPage() {
                   <h3 className="font-semibold text-gray-900 transition-colors group-hover:text-blue-600">
                     {getMailboxDisplayName(mailbox.type, mailbox.name)}
                   </h3>
-                  <p className="text-gray-500 text-sm">{mailbox.messageCount || 0}개 메일</p>
+                  <p className="text-gray-500 text-sm">{t('dashboard.mailCount', { count: mailbox.messageCount || 0 })}</p>
                 </div>
               </div>
               {(mailbox.unreadCount || 0) > 0 && (
@@ -269,13 +271,13 @@ export default function DashboardPage() {
         {/* Recent Messages */}
         <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
           <div className="border-gray-200 border-b px-6 py-4">
-            <h2 className="font-semibold text-gray-900 text-lg">최근 받은 메일</h2>
+            <h2 className="font-semibold text-gray-900 text-lg">{t('dashboard.recentMessages')}</h2>
           </div>
           <div className="divide-y divide-gray-100">
             {isLoadingRecent ? (
               <div className="p-6 text-center">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-gray-900 border-b-2"></div>
-                <p className="mt-2 text-gray-500 text-sm">로딩 중...</p>
+                <p className="mt-2 text-gray-500 text-sm">{t('dashboard.loading')}</p>
               </div>
             ) : recentMessages.length > 0 ? (
               recentMessages.map((message) => (
@@ -295,7 +297,7 @@ export default function DashboardPage() {
                         <p
                           className={`truncate font-medium text-sm ${!message.isRead ? 'text-gray-900' : 'text-gray-600'}`}
                         >
-                          {message.from || 'Unknown Sender'}
+                          {message.from || t('dashboard.unknownSender')}
                         </p>
                         <span className="text-gray-500 text-xs">
                           {formatDistanceToNow(new Date(message.receivedAt), {
@@ -307,7 +309,7 @@ export default function DashboardPage() {
                       <p
                         className={`truncate text-sm ${!message.isRead ? 'font-medium text-gray-900' : 'text-gray-600'}`}
                       >
-                        {message.subject || '(제목 없음)'}
+                        {message.subject || '(No Subject)'}
                       </p>
                     </div>
                   </div>
@@ -316,7 +318,7 @@ export default function DashboardPage() {
             ) : (
               <div className="p-6 text-center text-gray-500">
                 <EnvelopeIcon className="mx-auto mb-2 h-12 w-12 text-gray-300" />
-                <p className="text-sm">최근 메일이 없습니다</p>
+                <p className="text-sm">No recent messages</p>
               </div>
             )}
           </div>
@@ -326,7 +328,7 @@ export default function DashboardPage() {
                 onClick={() => navigate('/mail/inbox')}
                 className="font-medium text-blue-600 text-sm hover:text-blue-800"
               >
-                모든 메일 보기 →
+                View All Messages →
               </button>
             </div>
           )}
@@ -335,7 +337,7 @@ export default function DashboardPage() {
         {/* Quick Actions */}
         <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
           <div className="border-gray-200 border-b px-6 py-4">
-            <h2 className="font-semibold text-gray-900 text-lg">빠른 작업</h2>
+            <h2 className="font-semibold text-gray-900 text-lg">{t('dashboard.quickActions')}</h2>
           </div>
           <div className="space-y-3 p-6">
             <button
@@ -346,8 +348,8 @@ export default function DashboardPage() {
                 <EnvelopeIcon className="h-5 w-5 text-blue-600 group-hover:text-blue-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">새 메일 작성</p>
-                <p className="text-gray-500 text-xs">새로운 메일을 작성합니다</p>
+                <p className="font-medium text-gray-900 text-sm">{t('dashboard.composeMail')}</p>
+                <p className="text-gray-500 text-xs">Create a new email</p>
               </div>
             </button>
 
@@ -359,8 +361,8 @@ export default function DashboardPage() {
                 <MagnifyingGlassIcon className="h-5 w-5 text-green-600 group-hover:text-green-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">메일 검색</p>
-                <p className="text-gray-500 text-xs">메일을 검색합니다</p>
+                <p className="font-medium text-gray-900 text-sm">{t('dashboard.searchMail')}</p>
+                <p className="text-gray-500 text-xs">Search for emails</p>
               </div>
             </button>
 
@@ -372,8 +374,8 @@ export default function DashboardPage() {
                 <UserGroupIcon className="h-5 w-5 text-yellow-600 group-hover:text-yellow-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">연락처 관리</p>
-                <p className="text-gray-500 text-xs">연락처를 관리합니다</p>
+                <p className="font-medium text-gray-900 text-sm">{t('dashboard.manageContacts')}</p>
+                <p className="text-gray-500 text-xs">Manage contacts</p>
               </div>
             </button>
 
@@ -385,8 +387,8 @@ export default function DashboardPage() {
                 <StarIcon className="h-5 w-5 text-purple-600 group-hover:text-purple-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">중요 메일</p>
-                <p className="text-gray-500 text-xs">별표 표시된 메일을 봅니다</p>
+                <p className="font-medium text-gray-900 text-sm">Important Mail</p>
+                <p className="text-gray-500 text-xs">View starred messages</p>
               </div>
             </button>
           </div>

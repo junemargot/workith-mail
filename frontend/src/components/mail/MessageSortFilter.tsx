@@ -1,5 +1,6 @@
 import { ArrowUpDown, ChevronDown, Filter as FilterIcon } from 'lucide-react'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 export interface SortOption {
   field: 'receivedAt' | 'subject' | 'from' | 'size'
@@ -33,14 +34,15 @@ export default function MessageSortFilter({
   totalCount,
   filteredCount,
 }: MessageSortFilterProps) {
+  const { t } = useTranslation()
   const [showSortMenu, setShowSortMenu] = React.useState(false)
   const [showFilterMenu, setShowFilterMenu] = React.useState(false)
 
   const sortOptions = [
-    { field: 'receivedAt', label: '날짜' },
-    { field: 'subject', label: '제목' },
-    { field: 'from', label: '발신자' },
-    { field: 'size', label: '크기' },
+    { field: 'receivedAt', label: t('mailbox.headers.date') },
+    { field: 'subject', label: t('mailbox.headers.subject') },
+    { field: 'from', label: t('mailbox.headers.from') },
+    { field: 'size', label: t('mailbox.headers.size') },
   ] as const
 
   const handleSortSelect = (field: SortOption['field']) => {
@@ -80,7 +82,7 @@ export default function MessageSortFilter({
             className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-50"
           >
             <ArrowUpDown className="mr-2 h-4 w-4" />
-            정렬: {sortOptions.find((o) => o.field === sortOption.field)?.label}
+            {t('mailbox.sort')}: {sortOptions.find((o) => o.field === sortOption.field)?.label}
             {sortOption.direction === 'desc' ? ' ↓' : ' ↑'}
             <ChevronDown className="ml-2 h-4 w-4" />
           </button>
@@ -102,7 +104,7 @@ export default function MessageSortFilter({
                     <span>{option.label}</span>
                     {sortOption.field === option.field && (
                       <span className="text-xs">
-                        {sortOption.direction === 'desc' ? '내림차순' : '오름차순'}
+                        {sortOption.direction === 'desc' ? t('mailbox.descending') : t('mailbox.ascending')}
                       </span>
                     )}
                   </div>
@@ -120,7 +122,7 @@ export default function MessageSortFilter({
             className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-50"
           >
             <FilterIcon className="mr-2 h-4 w-4" />
-            필터
+            {t('mailbox.filter')}
             {activeFilterCount > 0 && (
               <span className="ml-2 rounded-full bg-blue-600 px-1.5 py-0.5 font-semibold text-white text-xs">
                 {activeFilterCount}
@@ -139,7 +141,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('unread')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">읽지 않은 메일만</span>
+                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.filters.unreadOnly')}</span>
                 </label>
 
                 <label className="flex items-center">
@@ -149,7 +151,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('starred')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">별표 메일만</span>
+                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.filters.starredOnly')}</span>
                 </label>
 
                 <label className="flex items-center">
@@ -159,7 +161,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('hasAttachment')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">첨부파일 있음</span>
+                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.filters.withAttachment')}</span>
                 </label>
               </div>
 
@@ -169,7 +171,7 @@ export default function MessageSortFilter({
                   onClick={() => onFilterChange({})}
                   className="mt-3 w-full text-center text-blue-600 text-sm hover:text-blue-700"
                 >
-                  필터 초기화
+                  {t('mailbox.clearFilter')}
                 </button>
               )}
             </div>
@@ -184,12 +186,12 @@ export default function MessageSortFilter({
             <span className="font-medium">{filteredCount}</span>
             <span className="text-gray-400"> / </span>
             <span>{totalCount}</span>
-            <span className="text-gray-400"> 메일</span>
+            <span className="text-gray-400"> {t('mailbox.emailCount')}</span>
           </>
         ) : (
           <>
             <span className="font-medium">{totalCount}</span>
-            <span className="text-gray-400"> 메일</span>
+            <span className="text-gray-400"> {t('mailbox.emailCount')}</span>
           </>
         )}
       </div>

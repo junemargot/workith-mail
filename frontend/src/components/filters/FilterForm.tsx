@@ -1,6 +1,7 @@
 import { Plus, Save, TestTube, Trash2, X } from 'lucide-react'
 import type React from 'react'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { filterApi } from '../../services/filterApi'
 import type {
   FilterAction,
@@ -21,6 +22,7 @@ interface FilterFormProps {
 }
 
 const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, onSuccess }) => {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<FilterFormData>({
     name: '',
     description: '',
@@ -69,11 +71,11 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
             : [{ actionType: '', actionValue: '', sortOrder: 0 }],
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터를 불러오는 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : t('filtersPage.form.loadError'))
     } finally {
       setLoading(false)
     }
-  }, [filterId])
+  }, [filterId, t])
 
   useEffect(() => {
     if (isEditing && filterId) {
@@ -86,17 +88,17 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
 
     // 유효성 검사
     if (!formData.name.trim()) {
-      setError('필터 이름을 입력해주세요.')
+      setError(t('filtersPage.form.validation.nameRequired'))
       return
     }
 
     if (formData.conditions.some((c) => !c.conditionType || !c.operator)) {
-      setError('모든 조건을 완성해주세요.')
+      setError(t('filtersPage.form.validation.conditionsRequired'))
       return
     }
 
     if (formData.actions.some((a) => !a.actionType)) {
-      setError('모든 액션을 완성해주세요.')
+      setError(t('filtersPage.form.validation.actionsRequired'))
       return
     }
 
@@ -121,7 +123,7 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
 
       onSuccess()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 저장 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : t('filtersPage.form.saveError'))
     } finally {
       setSaving(false)
     }
@@ -181,7 +183,7 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
 
   const handleTestFilter = () => {
     if (!isEditing || !filterId) {
-      setError('필터를 먼저 저장한 후 테스트할 수 있습니다.')
+      setError(t('filtersPage.form.testError'))
       return
     }
     setShowTest(true)
@@ -202,9 +204,9 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
       <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-lg bg-white shadow-xl">
         {/* 헤더 */}
         <div className="flex items-center justify-between border-gray-200 border-b p-6">
-          <h2 className="font-medium text-gray-900 text-lg">
-            {isEditing ? '필터 수정' : '새 필터 만들기'}
-          </h2>
+                      <h2 className="font-medium text-gray-900 text-lg">
+              {isEditing ? t('filtersPage.form.editTitle') : t('filtersPage.form.title')}
+            </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="h-6 w-6" />
           </button>
@@ -222,19 +224,21 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
 
             {/* 기본 정보 */}
             <div className="space-y-4">
-              <h3 className="font-medium text-gray-900 text-md">기본 정보</h3>
+              <h3 className="font-medium text-gray-900 text-md">
+                {t('filtersPage.form.basicInfoTitle')}
+              </h3>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="mb-1 block font-medium text-gray-700 text-sm">
-                    필터 이름 *
+                    {t('filtersPage.form.nameLabel')} *
                   </label>
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                     className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="예: 스팸 메일 필터링"
+                    placeholder={t('filtersPage.form.namePlaceholder')}
                     required
                   />
                 </div>
@@ -249,7 +253,9 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
                       }
                       className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
-                    <span className="ml-2 text-gray-700 text-sm">필터 활성화</span>
+                    <span className="ml-2 text-gray-700 text-sm">
+                      {t('filtersPage.form.activeFilter')}
+                    </span>
                   </label>
 
                   <label className="flex items-center">
@@ -261,13 +267,17 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
                       }
                       className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
-                    <span className="ml-2 text-gray-700 text-sm">기존 메일에도 적용</span>
+                    <span className="ml-2 text-gray-700 text-sm">
+                      {t('filtersPage.form.applyToExisting')}
+                    </span>
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block font-medium text-gray-700 text-sm">설명</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">
+                  {t('filtersPage.form.descriptionLabel')}
+                </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) =>
@@ -275,7 +285,7 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
                   }
                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={2}
-                  placeholder="필터에 대한 설명을 입력하세요..."
+                  placeholder={t('filtersPage.form.descriptionPlaceholder')}
                 />
               </div>
             </div>
@@ -283,14 +293,16 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
             {/* 조건 설정 */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-medium text-gray-900 text-md">조건 설정</h3>
+                <h3 className="font-medium text-gray-900 text-md">
+                  {t('filtersPage.form.conditionSettingTitle')}
+                </h3>
                 <button
                   type="button"
                   onClick={handleAddCondition}
                   className="inline-flex items-center rounded-md border border-transparent bg-blue-100 px-3 py-1 font-medium text-blue-700 text-sm hover:bg-blue-200"
                 >
                   <Plus className="mr-1 h-4 w-4" />
-                  조건 추가
+                  {t('filtersPage.form.addCondition')}
                 </button>
               </div>
 
@@ -301,7 +313,9 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
                     className="rounded-lg border border-gray-200 p-4"
                   >
                     <div className="mb-3 flex items-start justify-between">
-                      <span className="font-medium text-gray-700 text-sm">조건 {index + 1}</span>
+                      <span className="font-medium text-gray-700 text-sm">
+                        {t('filtersPage.form.conditionNumber', { number: index + 1 })}
+                      </span>
                       {formData.conditions.length > 1 && (
                         <button
                           type="button"
@@ -325,22 +339,24 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
               </div>
 
               <div className="rounded-md bg-gray-50 p-3 text-gray-500 text-xs">
-                <strong>조건 조합:</strong> 모든 조건이 일치하는 메일에만 액션이 적용됩니다. (AND
-                조건)
+                <strong>{t('filtersPage.form.conditionCombination')}</strong>
+                {t('filtersPage.form.conditionCombinationDescription')}
               </div>
             </div>
 
             {/* 액션 설정 */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-medium text-gray-900 text-md">액션 설정</h3>
+                <h3 className="font-medium text-gray-900 text-md">
+                  {t('filtersPage.form.actionSettingTitle')}
+                </h3>
                 <button
                   type="button"
                   onClick={handleAddAction}
                   className="inline-flex items-center rounded-md border border-transparent bg-green-100 px-3 py-1 font-medium text-green-700 text-sm hover:bg-green-200"
                 >
                   <Plus className="mr-1 h-4 w-4" />
-                  액션 추가
+                  {t('filtersPage.form.addAction')}
                 </button>
               </div>
 
@@ -351,7 +367,9 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
                     className="rounded-lg border border-gray-200 p-4"
                   >
                     <div className="mb-3 flex items-start justify-between">
-                      <span className="font-medium text-gray-700 text-sm">액션 {index + 1}</span>
+                      <span className="font-medium text-gray-700 text-sm">
+                        {t('filtersPage.form.actionNumber', { number: index + 1 })}
+                      </span>
                       {formData.actions.length > 1 && (
                         <button
                           type="button"
@@ -373,7 +391,8 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
               </div>
 
               <div className="rounded-md bg-gray-50 p-3 text-gray-500 text-xs">
-                <strong>액션 실행:</strong> 모든 액션이 순서대로 실행됩니다.
+                <strong>{t('filtersPage.form.actionExecution')}</strong>
+                {t('filtersPage.form.actionExecutionDescription')}
               </div>
             </div>
           </form>
@@ -388,7 +407,7 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
             className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50 disabled:opacity-50"
           >
             <TestTube className="mr-2 h-4 w-4" />
-            테스트
+            {t('filtersPage.form.testFilter')}
           </button>
 
           <div className="flex items-center space-x-3">
@@ -397,7 +416,7 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
               onClick={onClose}
               className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50"
             >
-              취소
+              {t('filtersPage.form.cancel')}
             </button>
             <button
               type="submit"
@@ -408,12 +427,12 @@ const FilterForm: React.FC<FilterFormProps> = ({ filterId, metadata, onClose, on
               {saving ? (
                 <>
                   <LoadingSpinner />
-                  <span className="ml-2">저장 중...</span>
+                  <span className="ml-2">{t('filtersPage.form.saving')}</span>
                 </>
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  {isEditing ? '수정' : '생성'}
+                  {isEditing ? t('filtersPage.form.edit') : t('filtersPage.form.create')}
                 </>
               )}
             </button>

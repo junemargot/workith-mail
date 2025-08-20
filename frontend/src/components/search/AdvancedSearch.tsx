@@ -1,5 +1,6 @@
 import { Calendar, Search, X } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface AdvancedSearchProps {
   onSearch: (params: SearchParams) => void
@@ -20,6 +21,7 @@ export interface SearchParams {
 }
 
 export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSearchProps) {
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useState<SearchParams>({
     keyword: '',
   })
@@ -58,7 +60,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
         <div className="relative w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl">
           {/* Header */}
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="font-semibold text-gray-900 text-xl">고급 검색</h2>
+            <h2 className="font-semibold text-gray-900 text-xl">{t('mailbox.advancedSearchModal.title')}</h2>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
               <X className="h-5 w-5" />
             </button>
@@ -68,13 +70,13 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
           <div className="space-y-4">
             {/* Keyword Search */}
             <div>
-              <label className="mb-1 block font-medium text-gray-700 text-sm">검색어</label>
+              <label className="mb-1 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.keyword')}</label>
               <div className="relative">
                 <input
                   type="text"
                   value={searchParams.keyword}
                   onChange={(e) => setSearchParams({ ...searchParams, keyword: e.target.value })}
-                  placeholder="제목, 내용, 발신자에서 검색"
+                  placeholder={t('mailbox.advancedSearchModal.keywordPlaceholder')}
                   className="w-full rounded-lg border border-gray-300 py-2 pr-3 pl-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 />
                 <Search className="absolute top-2.5 left-3 h-5 w-5 text-gray-400" />
@@ -84,7 +86,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
             {/* Date Range */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block font-medium text-gray-700 text-sm">시작 날짜</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.startDate')}</label>
                 <div className="relative">
                   <input
                     type="date"
@@ -96,7 +98,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                 </div>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-gray-700 text-sm">종료 날짜</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.endDate')}</label>
                 <div className="relative">
                   <input
                     type="date"
@@ -112,22 +114,22 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
             {/* From/To Fields */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block font-medium text-gray-700 text-sm">발신자</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.from')}</label>
                 <input
                   type="text"
                   value={searchParams.from || ''}
                   onChange={(e) => setSearchParams({ ...searchParams, from: e.target.value })}
-                  placeholder="발신자 이메일"
+                  placeholder={t('mailbox.advancedSearchModal.fromPlaceholder')}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-gray-700 text-sm">수신자</label>
+                <label className="mb-1 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.to')}</label>
                 <input
                   type="text"
                   value={searchParams.to || ''}
                   onChange={(e) => setSearchParams({ ...searchParams, to: e.target.value })}
-                  placeholder="수신자 이메일"
+                  placeholder={t('mailbox.advancedSearchModal.toPlaceholder')}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -135,7 +137,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
 
             {/* Filters */}
             <div>
-              <label className="mb-2 block font-medium text-gray-700 text-sm">필터 옵션</label>
+              <label className="mb-2 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.filterOptions')}</label>
               <div className="space-y-2">
                 <label className="flex items-center">
                   <input
@@ -146,7 +148,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                     }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">첨부파일 있음</span>
+                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.advancedSearchModal.hasAttachment')}</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -157,7 +159,7 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                     }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">읽지 않은 메일</span>
+                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.advancedSearchModal.isUnread')}</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -168,24 +170,24 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
                     }
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">별표 메일</span>
+                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.advancedSearchModal.isStarred')}</span>
                 </label>
               </div>
             </div>
 
             {/* Mailbox Type */}
             <div>
-              <label className="mb-1 block font-medium text-gray-700 text-sm">메일함</label>
+              <label className="mb-1 block font-medium text-gray-700 text-sm">{t('mailbox.advancedSearchModal.mailbox')}</label>
               <select
                 value={searchParams.mailboxType || ''}
                 onChange={(e) => setSearchParams({ ...searchParams, mailboxType: e.target.value })}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
               >
-                <option value="">전체 메일함</option>
-                <option value="INBOX">받은메일함</option>
-                <option value="SENT">보낸메일함</option>
-                <option value="DRAFTS">임시보관함</option>
-                <option value="TRASH">휴지통</option>
+                <option value="">{t('mailbox.advancedSearchModal.allMailboxes')}</option>
+                <option value="INBOX">{t('mailbox.advancedSearchModal.inbox')}</option>
+                <option value="SENT">{t('mailbox.advancedSearchModal.sent')}</option>
+                <option value="DRAFTS">{t('mailbox.advancedSearchModal.drafts')}</option>
+                <option value="TRASH">{t('mailbox.advancedSearchModal.trash')}</option>
               </select>
             </div>
           </div>
@@ -196,13 +198,13 @@ export default function AdvancedSearch({ onSearch, onClose, isOpen }: AdvancedSe
               onClick={handleReset}
               className="rounded-lg bg-gray-100 px-4 py-2 font-medium text-gray-700 text-sm transition-colors hover:bg-gray-200"
             >
-              초기화
+              {t('mailbox.advancedSearchModal.reset')}
             </button>
             <button
               onClick={handleSearch}
               className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-sm text-white transition-colors hover:bg-blue-700"
             >
-              검색
+              {t('mailbox.advancedSearchModal.search')}
             </button>
           </div>
         </div>

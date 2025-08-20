@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FilterSummary } from '../../types/filter'
 
 interface FilterListProps {
@@ -37,6 +38,7 @@ const FilterList: React.FC<FilterListProps> = ({
   onExport,
   onPriorityUpdate,
 }) => {
+  const { t } = useTranslation()
   const [draggedFilter, setDraggedFilter] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
 
@@ -107,7 +109,7 @@ const FilterList: React.FC<FilterListProps> = ({
   }
 
   const formatLastExecuted = (dateString?: string) => {
-    if (!dateString) return '실행 안됨'
+    if (!dateString) return t('filtersPage.filterList.neverExecuted')
 
     const date = new Date(dateString)
     const now = new Date()
@@ -118,11 +120,11 @@ const FilterList: React.FC<FilterListProps> = ({
     if (diffDays > 7) {
       return date.toLocaleDateString()
     } else if (diffDays > 0) {
-      return `${diffDays}일 전`
+      return t('filtersPage.filterList.daysAgo', { count: diffDays })
     } else if (diffHours > 0) {
-      return `${diffHours}시간 전`
+      return t('filtersPage.filterList.hoursAgo', { count: diffHours })
     } else {
-      return '방금 전'
+      return t('filtersPage.filterList.justNow')
     }
   }
 
@@ -130,8 +132,8 @@ const FilterList: React.FC<FilterListProps> = ({
     return (
       <div className="py-12 text-center">
         <Power className="mx-auto h-12 w-12 text-gray-400" />
-        <h3 className="mt-2 font-medium text-gray-900 text-sm">필터가 없습니다</h3>
-        <p className="mt-1 text-gray-500 text-sm">새 필터를 만들어 메일을 자동으로 분류해보세요.</p>
+        <h3 className="mt-2 font-medium text-gray-900 text-sm">{t('filtersPage.filterList.noFilters')}</h3>
+        <p className="mt-1 text-gray-500 text-sm">{t('filtersPage.filterList.createFilterToClassify')}</p>
       </div>
     )
   }
@@ -155,10 +157,10 @@ const FilterList: React.FC<FilterListProps> = ({
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <span className="ml-3 font-medium text-gray-900 text-sm">
-              필터 목록 ({filters.length}개)
+              {t('filtersPage.filterList.filterList')} ({filters.length}개)
             </span>
           </div>
-          <div className="text-gray-500 text-sm">우선순위 순으로 정렬됨</div>
+          <div className="text-gray-500 text-sm">{t('filtersPage.filterList.sortedByPriority')}</div>
         </div>
       </div>
 
@@ -203,7 +205,7 @@ const FilterList: React.FC<FilterListProps> = ({
                       ) : (
                         <Pause className="h-3 w-3" />
                       )}
-                      <span>{filter.isActive ? '활성' : '비활성'}</span>
+                      <span>{filter.isActive ? t('filtersPage.filterList.active') : t('filtersPage.filterList.inactive')}</span>
                     </div>
 
                     {/* 우선순위 */}
@@ -222,12 +224,12 @@ const FilterList: React.FC<FilterListProps> = ({
 
                   {/* 조건 및 액션 개수, 통계 */}
                   <div className="mt-2 flex items-center space-x-4 text-gray-500 text-xs">
-                    <span>조건 {filter.conditionCount}개</span>
-                    <span>액션 {filter.actionCount}개</span>
+                    <span>{t('filtersPage.filterList.conditions', { count: filter.conditionCount })}</span>
+                    <span>{t('filtersPage.filterList.actions', { count: filter.actionCount })}</span>
                     {filter.stats && (
                       <>
-                        <span>실행 {filter.stats.executionCount}회</span>
-                        <span>최근 실행: {formatLastExecuted(filter.stats.lastExecuted)}</span>
+                        <span>{t('filtersPage.filterList.executions', { count: filter.stats.executionCount })}</span>
+                        <span>{t('filtersPage.filterList.lastExecuted', { date: formatLastExecuted(filter.stats.lastExecuted) })}</span>
                       </>
                     )}
                   </div>
@@ -259,7 +261,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onToggle(filter.id)}
                     className="p-2 text-gray-400 hover:text-gray-600"
-                    title={filter.isActive ? '필터 비활성화' : '필터 활성화'}
+                    title={filter.isActive ? t('filtersPage.filterList.toggleFilter', { action: t('filtersPage.filterList.toggleInactive') }) : t('filtersPage.filterList.toggleFilter', { action: t('filtersPage.filterList.toggleActive') })}
                   >
                     <Power className="h-4 w-4" />
                   </button>
@@ -267,7 +269,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onEdit(filter.id)}
                     className="p-2 text-gray-400 hover:text-blue-600"
-                    title="필터 수정"
+                    title={t('filtersPage.filterList.editFilter')}
                   >
                     <Edit className="h-4 w-4" />
                   </button>
@@ -275,7 +277,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onCopy(filter.id)}
                     className="p-2 text-gray-400 hover:text-green-600"
-                    title="필터 복사"
+                    title={t('filtersPage.filterList.copyFilter')}
                   >
                     <Copy className="h-4 w-4" />
                   </button>
@@ -283,7 +285,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onExport(filter.id)}
                     className="p-2 text-gray-400 hover:text-yellow-600"
-                    title="필터 내보내기"
+                    title={t('filtersPage.filterList.exportFilter')}
                   >
                     <Download className="h-4 w-4" />
                   </button>
@@ -291,7 +293,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onDelete(filter.id)}
                     className="p-2 text-gray-400 hover:text-red-600"
-                    title="필터 삭제"
+                    title={t('filtersPage.filterList.deleteFilter')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

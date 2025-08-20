@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
+import './i18n' // i18n 초기화
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')

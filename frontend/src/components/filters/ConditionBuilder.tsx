@@ -1,4 +1,5 @@
 import type React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FilterCondition, FilterMetadata } from '../../types/filter'
 
 interface ConditionBuilderProps {
@@ -8,6 +9,8 @@ interface ConditionBuilderProps {
 }
 
 const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata, onChange }) => {
+  const { t } = useTranslation()
+  
   const handleChange = (field: keyof FilterCondition, value: string | boolean) => {
     onChange({
       ...condition,
@@ -50,10 +53,10 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
           onChange={(e) => handleChange('value', e.target.value)}
           className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">선택하세요</option>
-          <option value="LOW">낮음</option>
-          <option value="NORMAL">보통</option>
-          <option value="HIGH">높음</option>
+          <option value="">{t('filtersPage.conditionBuilder.selectImportance')}</option>
+          <option value="LOW">{t('filtersPage.conditionBuilder.importance.low')}</option>
+          <option value="NORMAL">{t('filtersPage.conditionBuilder.importance.normal')}</option>
+          <option value="HIGH">{t('filtersPage.conditionBuilder.importance.high')}</option>
         </select>
       )
     }
@@ -67,10 +70,10 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
             value={condition.value || ''}
             onChange={(e) => handleChange('value', e.target.value)}
             className="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="크기 (바이트)"
+            placeholder={t('filtersPage.conditionBuilder.placeholders.size')}
             min="0"
           />
-          <span className="text-gray-500 text-sm">바이트</span>
+          <span className="text-gray-500 text-sm">{t('filtersPage.conditionBuilder.sizeUnit')}</span>
         </div>
       )
     }
@@ -92,19 +95,17 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
   const getPlaceholderForConditionType = (conditionType: string) => {
     switch (conditionType) {
       case 'FROM':
-        return '예: example@company.com'
+        return t('filtersPage.conditionBuilder.placeholders.from')
       case 'TO':
       case 'CC':
       case 'BCC':
-        return '예: user@domain.com'
+        return t('filtersPage.conditionBuilder.placeholders.to')
       case 'SUBJECT':
-        return '예: 회의, 긴급'
+        return t('filtersPage.conditionBuilder.placeholders.subject')
       case 'BODY':
-        return '예: 프로젝트, 보고서'
-      case 'ATTACHMENT':
-        return '예: .pdf, .doc, report'
+        return t('filtersPage.conditionBuilder.placeholders.body')
       default:
-        return '값을 입력하세요'
+        return ''
     }
   }
 
@@ -121,7 +122,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 조건 타입 선택 */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <label className="mb-1 block font-medium text-gray-700 text-sm">조건 대상</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.conditionBuilder.selectCondition')}</label>
           <select
             value={condition.conditionType}
             onChange={(e) => {
@@ -131,7 +132,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
             }}
             className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="">선택하세요</option>
+            <option value="">{t('filtersPage.conditionBuilder.selectCondition')}</option>
             {metadata.conditionTypes.map((type) => (
               <option key={type.value} value={type.value}>
                 {type.label}
@@ -141,14 +142,14 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
         </div>
 
         <div>
-          <label className="mb-1 block font-medium text-gray-700 text-sm">조건</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.conditionBuilder.selectOperator')}</label>
           <select
             value={condition.operator}
             onChange={(e) => handleChange('operator', e.target.value)}
             disabled={!condition.conditionType}
             className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
           >
-            <option value="">선택하세요</option>
+            <option value="">{t('filtersPage.conditionBuilder.selectOperator')}</option>
             {availableOperators.map((operator) => (
               <option key={operator.value} value={operator.value}>
                 {operator.label}
@@ -161,7 +162,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 값 입력 */}
       {condition.conditionType && condition.operator && (
         <div>
-          <label className="mb-1 block font-medium text-gray-700 text-sm">값</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.conditionBuilder.value')}</label>
           {renderValueInput()}
         </div>
       )}
@@ -177,7 +178,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
                 onChange={(e) => handleChange('caseSensitive', e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="ml-2 text-gray-700 text-sm">대소문자 구분</span>
+              <span className="ml-2 text-gray-700 text-sm">{t('filtersPage.conditionBuilder.caseSensitive')}</span>
             </label>
 
             <label className="flex items-center">
@@ -187,22 +188,22 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
                 onChange={(e) => handleChange('isRegex', e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="ml-2 text-gray-700 text-sm">정규식 사용</span>
+              <span className="ml-2 text-gray-700 text-sm">{t('filtersPage.conditionBuilder.useRegex')}</span>
             </label>
           </div>
 
           {condition.isRegex && (
             <div className="rounded border border-yellow-200 bg-yellow-50 p-2 text-gray-500 text-xs">
-              <strong>정규식 팁:</strong>
+              <strong>{t('filtersPage.conditionBuilder.regexTips.title')}</strong>
               <ul className="mt-1 space-y-1">
                 <li>
-                  • <code>.*@company\.com</code> : company.com 도메인의 모든 이메일
+                  <code>.*@company\.com</code> : {t('filtersPage.conditionBuilder.regexTips.example1')}
                 </li>
                 <li>
-                  • <code>^긴급.*</code> : "긴급"으로 시작하는 제목
+                  <code>^긴급.*</code> : {t('filtersPage.conditionBuilder.regexTips.example2')}
                 </li>
                 <li>
-                  • <code>(회의|미팅)</code> : "회의" 또는 "미팅"이 포함된 경우
+                  <code>(회의|미팅)</code> : {t('filtersPage.conditionBuilder.regexTips.example3')}
                 </li>
               </ul>
             </div>
@@ -213,7 +214,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 조건 설명 */}
       {condition.conditionType && condition.operator && (
         <div className="rounded border border-gray-200 bg-gray-50 p-2 text-gray-500 text-xs">
-          <strong>이 조건은:</strong> {getConditionDescription()}
+          <strong>{t('filtersPage.conditionBuilder.conditionDescription.title')}</strong> {getConditionDescription()}
         </div>
       )}
     </div>
@@ -227,14 +228,25 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       metadata.operators.find((o) => o.value === condition.operator)?.label || condition.operator
 
     if (condition.conditionType === 'HAS_ATTACHMENT') {
-      return `첨부파일이 ${condition.operator === 'EXISTS' ? '있는' : '없는'} 메일`
+      return t('filtersPage.conditionBuilder.conditionDescription.hasAttachment', {
+        exists: condition.operator === 'EXISTS' 
+          ? t('filtersPage.conditionBuilder.conditionDescription.hasAttachmentExists')
+          : t('filtersPage.conditionBuilder.conditionDescription.hasAttachmentNotExists')
+      })
     }
 
     if (!condition.value) {
-      return `${typeLabel}가 ${operatorLabel} 조건인 메일`
+      return t('filtersPage.conditionBuilder.conditionDescription.generalCondition', {
+        type: typeLabel,
+        operator: operatorLabel
+      })
     }
 
-    return `${typeLabel}가 "${condition.value}"를 ${operatorLabel} 메일`
+    return t('filtersPage.conditionBuilder.conditionDescription.valueCondition', {
+      type: typeLabel,
+      operator: operatorLabel,
+      value: condition.value
+    })
   }
 }
 

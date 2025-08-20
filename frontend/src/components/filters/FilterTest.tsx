@@ -1,6 +1,8 @@
 import { AlertCircle, CheckCircle, Play, X, XCircle } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 import { filterApi } from '../../services/filterApi'
 import type { FilterTestResult } from '../../types/filter'
 import LoadingSpinner from '../ui/LoadingSpinner'
@@ -70,6 +72,7 @@ const MOCK_MESSAGES = [
 ]
 
 const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
+  const { t } = useTranslation()
   const [selectedMessageId, setSelectedMessageId] = useState<string>('')
   const [testResult, setTestResult] = useState<FilterTestResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -77,7 +80,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
   const handleTest = async () => {
     if (!selectedMessageId) {
-      setError('테스트할 메시지를 선택해주세요.')
+      setError(t('filtersPage.filterTest.selectMessage'))
       return
     }
 
@@ -91,7 +94,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
       setTestResult(result)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '테스트 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : t('filtersPage.filterTest.testErrorGeneric'))
     } finally {
       setLoading(false)
     }
@@ -103,7 +106,8 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleString('ko-KR')
+    const currentLocale = i18next.language === 'ko' ? 'ko-KR' : 'en-US'
+    return date.toLocaleString(currentLocale)
   }
 
   return (
@@ -164,10 +168,10 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                           `}
                           >
                             {message.importance === 'HIGH'
-                              ? '높음'
+                              ? t('filtersPage.filterTest.importance.high')
                               : message.importance === 'LOW'
-                                ? '낮음'
-                                : '보통'}
+                                ? t('filtersPage.filterTest.importance.low')
+                                : t('filtersPage.filterTest.importance.normal')}
                           </span>
                         </div>
                         <div className="mb-1 text-gray-600 text-sm">
@@ -216,7 +220,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                       <div>
                         <span className="font-medium text-gray-700">첨부파일:</span>
                         <div className="mt-1 text-gray-600">
-                          {message.hasAttachments ? '있음' : '없음'}
+                          {message.hasAttachments ? t('filtersPage.filterTest.hasAttachment.yes') : t('filtersPage.filterTest.hasAttachment.no')}
                         </div>
                       </div>
                       <div>
@@ -263,7 +267,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                   )}
                   <div>
                     <div className="font-medium">
-                      {testResult.matched ? '필터 조건에 일치함' : '필터 조건에 일치하지 않음'}
+                      {testResult.matched ? t('filtersPage.filterTest.matched') : t('filtersPage.filterTest.notMatched')}
                     </div>
                     <div className="mt-1 text-gray-600 text-sm">{testResult.reason}</div>
                   </div>

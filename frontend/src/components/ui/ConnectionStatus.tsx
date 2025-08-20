@@ -1,5 +1,6 @@
 import { ExclamationTriangleIcon, WifiIcon } from '@heroicons/react/24/outline'
 import type React from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNotificationStore } from '../../stores/notificationStore'
 
 interface ConnectionStatusProps {
@@ -7,13 +8,14 @@ interface ConnectionStatusProps {
 }
 
 export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ className = '' }) => {
+  const { t } = useTranslation()
   const { isConnected } = useNotificationStore()
 
   if (isConnected) {
     return (
       <div className={`flex items-center space-x-2 text-green-600 ${className}`}>
         <WifiIcon className="h-4 w-4" />
-        <span className="font-medium text-xs">실시간 연결됨</span>
+        <span className="font-medium text-xs">{t('connection.connected')}</span>
       </div>
     )
   }
@@ -21,7 +23,7 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ className = 
   return (
     <div className={`flex items-center space-x-2 text-red-600 ${className}`}>
       <ExclamationTriangleIcon className="h-4 w-4" />
-      <span className="font-medium text-xs">연결 끊김</span>
+      <span className="font-medium text-xs">{t('connection.disconnected')}</span>
     </div>
   )
 }

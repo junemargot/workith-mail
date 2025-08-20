@@ -8,6 +8,7 @@
 import axios, { type AxiosInstance } from 'axios'
 import toast from 'react-hot-toast'
 import { useAuthStore } from '../stores/authStore'
+import { handleApiError } from '../utils/errorHandler'
 
 /**
  * Axios 클라이언트 인스턴스 생성
@@ -79,7 +80,7 @@ const createApiClient = (): AxiosInstance => {
             // 토큰 갱신 실패 시 로그아웃 처리
             if (!originalRequest.url?.includes('/auth/logout')) {
               authStore.logout()
-              toast.error('세션이 만료되었습니다. 다시 로그인해주세요.')
+              toast.error(handleApiError(refreshError, '세션이 만료되었습니다. 다시 로그인해주세요.'))
             }
             return Promise.reject(refreshError)
           }
@@ -88,7 +89,7 @@ const createApiClient = (): AxiosInstance => {
 
       // Global error handling
       if (error.response?.status >= 500) {
-        toast.error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+        toast.error(handleApiError(error))
       }
 
       return Promise.reject(error)

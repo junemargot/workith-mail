@@ -5,6 +5,166 @@
 
 import type { AxiosError } from 'axios'
 import toast from 'react-hot-toast'
+import i18next from 'i18next'
+
+// API 에러 메시지 매핑
+const API_ERROR_MESSAGES = {
+  // 인증 관련
+  'AUTHENTICATION_FAILED': {
+    ko: '인증에 실패했습니다.',
+    en: 'Authentication failed.'
+  },
+  'INVALID_CREDENTIALS': {
+    ko: '잘못된 인증 정보입니다.',
+    en: 'Invalid credentials.'
+  },
+  'TOKEN_EXPIRED': {
+    ko: '토큰이 만료되었습니다.',
+    en: 'Token has expired.'
+  },
+  'ACCESS_DENIED': {
+    ko: '접근이 거부되었습니다.',
+    en: 'Access denied.'
+  },
+
+  // 메일 관련
+  'MAIL_SEND_FAILED': {
+    ko: '메일 전송에 실패했습니다.',
+    en: 'Failed to send email.'
+  },
+  'MAIL_NOT_FOUND': {
+    ko: '메일을 찾을 수 없습니다.',
+    en: 'Email not found.'
+  },
+  'INVALID_EMAIL_ADDRESS': {
+    ko: '유효하지 않은 이메일 주소입니다.',
+    en: 'Invalid email address.'
+  },
+  'ATTACHMENT_TOO_LARGE': {
+    ko: '첨부파일이 너무 큽니다.',
+    en: 'Attachment is too large.'
+  },
+  'INVALID_FILE_TYPE': {
+    ko: '지원하지 않는 파일 형식입니다.',
+    en: 'Unsupported file type.'
+  },
+
+  // 필터 관련
+  'FILTER_NOT_FOUND': {
+    ko: '필터를 찾을 수 없습니다.',
+    en: 'Filter not found.'
+  },
+  'FILTER_CREATION_FAILED': {
+    ko: '필터 생성에 실패했습니다.',
+    en: 'Failed to create filter.'
+  },
+  'FILTER_UPDATE_FAILED': {
+    ko: '필터 수정에 실패했습니다.',
+    en: 'Failed to update filter.'
+  },
+  'FILTER_DELETE_FAILED': {
+    ko: '필터 삭제에 실패했습니다.',
+    en: 'Failed to delete filter.'
+  },
+
+  // 템플릿 관련
+  'TEMPLATE_NOT_FOUND': {
+    ko: '템플릿을 찾을 수 없습니다.',
+    en: 'Template not found.'
+  },
+  'TEMPLATE_CREATION_FAILED': {
+    ko: '템플릿 생성에 실패했습니다.',
+    en: 'Failed to create template.'
+  },
+
+  // 서명 관련
+  'SIGNATURE_NOT_FOUND': {
+    ko: '서명을 찾을 수 없습니다.',
+    en: 'Signature not found.'
+  },
+  'SIGNATURE_CREATION_FAILED': {
+    ko: '서명 생성에 실패했습니다.',
+    en: 'Failed to create signature.'
+  },
+
+  // 일반적인 에러
+  'NETWORK_ERROR': {
+    ko: '네트워크 오류가 발생했습니다.',
+    en: 'Network error occurred.'
+  },
+  'SERVER_ERROR': {
+    ko: '서버 오류가 발생했습니다.',
+    en: 'Server error occurred.'
+  },
+  'VALIDATION_ERROR': {
+    ko: '입력값이 올바르지 않습니다.',
+    en: 'Invalid input data.'
+  },
+  'UNKNOWN_ERROR': {
+    ko: '알 수 없는 오류가 발생했습니다.',
+    en: 'An unknown error occurred.'
+  }
+}
+
+/**
+ * API 에러 코드를 현재 언어에 맞는 메시지로 변환
+ */
+export function getLocalizedErrorMessage(errorCode: string, fallbackMessage?: string): string {
+  const currentLanguage = i18next.language === 'ko' ? 'ko' : 'en'
+  
+  if (API_ERROR_MESSAGES[errorCode as keyof typeof API_ERROR_MESSAGES]) {
+    return API_ERROR_MESSAGES[errorCode as keyof typeof API_ERROR_MESSAGES][currentLanguage as keyof typeof API_ERROR_MESSAGES[keyof typeof API_ERROR_MESSAGES]]
+  }
+  
+  // fallback 메시지가 있으면 사용, 없으면 기본 에러 메시지
+  return fallbackMessage || API_ERROR_MESSAGES.UNKNOWN_ERROR[currentLanguage as keyof typeof API_ERROR_MESSAGES.UNKNOWN_ERROR]
+}
+
+/**
+ * API 응답에서 에러 메시지를 추출하고 다국어화
+ */
+export function handleApiError(error: any, fallbackMessage?: string): string {
+  // 에러 객체에서 코드나 메시지 추출
+  const errorCode = error?.code || error?.errorCode || error?.type
+  const errorMessage = error?.message || error?.errorMessage || error?.detail
+  
+  if (errorCode) {
+    return getLocalizedErrorMessage(errorCode, errorMessage)
+  }
+  
+  if (errorMessage) {
+    return errorMessage
+  }
+  
+  return fallbackMessage || getLocalizedErrorMessage('UNKNOWN_ERROR')
+}
+
+/**
+ * 네트워크 에러 처리
+ */
+export function handleNetworkError(error: any): string {
+  if (error?.name === 'NetworkError' || error?.code === 'NETWORK_ERROR') {
+    return getLocalizedErrorMessage('NETWORK_ERROR')
+  }
+  
+  if (error?.response?.status >= 500) {
+    return getLocalizedErrorMessage('SERVER_ERROR')
+  }
+  
+  if (error?.response?.status === 401) {
+    return getLocalizedErrorMessage('AUTHENTICATION_FAILED')
+  }
+  
+  if (error?.response?.status === 403) {
+    return getLocalizedErrorMessage('ACCESS_DENIED')
+  }
+  
+  if (error?.response?.status === 404) {
+    return getLocalizedErrorMessage('UNKNOWN_ERROR')
+  }
+  
+  return handleApiError(error)
+}
 
 /**
  * API 에러 응답 타입

@@ -1,5 +1,6 @@
 import { type DragEvent, useCallback, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import {
   createImagePreview,
   DEFAULT_FILE_CONFIG,
@@ -25,6 +26,7 @@ export default function FileUpload({
   disabled = false,
   className = '',
 }: FileUploadProps) {
+  const { t } = useTranslation()
   const config = { ...DEFAULT_FILE_CONFIG, ...userConfig }
   const [files, setFiles] = useState<FileUploadState[]>([])
   const [isDragOver, setIsDragOver] = useState(false)
@@ -40,11 +42,11 @@ export default function FileUpload({
 
   const validateFile = (file: File): string | null => {
     if (!isValidFileType(file, config.allowedTypes)) {
-      return `지원하지 않는 파일 형식입니다: ${file.type}`
+      return t('ui.fileUpload.unsupportedFormat', { type: file.type })
     }
 
     if (!isValidFileSize(file, config.maxFileSize)) {
-      return `파일 크기가 너무 큽니다. 최대 ${formatFileSize(config.maxFileSize)}까지 가능합니다.`
+      return t('ui.fileUpload.fileTooLarge', { maxSize: formatFileSize(config.maxFileSize) })
     }
 
     return null
@@ -59,7 +61,7 @@ export default function FileUpload({
 
     // Check total file count
     if (files.length + filesArray.length > config.maxFiles) {
-      toast.error(`최대 ${config.maxFiles}개의 파일만 업로드할 수 있습니다.`)
+      toast.error(t('ui.fileUpload.maxFilesExceeded', { maxFiles: config.maxFiles }))
       return
     }
 
@@ -80,7 +82,7 @@ export default function FileUpload({
       )
 
       if (isDuplicate) {
-        errors.push(`${file.name}: 이미 추가된 파일입니다.`)
+        errors.push(t('ui.fileUpload.duplicateFile', { filename: file.name }))
         continue
       }
 
@@ -109,7 +111,7 @@ export default function FileUpload({
 
     if (filesToAdd.length > 0) {
       updateFiles([...files, ...filesToAdd])
-      toast.success(`${filesToAdd.length}개의 파일이 추가되었습니다.`)
+      toast.success(t('ui.fileUpload.filesAdded', { count: filesToAdd.length }))
     }
   }
 
@@ -154,7 +156,7 @@ export default function FileUpload({
   const removeFile = (fileId: string) => {
     const updatedFiles = files.filter((f) => f.id !== fileId)
     updateFiles(updatedFiles)
-    toast.success('파일이 제거되었습니다.')
+    toast.success(t('ui.fileUpload.fileRemoved'))
   }
 
   const handleClick = () => {
@@ -209,17 +211,17 @@ export default function FileUpload({
 
           <div>
             <p className="font-medium text-gray-900 text-sm">
-              {isDragOver ? '파일을 놓아주세요' : '파일을 드래그하거나 클릭하여 업로드'}
+              {isDragOver ? t('ui.fileUpload.dropFilesHere') : t('ui.fileUpload.dragOrClickToUpload')}
             </p>
             <p className="mt-1 text-gray-500 text-xs">
-              최대 {config.maxFiles}개, 파일당 {formatFileSize(config.maxFileSize)} 이하
+              {t('ui.fileUpload.maxFilesPerFile', { maxFiles: config.maxFiles, maxSize: formatFileSize(config.maxFileSize) })}
             </p>
           </div>
         </div>
 
         {isDragOver && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-blue-50 bg-opacity-50">
-            <div className="font-medium text-blue-600">파일을 놓아주세요</div>
+            <div className="font-medium text-blue-600">{t('ui.fileUpload.dropFilesHere')}</div>
           </div>
         )}
       </div>
@@ -229,14 +231,14 @@ export default function FileUpload({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="font-medium text-gray-900 text-sm">
-              첨부된 파일 ({files.length}/{config.maxFiles})
+              {t('ui.fileUpload.attachedFiles', { count: files.length, maxFiles: config.maxFiles })}
             </h3>
             {files.length > 0 && (
               <button
                 onClick={() => updateFiles([])}
                 className="text-gray-500 text-xs transition-colors hover:text-red-600"
               >
-                모두 제거
+                {t('ui.fileUpload.removeAll')}
               </button>
             )}
           </div>
@@ -264,6 +266,7 @@ interface FileUploadItemProps {
 }
 
 function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
+  const { t } = useTranslation()
   const { file, progress, status, error, preview } = fileState
 
   return (
@@ -295,12 +298,12 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-1 text-gray-500 text-xs">{progress}% 업로드 중...</p>
+            <p className="mt-1 text-gray-500 text-xs">{t('ui.fileUpload.uploadProgress', { progress })}</p>
           </div>
         )}
 
         {/* Status Messages */}
-        {status === 'completed' && <p className="mt-1 text-green-600 text-xs">업로드 완료</p>}
+        {status === 'completed' && <p className="mt-1 text-green-600 text-xs">{t('ui.fileUpload.uploadComplete')}</p>}
 
         {status === 'error' && error && <p className="mt-1 text-red-600 text-xs">{error}</p>}
       </div>
@@ -312,14 +315,14 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
             onClick={onRetry}
             className="font-medium text-blue-600 text-xs hover:text-blue-800"
           >
-            재시도
+            {t('ui.fileUpload.retry')}
           </button>
         )}
 
         <button
           onClick={onRemove}
           className="text-gray-400 transition-colors hover:text-red-600"
-          title="파일 제거"
+          title={t('ui.fileUpload.removeFile')}
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
