@@ -46,6 +46,7 @@ export default function ComposePage() {
   const [selectedSignature, setSelectedSignature] = useState<MailSignature | null>(null)
   const [templateVariables, setTemplateVariables] = useState<Record<string, string>>({})
   const [showVariableModal, setShowVariableModal] = useState(false)
+  const [signatureInserted, setSignatureInserted] = useState(false);
 
   // 초기 로드 - user가 있을 때만 실행
   useEffect(() => {
@@ -66,17 +67,19 @@ export default function ComposePage() {
 
   // 기본 서명 자동 삽입
   useEffect(() => {
-    if (defaultSignature?.content &&
-        formData.bodyText !== undefined && 
-        !formData.bodyText.includes(defaultSignature.content)) {
-    
-      setFormData((prev) => ({
-        ...prev,
-        bodyText: `${prev.bodyText}\n\n${defaultSignature.content}`,
-      }))
-      setSelectedSignature(defaultSignature)
-    }
-  }, [defaultSignature, formData.bodyText])
+    if(defaultSignature?.content &&
+      !signatureInserted &&
+      formData.bodyText === '' &&
+      defaultSignature.content.trim() !== '') {
+        
+        setFormData((prev) => ({
+          ...prev,
+          bodyText: `\n\n${defaultSignature.content}`,
+        }));
+        setSelectedSignature(defaultSignature);
+        setSignatureInserted(true);
+      }
+  }, [defaultSignature]);
 
   // 템플릿 적용 함수
   const handleApplyTemplate = async (template: MailTemplate) => {
@@ -158,13 +161,14 @@ export default function ComposePage() {
 
   // 서명 제거 함수
   const handleRemoveSignature = () => {
-    if (selectedSignature) {
+    if (selectedSignature?.content) {
       setFormData((prev) => ({
         ...prev,
-        bodyText: prev.bodyText.replace(selectedSignature.content, '').trim(),
-      }))
-      setSelectedSignature(null)
-      toast.success('서명이 제거되었습니다.')
+        bodyText: prev.bodyText.split(selectedSignature.content).join('').trim(),
+      }));
+      setSelectedSignature(null);
+      setSignatureInserted(false);
+      toast.success('서명이 제거되었습니다.');
     }
   }
 
