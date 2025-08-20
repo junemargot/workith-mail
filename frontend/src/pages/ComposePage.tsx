@@ -164,7 +164,7 @@ export default function ComposePage() {
     if (selectedSignature?.content) {
       setFormData((prev) => ({
         ...prev,
-        bodyText: prev.bodyText.split(selectedSignature.content).join('').trim(),
+        bodyText: prev.bodyText.replace(selectedSignature.content, '').trim(),
       }));
       setSelectedSignature(null);
       setSignatureInserted(false);
