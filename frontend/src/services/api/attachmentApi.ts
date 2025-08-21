@@ -18,6 +18,7 @@ import type { PageRequest, PageResponse, UploadProgress } from '@/types/generate
 import type { AttachmentDto } from '@/types/generated/models'
 import { apiClient } from '../apiClient'
 import { TypedApiClient } from './index'
+import i18next from 'i18next'
 
 /**
  * 파일 업로드 요청 타입
@@ -150,7 +151,7 @@ class AttachmentApiService {
     if (response.data?.success) {
       return response.data.data
     } else {
-      throw new Error('파일 업로드에 실패했습니다.')
+      throw new Error(i18next.t('common:file.uploadFailed'))
     }
   }
 
@@ -484,12 +485,12 @@ class AttachmentApiService {
 
     // 크기 검증
     if (options.maxSize && this.isFileSizeExceeded(file, options.maxSize)) {
-      errors.push(`파일 크기가 ${this.formatFileSize(options.maxSize)}를 초과합니다.`)
+      errors.push(i18next.t('common:file.sizeExceeded', { maxSize: this.formatFileSize(options.maxSize) }))
     }
 
     // 타입 검증
     if (options.allowedTypes && !this.isFileTypeAllowed(file, options.allowedTypes)) {
-      errors.push('허용되지 않는 파일 형식입니다.')
+      errors.push(i18next.t('common:file.invalidType'))
     }
 
     // 확장자 검증
@@ -497,7 +498,7 @@ class AttachmentApiService {
       const fileExtension = file.name.split('.').pop()?.toLowerCase()
       if (!fileExtension || !options.allowedExtensions.includes(fileExtension)) {
         errors.push(
-          `허용되지 않는 파일 확장자입니다. (허용: ${options.allowedExtensions.join(', ')})`
+          i18next.t('common:file.invalidExtension', { allowed: options.allowedExtensions.join(', ') })
         )
       }
     }

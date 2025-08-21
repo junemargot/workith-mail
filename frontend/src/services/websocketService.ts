@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import SockJS from 'sockjs-client'
 import { useAuthStore } from '../stores/authStore'
 import type { WebSocketMessage } from '../types/notification'
+import i18next from 'i18next'
 
 export class WebSocketService {
   private client: Client | null = null
@@ -36,7 +37,7 @@ export class WebSocketService {
     })
 
     this.client.onConnect = (frame) => {
-      console.log('WebSocket 연결 성공:', frame)
+      console.log(i18next.t('common:websocket.connectionSuccess'), frame)
       this.connected = true
       this.reconnectAttempts = 0
       this.notifyConnectionStatus(true)
@@ -47,7 +48,7 @@ export class WebSocketService {
     }
 
     this.client.onDisconnect = () => {
-      console.log('WebSocket 연결 해제')
+      console.log(i18next.t('common:websocket.connectionClosed'))
       this.connected = false
       this.notifyConnectionStatus(false)
     }
@@ -181,13 +182,13 @@ export class WebSocketService {
 
   private handleReconnect() {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.error('WebSocket 재연결 최대 시도 횟수 초과')
-      toast.error('실시간 알림 연결에 실패했습니다. 페이지를 새로고침해주세요.')
+      console.error(i18next.t('common:websocket.maxReconnectExceeded'))
+      toast.error(i18next.t('common:websocket.realtimeConnectionFailed'))
       return
     }
 
     this.reconnectAttempts++
-    console.log(`WebSocket 재연결 시도 ${this.reconnectAttempts}/${this.maxReconnectAttempts}`)
+    console.log(`${i18next.t('common:websocket.reconnectAttempt')} ${this.reconnectAttempts}/${this.maxReconnectAttempts}`)
 
     setTimeout(() => {
       if (!this.connected) {
@@ -221,7 +222,7 @@ export class WebSocketService {
 
   public disconnect() {
     if (this.client && this.connected) {
-      console.log('WebSocket 연결 해제...')
+      console.log(i18next.t('common:websocket.disconnecting'))
       this.client.deactivate()
       this.connected = false
       this.notifyConnectionStatus(false)
