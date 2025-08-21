@@ -29,7 +29,7 @@ export default function ComposePage() {
     bodyText: '',
     bodyHtml: '',
     priority: 3,
-    importance: 'NORMAL',
+    importance: 'NORMAL'
   })
 
   const [showCC, setShowCC] = useState(false)
@@ -46,8 +46,8 @@ export default function ComposePage() {
   const [selectedSignature, setSelectedSignature] = useState<MailSignature | null>(null)
   const [templateVariables, setTemplateVariables] = useState<Record<string, string>>({})
   const [showVariableModal, setShowVariableModal] = useState(false)
-  const [signatureInserted, setSignatureInserted] = useState(false);
-  const [removedSignature, setRemovedSignature] = useState(false);
+  const [signatureInserted, setSignatureInserted] = useState(false)
+  const [removedSignature, setRemovedSignature] = useState(false)
 
   // 초기 로드 - user가 있을 때만 실행
   useEffect(() => {
@@ -68,20 +68,21 @@ export default function ComposePage() {
 
   // 기본 서명 자동 삽입
   useEffect(() => {
-    if(defaultSignature?.content &&
+    if (
+      defaultSignature?.content &&
       !signatureInserted &&
       !removedSignature &&
       formData.bodyText.trim() === '' &&
-      defaultSignature.content.trim() !== '') {
-        
-        setFormData((prev) => ({
-          ...prev,
-          bodyText: `\n\n${defaultSignature.content}`,
-        }));
-        setSelectedSignature(defaultSignature);
-        setSignatureInserted(true);
-      }
-    }, [defaultSignature, signatureInserted, formData.bodyText, removedSignature]);
+      defaultSignature.content.trim() !== ''
+    ) {
+      setFormData((prev) => ({
+        ...prev,
+        bodyText: `\n\n${defaultSignature.content}`
+      }))
+      setSelectedSignature(defaultSignature)
+      setSignatureInserted(true)
+    }
+  }, [defaultSignature, signatureInserted, formData.bodyText, removedSignature])
 
   // 템플릿 적용 함수
   const handleApplyTemplate = async (template: MailTemplate) => {
@@ -100,13 +101,13 @@ export default function ComposePage() {
         // 변수가 없으면 바로 적용
         const result = await applyTemplate({
           templateId: template.id,
-          variableValues: {},
+          variableValues: {}
         })
 
         setFormData((prev) => ({
           ...prev,
           subject: result.subject || prev.subject,
-          bodyText: result.content,
+          bodyText: result.content
         }))
 
         setShowTemplateModal(false)
@@ -124,13 +125,13 @@ export default function ComposePage() {
     try {
       const result = await applyTemplate({
         templateId: selectedTemplate.id,
-        variableValues: templateVariables,
+        variableValues: templateVariables
       })
 
       setFormData((prev) => ({
         ...prev,
         subject: result.subject || prev.subject,
-        bodyText: result.content,
+        bodyText: result.content
       }))
 
       setShowVariableModal(false)
@@ -153,7 +154,7 @@ export default function ComposePage() {
     // 새 서명 추가
     setFormData((prev) => ({
       ...prev,
-      bodyText: `${currentBody}\n\n${signature.content}`,
+      bodyText: `${currentBody}\n\n${signature.content}`
     }))
 
     setSelectedSignature(signature)
@@ -166,12 +167,12 @@ export default function ComposePage() {
     if (selectedSignature?.content) {
       setFormData((prev) => ({
         ...prev,
-        bodyText: prev.bodyText.replace(selectedSignature.content, '').trim(),
-      }));
-      setSelectedSignature(null);
-      setSignatureInserted(false);
-      setRemovedSignature(true);
-      toast.success('서명이 제거되었습니다.');
+        bodyText: prev.bodyText.replace(selectedSignature.content, '').trim()
+      }))
+      setSelectedSignature(null)
+      setSignatureInserted(false)
+      setRemovedSignature(true)
+      toast.success('서명이 제거되었습니다.')
     }
   }
 
@@ -186,12 +187,12 @@ export default function ComposePage() {
         const fieldMap = {
           to: 'toAddresses',
           cc: 'ccAddresses',
-          bcc: 'bccAddresses',
+          bcc: 'bccAddresses'
         } as const
         const field = fieldMap[type]
         setFormData((prev) => ({
           ...prev,
-          [field]: [...(prev[field] || []), input],
+          [field]: [...(prev[field] || []), input]
         }))
 
         if (type === 'to') setToInput('')
@@ -212,12 +213,12 @@ export default function ComposePage() {
     const fieldMap = {
       to: 'toAddresses',
       cc: 'ccAddresses',
-      bcc: 'bccAddresses',
+      bcc: 'bccAddresses'
     } as const
     const field = fieldMap[type]
     setFormData((prev) => ({
       ...prev,
-      [field]: prev[field]?.filter((e) => e !== email) || [],
+      [field]: prev[field]?.filter((e) => e !== email) || []
     }))
   }
 
@@ -241,7 +242,7 @@ export default function ComposePage() {
       // MinIO에 업로드된 첨부파일 ID들을 전달
       const messageWithAttachments = {
         ...formData,
-        attachmentIds: uploadedAttachments.map((attachment) => attachment.id),
+        attachmentIds: uploadedAttachments.map((attachment) => attachment.id)
       }
       await sendMessage(messageWithAttachments)
       toast.success('메일이 발송되었습니다!')
@@ -256,7 +257,7 @@ export default function ComposePage() {
       // MinIO에 업로드된 첨부파일 ID들을 전달
       const messageWithAttachments = {
         ...formData,
-        attachmentIds: uploadedAttachments.map((attachment) => attachment.id),
+        attachmentIds: uploadedAttachments.map((attachment) => attachment.id)
       }
       await saveDraft(messageWithAttachments)
       toast.success('임시저장되었습니다.')
@@ -300,6 +301,7 @@ export default function ComposePage() {
         <div className="flex items-center space-x-3">
           {/* 템플릿 버튼 */}
           <button
+            type="button"
             onClick={() => setShowTemplateModal(true)}
             disabled={isLoading}
             className="rounded-md border border-purple-200 bg-purple-50 px-4 py-2 font-medium text-purple-700 text-sm hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -309,6 +311,7 @@ export default function ComposePage() {
 
           {/* 서명 버튼 */}
           <button
+            type="button"
             onClick={() => setShowSignatureModal(true)}
             disabled={isLoading}
             className="rounded-md border border-green-200 bg-green-50 px-4 py-2 font-medium text-green-700 text-sm hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -317,6 +320,7 @@ export default function ComposePage() {
           </button>
 
           <button
+            type="button"
             onClick={handleSaveDraft}
             disabled={isLoading}
             className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -324,6 +328,7 @@ export default function ComposePage() {
             임시저장
           </button>
           <button
+            type="button"
             onClick={handleCancel}
             disabled={isLoading}
             className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -331,6 +336,7 @@ export default function ComposePage() {
             취소
           </button>
           <button
+            type="button"
             onClick={handleSend}
             disabled={isLoading}
             className="rounded-md border border-transparent bg-blue-600 px-6 py-2 font-medium text-sm text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -345,7 +351,7 @@ export default function ComposePage() {
         <div className="p-6">
           {/* From */}
           <div className="mb-4">
-            <label className="mb-2 block font-medium text-gray-700 text-sm">보낸사람</label>
+            <div className="mb-2 block font-medium text-gray-700 text-sm">보낸사람</div>
             <div className="rounded-md bg-gray-50 p-3 text-gray-600 text-sm">
               {user?.name} &lt;{user?.email}&gt;
             </div>
@@ -353,9 +359,9 @@ export default function ComposePage() {
 
           {/* To */}
           <div className="mb-4">
-            <label className="mb-2 block font-medium text-gray-700 text-sm">
+            <div className="mb-2 block font-medium text-gray-700 text-sm">
               받는사람 <span className="text-red-500">*</span>
-            </label>
+            </div>
             <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
               <div className="mb-2 flex flex-wrap gap-2">
                 {formData.toAddresses.map((email, index) => (
@@ -365,6 +371,7 @@ export default function ComposePage() {
                   >
                     {email}
                     <button
+                      type="button"
                       onClick={() => removeEmail(email, 'to')}
                       className="ml-1 hover:text-blue-600"
                     >
@@ -384,12 +391,14 @@ export default function ComposePage() {
             </div>
             <div className="mt-1 flex space-x-4">
               <button
+                type="button"
                 onClick={() => setShowCC(!showCC)}
                 className="text-gray-600 text-sm hover:text-gray-900"
               >
                 참조
               </button>
               <button
+                type="button"
                 onClick={() => setShowBCC(!showBCC)}
                 className="text-gray-600 text-sm hover:text-gray-900"
               >
@@ -401,7 +410,7 @@ export default function ComposePage() {
           {/* CC */}
           {showCC && (
             <div className="mb-4">
-              <label className="mb-2 block font-medium text-gray-700 text-sm">참조</label>
+              <div className="mb-2 block font-medium text-gray-700 text-sm">참조</div>
               <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {(formData.ccAddresses || []).map((email, index) => (
@@ -411,6 +420,7 @@ export default function ComposePage() {
                     >
                       {email}
                       <button
+                        type="button"
                         onClick={() => removeEmail(email, 'cc')}
                         className="ml-1 hover:text-gray-600"
                       >
@@ -434,7 +444,7 @@ export default function ComposePage() {
           {/* BCC */}
           {showBCC && (
             <div className="mb-4">
-              <label className="mb-2 block font-medium text-gray-700 text-sm">숨은참조</label>
+              <div className="mb-2 block font-medium text-gray-700 text-sm">숨은참조</div>
               <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {(formData.bccAddresses || []).map((email, index) => (
@@ -444,6 +454,7 @@ export default function ComposePage() {
                     >
                       {email}
                       <button
+                        type="button"
                         onClick={() => removeEmail(email, 'bcc')}
                         className="ml-1 hover:text-gray-600"
                       >
@@ -466,9 +477,9 @@ export default function ComposePage() {
 
           {/* Subject */}
           <div className="mb-4">
-            <label className="mb-2 block font-medium text-gray-700 text-sm">
+            <div className="mb-2 block font-medium text-gray-700 text-sm">
               제목 <span className="text-red-500">*</span>
-            </label>
+            </div>
             <input
               type="text"
               value={formData.subject}
@@ -480,13 +491,13 @@ export default function ComposePage() {
 
           {/* Priority */}
           <div className="mb-4">
-            <label className="mb-2 block font-medium text-gray-700 text-sm">우선순위</label>
+            <div className="mb-2 block font-medium text-gray-700 text-sm">우선순위</div>
             <select
               value={formData.importance}
               onChange={(e) =>
                 setFormData((prev) => ({
                   ...prev,
-                  importance: e.target.value as 'LOW' | 'NORMAL' | 'HIGH',
+                  importance: e.target.value as 'LOW' | 'NORMAL' | 'HIGH'
                 }))
               }
               className="rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -499,9 +510,9 @@ export default function ComposePage() {
 
           {/* Body */}
           <div className="mb-6">
-            <label className="mb-2 block font-medium text-gray-700 text-sm">
+            <div className="mb-2 block font-medium text-gray-700 text-sm">
               내용 <span className="text-red-500">*</span>
-            </label>
+            </div>
             <textarea
               value={formData.bodyText}
               onChange={(e) => setFormData((prev) => ({ ...prev, bodyText: e.target.value }))}
@@ -513,7 +524,7 @@ export default function ComposePage() {
 
           {/* Attachments */}
           <div className="mb-4">
-            <label className="mb-2 block font-medium text-gray-700 text-sm">첨부파일</label>
+            <div className="mb-2 block font-medium text-gray-700 text-sm">첨부파일</div>
             <FileUpload
               onUploadComplete={handleUploadComplete}
               onUploadError={handleUploadError}
@@ -529,7 +540,7 @@ export default function ComposePage() {
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'text/plain',
                 'application/zip',
-                'application/x-rar-compressed',
+                'application/x-rar-compressed'
               ]}
             />
           </div>
@@ -537,9 +548,9 @@ export default function ComposePage() {
           {/* 업로드된 첨부파일 목록 표시 */}
           {uploadedAttachments.length > 0 && (
             <div className="mb-4">
-              <label className="mb-2 block font-medium text-gray-700 text-sm">
+              <div className="mb-2 block font-medium text-gray-700 text-sm">
                 업로드된 첨부파일 ({uploadedAttachments.length}개)
-              </label>
+              </div>
               <div className="space-y-2">
                 {uploadedAttachments.map((attachment) => (
                   <div
@@ -562,6 +573,7 @@ export default function ComposePage() {
                       </div>
                     </div>
                     <button
+                      type="button"
                       onClick={() => {
                         setUploadedAttachments((prev) => prev.filter((a) => a.id !== attachment.id))
                         toast.success('첨부파일이 제거되었습니다.')
@@ -589,7 +601,8 @@ export default function ComposePage() {
             ) : (
               <div className="max-h-96 space-y-3 overflow-y-auto">
                 {templates.map((template) => (
-                  <div
+                  <button
+                    type="button"
                     key={template.id}
                     className="cursor-pointer rounded-lg border p-4 hover:bg-gray-50"
                     onClick={() => handleApplyTemplate(template)}
@@ -611,13 +624,14 @@ export default function ComposePage() {
                         <span className="text-gray-500 text-xs">{template.categoryName}</span>
                       </div>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
 
             <div className="mt-6 flex justify-end">
               <button
+                type="button"
                 onClick={() => setShowTemplateModal(false)}
                 className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
               >
@@ -639,14 +653,14 @@ export default function ComposePage() {
             <div className="mb-6 space-y-4">
               {Object.keys(templateVariables).map((variable) => (
                 <div key={variable}>
-                  <label className="mb-2 block font-medium text-gray-700 text-sm">{variable}</label>
+                  <div className="mb-2 block font-medium text-gray-700 text-sm">{variable}</div>
                   <input
                     type="text"
                     value={templateVariables[variable]}
                     onChange={(e) =>
                       setTemplateVariables((prev) => ({
                         ...prev,
-                        [variable]: e.target.value,
+                        [variable]: e.target.value
                       }))
                     }
                     className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -658,6 +672,7 @@ export default function ComposePage() {
 
             <div className="flex justify-end space-x-2">
               <button
+                type="button"
                 onClick={() => {
                   setShowVariableModal(false)
                   setSelectedTemplate(null)
@@ -668,6 +683,7 @@ export default function ComposePage() {
                 취소
               </button>
               <button
+                type="button"
                 onClick={handleApplyTemplateWithVariables}
                 className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
               >
@@ -692,6 +708,7 @@ export default function ComposePage() {
                     현재 서명: {selectedSignature.name}
                   </span>
                   <button
+                    type="button"
                     onClick={handleRemoveSignature}
                     className="text-red-600 text-sm hover:text-red-800"
                   >
@@ -706,12 +723,13 @@ export default function ComposePage() {
             ) : (
               <div className="max-h-96 space-y-3 overflow-y-auto">
                 {signatures.map((signature) => (
-                  <div
+                  <button
+                    type="button"
                     key={signature.id}
-                    className={`cursor-pointer rounded-lg border p-4 ${
+                    className={`w-full rounded-lg border border-gray-200 p-4 text-left transition-colors ${
                       selectedSignature?.id === signature.id
-                        ? 'border-blue-200 bg-blue-50'
-                        : 'hover:bg-gray-50'
+                        ? 'border-blue-300 bg-blue-50 shadow-sm'
+                        : 'hover:border-gray-300 hover:bg-gray-50'
                     }`}
                     onClick={() => handleApplySignature(signature)}
                   >
@@ -719,12 +737,12 @@ export default function ComposePage() {
                       <div className="flex items-center space-x-2">
                         <h4 className="font-medium text-gray-900">{signature.name}</h4>
                         {signature.isDefault && (
-                          <span className="rounded-full bg-green-100 px-2 py-1 text-green-700 text-xs">
+                          <span className="rounded-full bg-green-100 px-2 py-1 font-medium text-green-700 text-xs">
                             기본
                           </span>
                         )}
                         <span
-                          className={`rounded-full px-2 py-1 text-xs ${
+                          className={`rounded-full px-2 py-1 font-medium text-xs ${
                             signature.signatureType === 'PERSONAL'
                               ? 'bg-blue-100 text-blue-700'
                               : 'bg-purple-100 text-purple-700'
@@ -737,19 +755,18 @@ export default function ComposePage() {
 
                     {/* 서명 미리보기 */}
                     <div className="max-h-20 overflow-y-auto rounded border bg-gray-50 p-2 text-sm">
-                      <div
-                        dangerouslySetInnerHTML={{
-                          __html: signature.content.replace(/\n/g, '<br>'),
-                        }}
-                      />
+                      <div className="whitespace-pre-wrap text-gray-700 leading-relaxed">
+                        {signature.content}
+                      </div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
 
             <div className="mt-6 flex justify-end">
               <button
+                type="button"
                 onClick={() => setShowSignatureModal(false)}
                 className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
               >
