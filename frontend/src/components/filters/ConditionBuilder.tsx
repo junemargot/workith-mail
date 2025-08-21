@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useTranslation } from 'react-i18next'
+import { useFiltersTranslation } from '../../hooks/useTranslation'
 import type { FilterCondition, FilterMetadata } from '../../types/filter'
 
 interface ConditionBuilderProps {
@@ -9,7 +9,7 @@ interface ConditionBuilderProps {
 }
 
 const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata, onChange }) => {
-  const { t } = useTranslation()
+  const { t: tFilters } = useFiltersTranslation()
   
   const handleChange = (field: keyof FilterCondition, value: string | boolean) => {
     onChange({
@@ -53,10 +53,10 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
           onChange={(e) => handleChange('value', e.target.value)}
           className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">{t('filtersPage.conditionBuilder.selectImportance')}</option>
-          <option value="LOW">{t('filtersPage.conditionBuilder.importance.low')}</option>
-          <option value="NORMAL">{t('filtersPage.conditionBuilder.importance.normal')}</option>
-          <option value="HIGH">{t('filtersPage.conditionBuilder.importance.high')}</option>
+          <option value="">{tFilters('conditionBuilder.selectImportance')}</option>
+          <option value="LOW">{tFilters('conditionBuilder.importance.low')}</option>
+          <option value="NORMAL">{tFilters('conditionBuilder.importance.normal')}</option>
+          <option value="HIGH">{tFilters('conditionBuilder.importance.high')}</option>
         </select>
       )
     }
@@ -70,10 +70,10 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
             value={condition.value || ''}
             onChange={(e) => handleChange('value', e.target.value)}
             className="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder={t('filtersPage.conditionBuilder.placeholders.size')}
+            placeholder={tFilters('conditionBuilder.placeholders.size')}
             min="0"
           />
-          <span className="text-gray-500 text-sm">{t('filtersPage.conditionBuilder.sizeUnit')}</span>
+          <span className="text-gray-500 text-sm">{tFilters('conditionBuilder.sizeUnit')}</span>
         </div>
       )
     }
@@ -95,15 +95,15 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
   const getPlaceholderForConditionType = (conditionType: string) => {
     switch (conditionType) {
       case 'FROM':
-        return t('filtersPage.conditionBuilder.placeholders.from')
+        return tFilters('conditionBuilder.placeholders.from')
       case 'TO':
       case 'CC':
       case 'BCC':
-        return t('filtersPage.conditionBuilder.placeholders.to')
+        return tFilters('conditionBuilder.placeholders.to')
       case 'SUBJECT':
-        return t('filtersPage.conditionBuilder.placeholders.subject')
+        return tFilters('conditionBuilder.placeholders.subject')
       case 'BODY':
-        return t('filtersPage.conditionBuilder.placeholders.body')
+        return tFilters('conditionBuilder.placeholders.body')
       default:
         return ''
     }
@@ -122,7 +122,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 조건 타입 선택 */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.conditionBuilder.selectCondition')}</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('conditionBuilder.selectCondition')}</label>
           <select
             value={condition.conditionType}
             onChange={(e) => {
@@ -132,7 +132,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
             }}
             className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="">{t('filtersPage.conditionBuilder.selectCondition')}</option>
+            <option value="">{tFilters('conditionBuilder.selectCondition')}</option>
             {metadata.conditionTypes.map((type) => (
               <option key={type.value} value={type.value}>
                 {type.label}
@@ -142,14 +142,14 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
         </div>
 
         <div>
-          <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.conditionBuilder.selectOperator')}</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('conditionBuilder.selectOperator')}</label>
           <select
             value={condition.operator}
             onChange={(e) => handleChange('operator', e.target.value)}
             disabled={!condition.conditionType}
             className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
           >
-            <option value="">{t('filtersPage.conditionBuilder.selectOperator')}</option>
+            <option value="">{tFilters('conditionBuilder.selectOperator')}</option>
             {availableOperators.map((operator) => (
               <option key={operator.value} value={operator.value}>
                 {operator.label}
@@ -162,7 +162,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 값 입력 */}
       {condition.conditionType && condition.operator && (
         <div>
-          <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.conditionBuilder.value')}</label>
+          <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('conditionBuilder.value')}</label>
           {renderValueInput()}
         </div>
       )}
@@ -178,7 +178,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
                 onChange={(e) => handleChange('caseSensitive', e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="ml-2 text-gray-700 text-sm">{t('filtersPage.conditionBuilder.caseSensitive')}</span>
+              <span className="ml-2 text-gray-700 text-sm">{tFilters('conditionBuilder.caseSensitive')}</span>
             </label>
 
             <label className="flex items-center">
@@ -188,22 +188,22 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
                 onChange={(e) => handleChange('isRegex', e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="ml-2 text-gray-700 text-sm">{t('filtersPage.conditionBuilder.useRegex')}</span>
+              <span className="ml-2 text-gray-700 text-sm">{tFilters('conditionBuilder.useRegex')}</span>
             </label>
           </div>
 
           {condition.isRegex && (
             <div className="rounded border border-yellow-200 bg-yellow-50 p-2 text-gray-500 text-xs">
-              <strong>{t('filtersPage.conditionBuilder.regexTips.title')}</strong>
+              <strong>{tFilters('conditionBuilder.regexTips.title')}</strong>
               <ul className="mt-1 space-y-1">
                 <li>
-                  <code>.*@company\.com</code> : {t('filtersPage.conditionBuilder.regexTips.example1')}
+                  <code>.*@company\.com</code> : {tFilters('conditionBuilder.regexTips.example1')}
                 </li>
                 <li>
-                  <code>^긴급.*</code> : {t('filtersPage.conditionBuilder.regexTips.example2')}
+                  <code>^긴급.*</code> : {tFilters('conditionBuilder.regexTips.example2')}
                 </li>
                 <li>
-                  <code>(회의|미팅)</code> : {t('filtersPage.conditionBuilder.regexTips.example3')}
+                  <code>(회의|미팅)</code> : {tFilters('conditionBuilder.regexTips.example3')}
                 </li>
               </ul>
             </div>
@@ -214,7 +214,7 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       {/* 조건 설명 */}
       {condition.conditionType && condition.operator && (
         <div className="rounded border border-gray-200 bg-gray-50 p-2 text-gray-500 text-xs">
-          <strong>{t('filtersPage.conditionBuilder.conditionDescription.title')}</strong> {getConditionDescription()}
+          <strong>{tFilters('conditionBuilder.conditionDescription.title')}</strong> {getConditionDescription()}
         </div>
       )}
     </div>
@@ -228,25 +228,25 @@ const ConditionBuilder: React.FC<ConditionBuilderProps> = ({ condition, metadata
       metadata.operators.find((o) => o.value === condition.operator)?.label || condition.operator
 
     if (condition.conditionType === 'HAS_ATTACHMENT') {
-      return t('filtersPage.conditionBuilder.conditionDescription.hasAttachment', {
+      return tFilters('conditionBuilder.conditionDescription.hasAttachment', {
         exists: condition.operator === 'EXISTS' 
-          ? t('filtersPage.conditionBuilder.conditionDescription.hasAttachmentExists')
-          : t('filtersPage.conditionBuilder.conditionDescription.hasAttachmentNotExists')
+          ? tFilters('conditionBuilder.conditionDescription.hasAttachmentExists')
+          : tFilters('conditionBuilder.conditionDescription.hasAttachmentNotExists')
       })
     }
 
     if (!condition.value) {
-      return t('filtersPage.conditionBuilder.conditionDescription.generalCondition', {
+      return tFilters('conditionBuilder.conditionDescription.generalCondition', {
         type: typeLabel,
         operator: operatorLabel
       })
     }
 
-    return t('filtersPage.conditionBuilder.conditionDescription.valueCondition', {
-      type: typeLabel,
-      operator: operatorLabel,
-      value: condition.value
-    })
+          return tFilters('conditionBuilder.conditionDescription.valueCondition', {
+        type: typeLabel,
+        operator: operatorLabel,
+        value: condition.value
+      })
   }
 }
 

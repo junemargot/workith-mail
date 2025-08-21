@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useAuthTranslation, useCommonTranslation } from '../hooks/useTranslation'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { useAuthStore } from '../stores/authStore'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t: tAuth } = useAuthTranslation()
+  const { t: tCommon } = useCommonTranslation()
   const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle)
   const mockLogin = useAuthStore((state) => state.mockLogin)
   const isLoading = useAuthStore((state) => state.isLoading)
@@ -21,13 +22,13 @@ export default function LoginPage() {
       console.log('[LoginPage] loginWithGoogle called successfully')
     } catch (error) {
       console.error('[LoginPage] Error during Google login:', error)
-      toast.error(t('login.oauthError'))
+      toast.error(tAuth('oauthError'))
     }
   }
 
   const handleMockLogin = async () => {
     if (!email || !name) {
-      toast.error(t('login.emailNameRequired'))
+      toast.error(tAuth('emailNameRequired'))
       return
     }
 
@@ -37,7 +38,7 @@ export default function LoginPage() {
       console.log('[LoginPage] Mock login successful')
       
       // 로그인 성공 메시지
-      toast.success(t('login.loginSuccess'))
+      toast.success(tAuth('loginSuccess'))
       
       // 상태 업데이트가 완료되도록 짧은 대기
       setTimeout(() => {
@@ -46,7 +47,7 @@ export default function LoginPage() {
       }, 100)
     } catch (error) {
       console.error('[LoginPage] Mock login failed:', error)
-      toast.error(t('login.loginError'))
+      toast.error(tAuth('loginError'))
     }
   }
 
@@ -58,14 +59,14 @@ export default function LoginPage() {
             📧 Workith Mail
           </div>
         </div>
-        <h2 className="mt-6 text-center font-extrabold text-3xl text-gray-900">{t('login.title')}</h2>
-        <p className="mt-2 text-center text-gray-600 text-sm">{t('login.subtitle')}</p>
+        <h2 className="mt-6 text-center font-extrabold text-3xl text-gray-900">{tAuth('title')}</h2>
+        <p className="mt-2 text-center text-gray-600 text-sm">{tAuth('subtitle')}</p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white px-4 py-8 shadow sm:rounded-lg sm:px-10">
           <div className="mb-6 text-center">
-            <p className="text-gray-600 text-sm">{t('login.googleLoginDesc')}</p>
+            <p className="text-gray-600 text-sm">{tAuth('googleLoginDesc')}</p>
           </div>
 
           <div>
@@ -97,20 +98,20 @@ export default function LoginPage() {
                   />
                 </svg>
               )}
-              {t('login.googleLogin')}
+              {tAuth('googleLogin')}
             </button>
           </div>
 
           {/* 개발용 Mock 로그인 */}
           <div className="mt-6 border-gray-200 border-t pt-6">
             <div className="mb-4 text-center">
-              <p className="font-medium text-gray-700 text-sm">{t('login.mockLogin')}</p>
+              <p className="font-medium text-gray-700 text-sm">{tAuth('mockLogin')}</p>
             </div>
             <div className="space-y-4">
               <div>
                 <input
                   type="email"
-                  placeholder={t('login.emailPlaceholder')}
+                  placeholder={tAuth('emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
@@ -119,7 +120,7 @@ export default function LoginPage() {
               <div>
                 <input
                   type="text"
-                  placeholder={t('login.namePlaceholder')}
+                  placeholder={tAuth('namePlaceholder')}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
@@ -131,14 +132,14 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isLoading ? <LoadingSpinner size="small" /> : t('login.mockLoginButton')}
+                {isLoading ? <LoadingSpinner size="small" /> : tAuth('mockLoginButton')}
               </button>
             </div>
           </div>
 
           <div className="mt-6 text-center">
             <p className="text-gray-500 text-xs">
-              {t('login.termsNotice')}
+              {tAuth('termsNotice')}
             </p>
           </div>
         </div>

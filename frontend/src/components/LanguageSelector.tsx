@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { useCommonTranslation } from '../hooks/useTranslation'
 
 interface Language {
   code: string
@@ -13,7 +13,7 @@ const languages: Language[] = [
 ]
 
 export default function LanguageSelector() {
-  const { i18n } = useTranslation()
+  const { i18n } = useCommonTranslation()
 
   const handleLanguageChange = (languageCode: string) => {
     i18n.changeLanguage(languageCode)

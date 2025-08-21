@@ -17,7 +17,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import type React from 'react'
-import { useTranslation } from 'react-i18next'
+import { useComposeTranslation } from '../../hooks/useTranslation'
 import { cn } from '../../lib/utils'
 import type { FileItemProps } from '../../types/attachment'
 import { formatFileSize, getFileIconType } from '../../types/attachment'
@@ -78,7 +78,7 @@ const getStatusIcon = (status: string, className?: string) => {
  * FileItem 컴포넌트
  */
 export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) => {
-  const { t } = useTranslation()
+  const { t: tCompose } = useComposeTranslation()
   const { file, status, progress, error } = item
 
   /**
@@ -137,7 +137,7 @@ export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) =
         {status === 'error' && error && <p className="mt-1 text-red-600 text-xs">{error}</p>}
 
         {/* 성공 메시지 */}
-        {status === 'success' && <p className="mt-1 text-green-600 text-xs">{t('compose.attachments.uploadCompleteStatus')}</p>}
+        {status === 'success' && <p className="mt-1 text-green-600 text-xs">{tCompose('attachments.uploadCompleteStatus')}</p>}
       </div>
 
       {/* 상태 아이콘 및 액션 버튼 */}
@@ -151,7 +151,7 @@ export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) =
             type="button"
             onClick={handleRetry}
             className="p-1 text-gray-400 transition-colors hover:text-blue-500"
-            title={t('compose.attachments.retry')}
+            title={tCompose('attachments.retry')}
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -163,7 +163,7 @@ export const FileItem: React.FC<FileItemProps> = ({ item, onRemove, onRetry }) =
             type="button"
             onClick={handleRemove}
             className="p-1 text-gray-400 transition-colors hover:text-red-500"
-            title={t('compose.attachments.removeFile')}
+            title={tCompose('attachments.removeFile')}
           >
             <X className="h-4 w-4" />
           </button>

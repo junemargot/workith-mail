@@ -10,7 +10,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useDashboardTranslation, useMailTranslation, useUserTranslation } from '../hooks/useTranslation'
 import { mailApiService } from '../services/api/mailApi'
 import { useAuthStore } from '../stores/authStore'
 import { useMailStore } from '../stores/mailStore'
@@ -34,7 +34,9 @@ interface DashboardStats {
 
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t: tDashboard } = useDashboardTranslation()
+  const { t: tMail } = useMailTranslation()
+  const { t: tUser } = useUserTranslation()
   const { user } = useAuthStore()
   const { mailboxes, fetchMailboxes, isLoading: isLoadingMailboxes } = useMailStore()
   const { unreadCount } = useNotificationStore()
@@ -127,13 +129,13 @@ export default function DashboardPage() {
   const getMailboxDisplayName = (type: string, name: string) => {
     switch (type) {
       case 'INBOX':
-        return t('mail.inbox')
+        return tMail('inbox')
       case 'SENT':
-        return t('mail.sent')
+        return tMail('sent')
       case 'DRAFTS':
-        return t('mail.drafts')
+        return tMail('drafts')
       case 'TRASH':
-        return t('mail.trash')
+        return tMail('trash')
       default:
         return name
     }
@@ -172,7 +174,7 @@ export default function DashboardPage() {
       <div className="flex h-screen items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-gray-900 border-b-2"></div>
-          <p className="mt-4 text-gray-600">{t('dashboard.loadingMailboxes')}</p>
+          <p className="mt-4 text-gray-600">{tDashboard('loadingMailboxes')}</p>
         </div>
       </div>
     )
@@ -183,9 +185,9 @@ export default function DashboardPage() {
       {/* Welcome Section */}
       <div className="mb-8">
         <h1 className="mb-2 font-bold text-3xl text-gray-900">
-                      {t('dashboard.welcome', { name: user?.name || t('user.unknownUser') })}
-        </h1>
-        <p className="text-gray-600">{t('dashboard.subtitle')}</p>
+                              {tDashboard('welcome', { name: user?.name || tUser('unknownUser') })}
+      </h1>
+      <p className="text-gray-600">{tDashboard('subtitle')}</p>
       </div>
 
       {/* Stats Cards */}
@@ -193,7 +195,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">{t('dashboard.totalMail')}</p>
+              <p className="text-gray-600 text-sm">{tDashboard('totalMail')}</p>
               <p className="font-bold text-2xl text-gray-900">{stats.totalMessages}</p>
             </div>
             <div className="rounded-lg bg-blue-100 p-3">
@@ -205,7 +207,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">{t('dashboard.unreadMail')}</p>
+              <p className="text-gray-600 text-sm">{tDashboard('unreadMail')}</p>
               <p className="font-bold text-2xl text-gray-900">{stats.unreadMessages}</p>
             </div>
             <div className="rounded-lg bg-red-100 p-3">
@@ -217,7 +219,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">{t('dashboard.drafts')}</p>
+              <p className="text-gray-600 text-sm">{tDashboard('drafts')}</p>
               <p className="font-bold text-2xl text-gray-900">{stats.drafts}</p>
             </div>
             <div className="rounded-lg bg-yellow-100 p-3">
@@ -229,7 +231,7 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">{t('dashboard.notifications')}</p>
+              <p className="text-gray-600 text-sm">{tDashboard('notifications')}</p>
               <p className="font-bold text-2xl text-gray-900">{unreadCount}</p>
             </div>
             <div className="rounded-lg bg-purple-100 p-3">
@@ -254,7 +256,7 @@ export default function DashboardPage() {
                   <h3 className="font-semibold text-gray-900 transition-colors group-hover:text-blue-600">
                     {getMailboxDisplayName(mailbox.type, mailbox.name)}
                   </h3>
-                  <p className="text-gray-500 text-sm">{t('dashboard.mailCount', { count: mailbox.messageCount || 0 })}</p>
+                  <p className="text-gray-500 text-sm">{tDashboard('mailCount', { count: mailbox.messageCount || 0 })}</p>
                 </div>
               </div>
               {(mailbox.unreadCount || 0) > 0 && (
@@ -271,13 +273,13 @@ export default function DashboardPage() {
         {/* Recent Messages */}
         <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
           <div className="border-gray-200 border-b px-6 py-4">
-            <h2 className="font-semibold text-gray-900 text-lg">{t('dashboard.recentMessages')}</h2>
+            <h2 className="font-semibold text-gray-900 text-lg">{tDashboard('recentMessages')}</h2>
           </div>
           <div className="divide-y divide-gray-100">
             {isLoadingRecent ? (
               <div className="p-6 text-center">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-gray-900 border-b-2"></div>
-                <p className="mt-2 text-gray-500 text-sm">{t('dashboard.loading')}</p>
+                <p className="mt-2 text-gray-500 text-sm">{tDashboard('loading')}</p>
               </div>
             ) : recentMessages.length > 0 ? (
               recentMessages.map((message) => (
@@ -297,7 +299,7 @@ export default function DashboardPage() {
                         <p
                           className={`truncate font-medium text-sm ${!message.isRead ? 'text-gray-900' : 'text-gray-600'}`}
                         >
-                          {message.from || t('dashboard.unknownSender')}
+                          {message.from || tDashboard('unknownSender')}
                         </p>
                         <span className="text-gray-500 text-xs">
                           {formatDistanceToNow(new Date(message.receivedAt), {
@@ -337,7 +339,7 @@ export default function DashboardPage() {
         {/* Quick Actions */}
         <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
           <div className="border-gray-200 border-b px-6 py-4">
-            <h2 className="font-semibold text-gray-900 text-lg">{t('dashboard.quickActions')}</h2>
+            <h2 className="font-semibold text-gray-900 text-lg">{tDashboard('quickActions')}</h2>
           </div>
           <div className="space-y-3 p-6">
             <button
@@ -348,7 +350,7 @@ export default function DashboardPage() {
                 <EnvelopeIcon className="h-5 w-5 text-blue-600 group-hover:text-blue-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">{t('dashboard.composeMail')}</p>
+                <p className="font-medium text-gray-900 text-sm">{tDashboard('composeMail')}</p>
                 <p className="text-gray-500 text-xs">Create a new email</p>
               </div>
             </button>
@@ -361,7 +363,7 @@ export default function DashboardPage() {
                 <MagnifyingGlassIcon className="h-5 w-5 text-green-600 group-hover:text-green-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">{t('dashboard.searchMail')}</p>
+                <p className="font-medium text-gray-900 text-sm">{tDashboard('searchMail')}</p>
                 <p className="text-gray-500 text-xs">Search for emails</p>
               </div>
             </button>
@@ -374,7 +376,7 @@ export default function DashboardPage() {
                 <UserGroupIcon className="h-5 w-5 text-yellow-600 group-hover:text-yellow-700" />
               </div>
               <div className="flex-1 text-left">
-                <p className="font-medium text-gray-900 text-sm">{t('dashboard.manageContacts')}</p>
+                <p className="font-medium text-gray-900 text-sm">{tDashboard('manageContacts')}</p>
                 <p className="text-gray-500 text-xs">Manage contacts</p>
               </div>
             </button>

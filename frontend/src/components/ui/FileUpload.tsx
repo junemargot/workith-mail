@@ -1,6 +1,6 @@
 import { type DragEvent, useCallback, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
+import { useUiTranslation } from '../../hooks/useTranslation'
 import {
   createImagePreview,
   DEFAULT_FILE_CONFIG,
@@ -26,7 +26,7 @@ export default function FileUpload({
   disabled = false,
   className = '',
 }: FileUploadProps) {
-  const { t } = useTranslation()
+  const { t: tUi } = useUiTranslation()
   const config = { ...DEFAULT_FILE_CONFIG, ...userConfig }
   const [files, setFiles] = useState<FileUploadState[]>([])
   const [isDragOver, setIsDragOver] = useState(false)
@@ -42,11 +42,11 @@ export default function FileUpload({
 
   const validateFile = (file: File): string | null => {
     if (!isValidFileType(file, config.allowedTypes)) {
-      return t('ui.fileUpload.unsupportedFormat', { type: file.type })
+      return tUi('fileUpload.unsupportedFormat', { type: file.type })
     }
 
     if (!isValidFileSize(file, config.maxFileSize)) {
-      return t('ui.fileUpload.fileTooLarge', { maxSize: formatFileSize(config.maxFileSize) })
+      return tUi('fileUpload.fileTooLarge', { maxSize: formatFileSize(config.maxFileSize) })
     }
 
     return null
@@ -61,7 +61,7 @@ export default function FileUpload({
 
     // Check total file count
     if (files.length + filesArray.length > config.maxFiles) {
-      toast.error(t('ui.fileUpload.maxFilesExceeded', { maxFiles: config.maxFiles }))
+      toast.error(tUi('fileUpload.maxFilesExceeded', { maxFiles: config.maxFiles }))
       return
     }
 
@@ -82,7 +82,7 @@ export default function FileUpload({
       )
 
       if (isDuplicate) {
-        errors.push(t('ui.fileUpload.duplicateFile', { filename: file.name }))
+        errors.push(tUi('fileUpload.duplicateFile', { filename: file.name }))
         continue
       }
 
@@ -111,7 +111,7 @@ export default function FileUpload({
 
     if (filesToAdd.length > 0) {
       updateFiles([...files, ...filesToAdd])
-      toast.success(t('ui.fileUpload.filesAdded', { count: filesToAdd.length }))
+      toast.success(tUi('fileUpload.filesAdded', { count: filesToAdd.length }))
     }
   }
 
@@ -156,7 +156,7 @@ export default function FileUpload({
   const removeFile = (fileId: string) => {
     const updatedFiles = files.filter((f) => f.id !== fileId)
     updateFiles(updatedFiles)
-    toast.success(t('ui.fileUpload.fileRemoved'))
+    toast.success(tUi('fileUpload.fileRemoved'))
   }
 
   const handleClick = () => {
@@ -211,17 +211,17 @@ export default function FileUpload({
 
           <div>
             <p className="font-medium text-gray-900 text-sm">
-              {isDragOver ? t('ui.fileUpload.dropFilesHere') : t('ui.fileUpload.dragOrClickToUpload')}
+              {isDragOver ? tUi('fileUpload.dropFilesHere') : tUi('fileUpload.dragOrClickToUpload')}
             </p>
             <p className="mt-1 text-gray-500 text-xs">
-              {t('ui.fileUpload.maxFilesPerFile', { maxFiles: config.maxFiles, maxSize: formatFileSize(config.maxFileSize) })}
+              {tUi('fileUpload.maxFilesPerFile', { maxFiles: config.maxFiles, maxSize: formatFileSize(config.maxFileSize) })}
             </p>
           </div>
         </div>
 
         {isDragOver && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-blue-50 bg-opacity-50">
-            <div className="font-medium text-blue-600">{t('ui.fileUpload.dropFilesHere')}</div>
+            <div className="font-medium text-blue-600">{tUi('fileUpload.dropFilesHere')}</div>
           </div>
         )}
       </div>
@@ -231,14 +231,14 @@ export default function FileUpload({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="font-medium text-gray-900 text-sm">
-              {t('ui.fileUpload.attachedFiles', { count: files.length, maxFiles: config.maxFiles })}
+              {tUi('fileUpload.attachedFiles', { count: files.length, maxFiles: config.maxFiles })}
             </h3>
             {files.length > 0 && (
               <button
                 onClick={() => updateFiles([])}
                 className="text-gray-500 text-xs transition-colors hover:text-red-600"
               >
-                {t('ui.fileUpload.removeAll')}
+                {tUi('fileUpload.removeAll')}
               </button>
             )}
           </div>
@@ -266,7 +266,7 @@ interface FileUploadItemProps {
 }
 
 function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
-  const { t } = useTranslation()
+  const { t: tUi } = useUiTranslation()
   const { file, progress, status, error, preview } = fileState
 
   return (
@@ -298,12 +298,12 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-1 text-gray-500 text-xs">{t('ui.fileUpload.uploadProgress', { progress })}</p>
+            <p className="mt-1 text-gray-500 text-xs">{tUi('fileUpload.uploadProgress', { progress })}</p>
           </div>
         )}
 
         {/* Status Messages */}
-        {status === 'completed' && <p className="mt-1 text-green-600 text-xs">{t('ui.fileUpload.uploadComplete')}</p>}
+        {status === 'completed' && <p className="mt-1 text-green-600 text-xs">{tUi('fileUpload.uploadComplete')}</p>}
 
         {status === 'error' && error && <p className="mt-1 text-red-600 text-xs">{error}</p>}
       </div>
@@ -315,14 +315,14 @@ function FileUploadItem({ fileState, onRemove, onRetry }: FileUploadItemProps) {
             onClick={onRetry}
             className="font-medium text-blue-600 text-xs hover:text-blue-800"
           >
-            {t('ui.fileUpload.retry')}
+            {tUi('fileUpload.retry')}
           </button>
         )}
 
         <button
           onClick={onRemove}
           className="text-gray-400 transition-colors hover:text-red-600"
-          title={t('ui.fileUpload.removeFile')}
+          title={tUi('fileUpload.removeFile')}
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

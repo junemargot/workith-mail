@@ -1,8 +1,7 @@
 import { AlertCircle, CheckCircle, Play, X, XCircle } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import i18next from 'i18next'
+import { useFiltersTranslation } from '../../hooks/useTranslation'
 import { filterApi } from '../../services/filterApi'
 import type { FilterTestResult } from '../../types/filter'
 import LoadingSpinner from '../ui/LoadingSpinner'
@@ -72,7 +71,7 @@ const MOCK_MESSAGES = [
 ]
 
 const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
-  const { t } = useTranslation()
+  const { t: tFilters, i18n } = useFiltersTranslation()
   const [selectedMessageId, setSelectedMessageId] = useState<string>('')
   const [testResult, setTestResult] = useState<FilterTestResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -80,7 +79,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
   const handleTest = async () => {
     if (!selectedMessageId) {
-      setError(t('filtersPage.filterTest.selectMessage'))
+      setError(tFilters('filterTest.selectMessage'))
       return
     }
 
@@ -94,7 +93,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
       setTestResult(result)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('filtersPage.filterTest.testErrorGeneric'))
+      setError(err instanceof Error ? err.message : tFilters('filterTest.testErrorGeneric'))
     } finally {
       setLoading(false)
     }
@@ -106,7 +105,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    const currentLocale = i18next.language === 'ko' ? 'ko-KR' : 'en-US'
+    const currentLocale = i18n.language === 'ko' ? 'ko-KR' : 'en-US'
     return date.toLocaleString(currentLocale)
   }
 
@@ -115,7 +114,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
       <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-lg bg-white shadow-xl">
         {/* 헤더 */}
         <div className="flex items-center justify-between border-gray-200 border-b p-6">
-          <h2 className="font-medium text-gray-900 text-lg">필터 테스트</h2>
+          <h2 className="font-medium text-gray-900 text-lg">{tFilters('filterTest.title')}</h2>
           <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="h-6 w-6" />
           </button>
@@ -126,7 +125,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
           <div className="space-y-6">
             {/* 메시지 선택 */}
             <div>
-              <h3 className="mb-3 font-medium text-gray-900 text-md">테스트할 메시지 선택</h3>
+              <h3 className="mb-3 font-medium text-gray-900 text-md">{tFilters('filterTest.testEmail')}</h3>
               <div className="space-y-3">
                 {MOCK_MESSAGES.map((message) => (
                   <label
@@ -168,14 +167,14 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                           `}
                           >
                             {message.importance === 'HIGH'
-                              ? t('filtersPage.filterTest.importance.high')
+                              ? tFilters('filterTest.importance.high')
                               : message.importance === 'LOW'
-                                ? t('filtersPage.filterTest.importance.low')
-                                : t('filtersPage.filterTest.importance.normal')}
+                                ? tFilters('filterTest.importance.low')
+                                : tFilters('filterTest.importance.normal')}
                           </span>
                         </div>
                         <div className="mb-1 text-gray-600 text-sm">
-                          <strong>발신자:</strong> {message.fromName} ({message.fromAddress})
+                          <strong>{tFilters('filterTest.from')}:</strong> {message.fromName} ({message.fromAddress})
                         </div>
                         <div className="truncate text-gray-500 text-xs">{message.bodyText}</div>
                         <div className="mt-2 text-gray-400 text-xs">
@@ -194,7 +193,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             {/* 선택된 메시지 상세 정보 */}
             {selectedMessageId && (
               <div className="rounded-lg bg-gray-50 p-4">
-                <h4 className="mb-3 font-medium text-gray-900 text-sm">선택된 메시지 상세 정보</h4>
+                <h4 className="mb-3 font-medium text-gray-900 text-sm">{tFilters('filterTest.testEmail')}</h4>
                 {(() => {
                   const message = getSelectedMessage()
                   if (!message) return null
@@ -202,33 +201,33 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                   return (
                     <div className="grid grid-cols-2 gap-4 text-xs">
                       <div>
-                        <span className="font-medium text-gray-700">제목:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.subject')}:</span>
                         <div className="mt-1 text-gray-600">{message.subject}</div>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">발신자:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.from')}:</span>
                         <div className="mt-1 text-gray-600">{message.fromAddress}</div>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">수신자:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.to')}:</span>
                         <div className="mt-1 text-gray-600">{message.toAddresses.join(', ')}</div>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">중요도:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.importance')}:</span>
                         <div className="mt-1 text-gray-600">{message.importance}</div>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">첨부파일:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.hasAttachment')}:</span>
                         <div className="mt-1 text-gray-600">
-                          {message.hasAttachments ? t('filtersPage.filterTest.hasAttachment.yes') : t('filtersPage.filterTest.hasAttachment.no')}
+                          {message.hasAttachments ? tFilters('filterTest.hasAttachment.yes') : tFilters('filterTest.hasAttachment.no')}
                         </div>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">수신일시:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.receivedAt')}:</span>
                         <div className="mt-1 text-gray-600">{formatDate(message.receivedAt)}</div>
                       </div>
                       <div className="col-span-2">
-                        <span className="font-medium text-gray-700">본문:</span>
+                        <span className="font-medium text-gray-700">{tFilters('filterTest.body')}:</span>
                         <div className="mt-1 text-gray-600">{message.bodyText}</div>
                       </div>
                     </div>
@@ -250,7 +249,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             {/* 테스트 결과 */}
             {testResult && (
               <div className="rounded-lg border border-gray-200 bg-white p-4">
-                <h4 className="mb-3 font-medium text-gray-900 text-md">테스트 결과</h4>
+                <h4 className="mb-3 font-medium text-gray-900 text-md">{tFilters('filterTest.testResults')}</h4>
 
                 <div
                   className={`mb-4 flex items-center rounded-lg p-4 ${
@@ -267,7 +266,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                   )}
                   <div>
                     <div className="font-medium">
-                      {testResult.matched ? t('filtersPage.filterTest.matched') : t('filtersPage.filterTest.notMatched')}
+                      {testResult.matched ? tFilters('filterTest.matched') : tFilters('filterTest.notMatched')}
                     </div>
                     <div className="mt-1 text-gray-600 text-sm">{testResult.reason}</div>
                   </div>
@@ -276,7 +275,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                 {/* 일치한 조건들 */}
                 {testResult.matchedConditions.length > 0 && (
                   <div className="mb-4">
-                    <h5 className="mb-2 font-medium text-gray-900 text-sm">일치한 조건:</h5>
+                    <h5 className="mb-2 font-medium text-gray-900 text-sm">{tFilters('filterTest.conditionsMatched')}:</h5>
                     <ul className="space-y-1">
                       {testResult.matchedConditions.map((condition, index) => (
                         <li
@@ -294,7 +293,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
                 {/* 적용될 액션들 */}
                 {testResult.appliedActions.length > 0 && (
                   <div>
-                    <h5 className="mb-2 font-medium text-gray-900 text-sm">적용될 액션:</h5>
+                    <h5 className="mb-2 font-medium text-gray-900 text-sm">{tFilters('filterTest.actionsApplied')}:</h5>
                     <ul className="space-y-1">
                       {testResult.appliedActions.map((action, index) => (
                         <li
@@ -320,7 +319,7 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             onClick={onClose}
             className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50"
           >
-            닫기
+            {tFilters('filterTest.close')}
           </button>
           <button
             type="button"
@@ -331,12 +330,12 @@ const FilterTest: React.FC<FilterTestProps> = ({ filterId, onClose }) => {
             {loading ? (
               <>
                 <LoadingSpinner />
-                <span className="ml-2">테스트 중...</span>
+                <span className="ml-2">{tFilters('filterTest.running')}</span>
               </>
             ) : (
               <>
                 <Play className="mr-2 h-4 w-4" />
-                테스트 실행
+                {tFilters('filterTest.runTest')}
               </>
             )}
           </button>

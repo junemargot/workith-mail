@@ -1,6 +1,6 @@
 import { ArrowUpDown, ChevronDown, Filter as FilterIcon } from 'lucide-react'
 import React from 'react'
-import { useTranslation } from 'react-i18next'
+import { useMailTranslation } from '../../hooks/useTranslation'
 
 export interface SortOption {
   field: 'receivedAt' | 'subject' | 'from' | 'size'
@@ -34,15 +34,15 @@ export default function MessageSortFilter({
   totalCount,
   filteredCount,
 }: MessageSortFilterProps) {
-  const { t } = useTranslation()
+  const { t: tMail } = useMailTranslation()
   const [showSortMenu, setShowSortMenu] = React.useState(false)
   const [showFilterMenu, setShowFilterMenu] = React.useState(false)
 
   const sortOptions = [
-    { field: 'receivedAt', label: t('mailbox.headers.date') },
-    { field: 'subject', label: t('mailbox.headers.subject') },
-    { field: 'from', label: t('mailbox.headers.from') },
-    { field: 'size', label: t('mailbox.headers.size') },
+    { field: 'receivedAt', label: tMail('headers.date') },
+    { field: 'subject', label: tMail('headers.subject') },
+    { field: 'from', label: tMail('headers.from') },
+    { field: 'size', label: tMail('headers.size') },
   ] as const
 
   const handleSortSelect = (field: SortOption['field']) => {
@@ -82,7 +82,7 @@ export default function MessageSortFilter({
             className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-50"
           >
             <ArrowUpDown className="mr-2 h-4 w-4" />
-            {t('mailbox.sort')}: {sortOptions.find((o) => o.field === sortOption.field)?.label}
+            {tMail('sort')}: {sortOptions.find((o) => o.field === sortOption.field)?.label}
             {sortOption.direction === 'desc' ? ' ↓' : ' ↑'}
             <ChevronDown className="ml-2 h-4 w-4" />
           </button>
@@ -104,7 +104,7 @@ export default function MessageSortFilter({
                     <span>{option.label}</span>
                     {sortOption.field === option.field && (
                       <span className="text-xs">
-                        {sortOption.direction === 'desc' ? t('mailbox.descending') : t('mailbox.ascending')}
+                        {sortOption.direction === 'desc' ? tMail('descending') : tMail('ascending')}
                       </span>
                     )}
                   </div>
@@ -122,7 +122,7 @@ export default function MessageSortFilter({
             className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-50"
           >
             <FilterIcon className="mr-2 h-4 w-4" />
-            {t('mailbox.filter')}
+            {tMail('filter')}
             {activeFilterCount > 0 && (
               <span className="ml-2 rounded-full bg-blue-600 px-1.5 py-0.5 font-semibold text-white text-xs">
                 {activeFilterCount}
@@ -141,7 +141,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('unread')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.filters.unreadOnly')}</span>
+                  <span className="ml-2 text-gray-700 text-sm">{tMail('filters.unreadOnly')}</span>
                 </label>
 
                 <label className="flex items-center">
@@ -151,7 +151,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('starred')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.filters.starredOnly')}</span>
+                  <span className="ml-2 text-gray-700 text-sm">{tMail('filters.starredOnly')}</span>
                 </label>
 
                 <label className="flex items-center">
@@ -161,7 +161,7 @@ export default function MessageSortFilter({
                     onChange={() => handleFilterToggle('hasAttachment')}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-gray-700 text-sm">{t('mailbox.filters.withAttachment')}</span>
+                  <span className="ml-2 text-gray-700 text-sm">{tMail('filters.withAttachment')}</span>
                 </label>
               </div>
 
@@ -171,7 +171,7 @@ export default function MessageSortFilter({
                   onClick={() => onFilterChange({})}
                   className="mt-3 w-full text-center text-blue-600 text-sm hover:text-blue-700"
                 >
-                  {t('mailbox.clearFilter')}
+                  {tMail('clearFilter')}
                 </button>
               )}
             </div>
@@ -186,12 +186,12 @@ export default function MessageSortFilter({
             <span className="font-medium">{filteredCount}</span>
             <span className="text-gray-400"> / </span>
             <span>{totalCount}</span>
-            <span className="text-gray-400"> {t('mailbox.emailCount')}</span>
+            <span className="text-gray-400"> {tMail('emailCount')}</span>
           </>
         ) : (
           <>
             <span className="font-medium">{totalCount}</span>
-            <span className="text-gray-400"> {t('mailbox.emailCount')}</span>
+            <span className="text-gray-400"> {tMail('emailCount')}</span>
           </>
         )}
       </div>

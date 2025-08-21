@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useAuthTranslation } from '../hooks/useTranslation'
 import { useAuthStore } from '../stores/authStore'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import toast from 'react-hot-toast'
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t: tAuth } = useAuthTranslation()
   const [searchParams] = useSearchParams()
   const { setAuthTokens, checkAuthStatus } = useAuthStore()
 
@@ -27,7 +27,7 @@ export default function AuthCallbackPage() {
         // 에러가 있는 경우 처리
         if (error) {
           console.error('[AuthCallback] OAuth2 error:', error)
-          toast.error(t('authCallback.loginError', { error }))
+          toast.error(tAuth('loginError', { error }))
           navigate('/login')
           return
         }
@@ -35,7 +35,7 @@ export default function AuthCallbackPage() {
         // 토큰이 없는 경우
         if (!accessToken || !refreshToken) {
           console.error('[AuthCallback] Missing tokens')
-          toast.error(t('authCallback.noAuthInfo'))
+          toast.error(tAuth('noAuthInfo'))
           navigate('/login')
           return
         }
@@ -45,7 +45,7 @@ export default function AuthCallbackPage() {
         setAuthTokens(accessToken, refreshToken)
 
         // 성공 메시지 표시
-        toast.success(t('authCallback.loginSuccess'))
+        toast.success(tAuth('loginSuccess'))
 
         // 대시보드로 리다이렉트 (사용자 정보는 대시보드에서 가져옴)
         console.log('[AuthCallback] Redirecting to dashboard')
@@ -61,7 +61,7 @@ export default function AuthCallbackPage() {
 
       } catch (error) {
         console.error('[AuthCallback] Error processing callback:', error)
-        toast.error(t('authCallback.processingError'))
+        toast.error(tAuth('processingError'))
         navigate('/login')
       }
     }
@@ -75,10 +75,10 @@ export default function AuthCallbackPage() {
         <div className="text-center">
           <LoadingSpinner size="large" />
           <h2 className="mt-6 text-center text-2xl font-bold text-gray-900">
-            {t('authCallback.processing')}
+            {tAuth('processing')}
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            {t('authCallback.pleaseWait')}
+                          {tAuth('pleaseWait')}
           </p>
         </div>
       </div>

@@ -1,0 +1,17 @@
+{
+  "welcome": "Hello, {{name}} 👋",
+  "subtitle": "Start efficient email management today.",
+  "totalMail": "Total Mail",
+  "unreadMail": "Unread Mail",
+  "drafts": "Drafts",
+  "notifications": "Notifications",
+  "recentMessages": "Recent Messages",
+  "quickActions": "Quick Actions",
+  "loading": "Loading...",
+  "loadingMailboxes": "Loading mailboxes...",
+  "mailCount": "{{count}} mails",
+  "unknownSender": "Unknown Sender",
+  "composeMail": "Compose Mail",
+  "searchMail": "Search Mail",
+  "manageContacts": "Manage Contacts"
+}

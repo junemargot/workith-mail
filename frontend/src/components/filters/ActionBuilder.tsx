@@ -1,6 +1,6 @@
 import { Folder, Forward, Mail, Reply, Star, Tag, Trash } from 'lucide-react'
 import type React from 'react'
-import { useTranslation } from 'react-i18next'
+import { useFiltersTranslation, useMailTranslation } from '../../hooks/useTranslation'
 import type { FilterAction, FilterMetadata } from '../../types/filter'
 
 interface ActionBuilderProps {
@@ -12,15 +12,16 @@ interface ActionBuilderProps {
 
 
 const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChange }) => {
-  const { t } = useTranslation()
+  const { t: tFilters } = useFiltersTranslation()
+  const { t: tMail } = useMailTranslation()
   
   // 동적으로 메일함 목록 생성
   const predefinedMailboxes = [
-    { id: '1', name: t('mailbox.inbox'), type: 'INBOX' },
-    { id: '2', name: t('mailbox.important'), type: 'CUSTOM' },
-    { id: '3', name: t('mailbox.work'), type: 'CUSTOM' },
-    { id: '4', name: t('mailbox.personal'), type: 'CUSTOM' },
-    { id: '5', name: t('mailbox.spam'), type: 'CUSTOM' },
+    { id: '1', name: tMail('mailbox.inbox'), type: 'INBOX' },
+    { id: '2', name: tMail('mailbox.important'), type: 'CUSTOM' },
+    { id: '3', name: tMail('mailbox.work'), type: 'CUSTOM' },
+    { id: '4', name: tMail('mailbox.personal'), type: 'CUSTOM' },
+    { id: '5', name: tMail('mailbox.spam'), type: 'CUSTOM' },
   ]
   
   const handleChange = (field: keyof FilterAction, value: string | number | boolean) => {
@@ -40,13 +41,13 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'MOVE_TO_FOLDER':
         return (
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.actionBuilder.targetMailbox')}</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('actionBuilder.targetMailbox')}</label>
             <select
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">{t('filtersPage.actionBuilder.selectMailbox')}</option>
+              <option value="">{tFilters('actionBuilder.selectMailbox')}</option>
               {predefinedMailboxes.map((mailbox) => (
                 <option key={mailbox.id} value={mailbox.id}>
                   <Folder className="mr-1 inline h-4 w-4" />
@@ -60,17 +61,17 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'ADD_LABEL':
         return (
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.actionBuilder.labelName')}</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('actionBuilder.labelName')}</label>
             <div className="space-y-2">
               <input
                 type="text"
                 value={action.actionValue || ''}
                 onChange={(e) => handleChange('actionValue', e.target.value)}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder={t('filtersPage.actionBuilder.placeholders.enterLabel')}
+                placeholder={tFilters('actionBuilder.placeholders.enterLabel')}
               />
               <div className="flex flex-wrap gap-2">
-                {[t('filtersPage.actionBuilder.labels.important'), t('filtersPage.actionBuilder.labels.work'), t('filtersPage.actionBuilder.labels.personal'), t('filtersPage.actionBuilder.labels.project'), t('filtersPage.actionBuilder.labels.urgent'), t('filtersPage.actionBuilder.labels.meeting')].map((label) => (
+                {[tFilters('actionBuilder.labels.important'), tFilters('actionBuilder.labels.work'), tFilters('actionBuilder.labels.personal'), tFilters('actionBuilder.labels.project'), tFilters('actionBuilder.labels.urgent'), tFilters('actionBuilder.labels.meeting')].map((label) => (
                   <button
                     key={label}
                     type="button"
@@ -89,15 +90,15 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'FORWARD':
         return (
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">
-              {t('filtersPage.actionBuilder.placeholders.forwardTo')}
-            </label>
+                          <label className="mb-1 block font-medium text-gray-700 text-sm">
+                {tFilters('actionBuilder.placeholders.forwardTo')}
+              </label>
             <input
               type="email"
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="예: admin@company.com"
+              placeholder={tFilters('actionBuilder.placeholders.forwardTo')}
             />
           </div>
         )
@@ -105,13 +106,13 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       case 'AUTO_REPLY':
         return (
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.actionBuilder.autoReplyMessage')}</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('actionBuilder.autoReplyMessage')}</label>
             <textarea
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={3}
-              placeholder={t('filtersPage.actionBuilder.placeholders.enterAutoReplyMessage')}
+                              placeholder={tFilters('actionBuilder.placeholders.enterAutoReplyMessage')}
             />
             <div className="mt-2 space-y-1">
               <button
@@ -119,12 +120,12 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
                 onClick={() =>
                   handleChange(
                     'actionValue',
-                    t('filtersPage.actionBuilder.autoReplyTemplates.awayMessage')
+                    tFilters('actionBuilder.autoReplyTemplates.awayMessage')
                   )
                 }
                 className="text-blue-600 text-xs hover:text-blue-800"
               >
-                {t('filtersPage.actionBuilder.useAwayMessageTemplate')}
+                {tFilters('actionBuilder.useAwayMessageTemplate')}
               </button>
             </div>
           </div>
@@ -141,13 +142,13 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       default:
         return (
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.actionBuilder.value')}</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('actionBuilder.value')}</label>
             <input
               type="text"
               value={action.actionValue || ''}
               onChange={(e) => handleChange('actionValue', e.target.value)}
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder={t('filtersPage.actionBuilder.placeholders.enterValue')}
+                              placeholder={tFilters('actionBuilder.placeholders.enterValue')}
             />
           </div>
         )
@@ -181,7 +182,7 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
     <div className="space-y-3">
       {/* 액션 타입 선택 */}
       <div>
-        <label className="mb-1 block font-medium text-gray-700 text-sm">{t('filtersPage.actionBuilder.actionType')}</label>
+        <label className="mb-1 block font-medium text-gray-700 text-sm">{tFilters('actionBuilder.actionType')}</label>
         <select
           value={action.actionType}
           onChange={(e) => {
@@ -190,7 +191,7 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
           }}
           className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">{t('filtersPage.actionBuilder.selectActionType')}</option>
+                      <option value="">{tFilters('actionBuilder.selectActionType')}</option>
           {metadata.actionTypes.map((type) => (
             <option key={type.value} value={type.value}>
               {type.label}
@@ -207,7 +208,7 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
         <div className="rounded border border-gray-200 bg-gray-50 p-2 text-gray-500 text-xs">
           <div className="flex items-center space-x-2">
             {getActionIcon(action.actionType)}
-            <strong>{t('filtersPage.actionBuilder.thisActionIs')}:</strong>
+            <strong>{tFilters('actionBuilder.thisActionIs')}:</strong>
           </div>
           <div className="mt-1">{getActionDescription()}</div>
         </div>
@@ -216,9 +217,9 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
       {/* 경고 메시지 */}
       {(action.actionType === 'DELETE' || action.actionType === 'MARK_SPAM') && (
         <div className="rounded border border-red-200 bg-red-50 p-2 text-red-600 text-xs">
-          <strong>{t('filtersPage.actionBuilder.warning')}:</strong> {t('filtersPage.actionBuilder.thisActionWill')}
-          {action.actionType === 'DELETE' ? t('filtersPage.actionBuilder.delete') : t('filtersPage.actionBuilder.markAsSpam')}
-          {t('filtersPage.actionBuilder.pleaseBeCareful')}
+          <strong>{tFilters('actionBuilder.warning')}:</strong> {tFilters('actionBuilder.thisActionWill')}
+                      {action.actionType === 'DELETE' ? tFilters('actionBuilder.delete') : tFilters('actionBuilder.markAsSpam')}
+            {tFilters('actionBuilder.pleaseBeCareful')}
         </div>
       )}
     </div>
@@ -231,32 +232,32 @@ const ActionBuilder: React.FC<ActionBuilderProps> = ({ action, metadata, onChang
     switch (action.actionType) {
       case 'MOVE_TO_FOLDER': {
         const mailboxName = predefinedMailboxes.find((m) => m.id === action.actionValue)?.name
-        return `${t('filtersPage.actionBuilder.thisActionMoves')} ${mailboxName ? `"${mailboxName}" ${t('filtersPage.actionBuilder.mailbox')}` : t('filtersPage.actionBuilder.specifiedMailbox')}`
+        return `${tFilters('actionBuilder.thisActionMoves')} ${mailboxName ? `"${mailboxName}" ${tFilters('actionBuilder.mailbox')}` : tFilters('actionBuilder.specifiedMailbox')}`
       }
 
       case 'ADD_LABEL':
-        return `${t('filtersPage.actionBuilder.thisActionAdds')} ${action.actionValue ? `"${action.actionValue}"` : t('filtersPage.actionBuilder.specified')}`
+        return `${tFilters('actionBuilder.thisActionAdds')} ${action.actionValue ? `"${action.actionValue}"` : tFilters('actionBuilder.specified')}`
 
       case 'FORWARD':
-        return `${t('filtersPage.actionBuilder.thisActionForwards')} ${action.actionValue ? `"${action.actionValue}"` : t('filtersPage.actionBuilder.specifiedAddress')}`
+        return `${tFilters('actionBuilder.thisActionForwards')} ${action.actionValue ? `"${action.actionValue}"` : tFilters('actionBuilder.specifiedAddress')}`
 
       case 'AUTO_REPLY':
-        return t('filtersPage.actionBuilder.thisActionSendsAutoReply')
+        return tFilters('actionBuilder.thisActionSendsAutoReply')
 
       case 'MARK_READ':
-        return t('filtersPage.actionBuilder.thisActionMarksAsRead')
+        return tFilters('actionBuilder.thisActionMarksAsRead')
 
       case 'MARK_STARRED':
-        return t('filtersPage.actionBuilder.thisActionMarksAsStarred')
+        return tFilters('actionBuilder.thisActionMarksAsStarred')
 
       case 'DELETE':
-        return t('filtersPage.actionBuilder.thisActionMovesToTrash')
+        return tFilters('actionBuilder.thisActionMovesToTrash')
 
       case 'MARK_SPAM':
-        return t('filtersPage.actionBuilder.thisActionMarksAsSpam')
+        return tFilters('actionBuilder.thisActionMarksAsSpam')
 
       case 'SKIP_INBOX':
-        return t('filtersPage.actionBuilder.thisActionSkipsInbox')
+        return tFilters('actionBuilder.thisActionSkipsInbox')
 
       default:
         return typeLabel

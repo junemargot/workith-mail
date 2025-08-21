@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useMailTranslation, useFiltersTranslation, useTemplatesTranslation, useSignaturesTranslation, useUserTranslation } from '../hooks/useTranslation'
 import { useAuthStore } from '../stores/authStore'
 import { useNotificationStore } from '../stores/notificationStore'
 import { ConnectionStatus } from './ui/ConnectionStatus'
@@ -40,16 +40,20 @@ export default function Layout({ children }: LayoutProps) {
     }
   }, [token, connect, disconnect])
 
-  const { t } = useTranslation()
+  const { t: tMail } = useMailTranslation()
+  const { t: tFilters } = useFiltersTranslation()
+  const { t: tTemplates } = useTemplatesTranslation()
+  const { t: tSignatures } = useSignaturesTranslation()
+  const { t: tUser } = useUserTranslation()
   
   const navigation = [
-    { name: t('mail.inbox'), href: '/mailbox/inbox', icon: '📥' },
-    { name: t('mail.sent'), href: '/mailbox/sent', icon: '📤' },
-    { name: t('mail.drafts'), href: '/mailbox/drafts', icon: '📝' },
-    { name: t('mail.trash'), href: '/mailbox/trash', icon: '🗑️' },
-    { name: t('filters.filters'), href: '/filters', icon: '⚙️' },
-    { name: t('templates.templates'), href: '/templates', icon: '📄' },
-         { name: t('signatures.signatures'), href: '/signatures', icon: '✍️' },
+    { name: tMail('inbox'), href: '/mailbox/inbox', icon: '📥' },
+    { name: tMail('sent'), href: '/mailbox/sent', icon: '📤' },
+    { name: tMail('drafts'), href: '/mailbox/drafts', icon: '📝' },
+    { name: tMail('trash'), href: '/mailbox/trash', icon: '🗑️' },
+    { name: tFilters('filters'), href: '/filters', icon: '⚙️' },
+    { name: tTemplates('templates'), href: '/templates', icon: '📄' },
+    { name: tSignatures('signatures'), href: '/signatures', icon: '✍️' },
   ]
 
   const handleLogout = async () => {
@@ -98,7 +102,7 @@ export default function Layout({ children }: LayoutProps) {
                 onClick={() => setSidebarOpen(false)}
                 className="flex w-full items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                ✍️ {t('mail.compose')}
+                ✍️ {tMail('compose')}
               </Link>
             </div>
 
@@ -137,14 +141,14 @@ export default function Layout({ children }: LayoutProps) {
               </div>
                              <div className="min-w-0 flex-1">
                  <p className="truncate font-medium text-gray-900 text-sm">
-                   {user?.name || t('user.unknownUser')}
+                   {user?.name || tUser('unknownUser')}
                  </p>
-                 <p className="truncate text-gray-500 text-xs">{user?.email || t('user.noEmail')}</p>
+                 <p className="truncate text-gray-500 text-xs">{user?.email || tUser('noEmail')}</p>
                </div>
                <button
                  onClick={handleLogout}
                  className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                 title={t('user.logout')}
+                 title={tUser('logout')}
                >
                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                    <path
@@ -174,7 +178,7 @@ export default function Layout({ children }: LayoutProps) {
                 to="/compose"
                 className="flex w-full items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                ✍️ {t('mail.compose')}
+                ✍️ {tMail('compose')}
               </Link>
             </div>
 
@@ -212,14 +216,14 @@ export default function Layout({ children }: LayoutProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-gray-900 text-sm">
-                  {user?.name || t('user.unknownUser')}
+                  {user?.name || tUser('unknownUser')}
                 </p>
-                <p className="truncate text-gray-500 text-xs">{user?.email || t('user.noEmail')}</p>
+                <p className="truncate text-gray-500 text-xs">{user?.email || tUser('noEmail')}</p>
               </div>
               <button
                 onClick={handleLogout}
                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                title={t('user.logout')}
+                title={tUser('logout')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path

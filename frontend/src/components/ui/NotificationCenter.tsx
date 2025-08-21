@@ -5,7 +5,7 @@ import { ko } from 'date-fns/locale'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useNotificationsTranslation } from '../../hooks/useTranslation'
 import { useNotificationStore } from '../../stores/notificationStore'
 import type { Notification } from '../../types/notification'
 
@@ -15,7 +15,7 @@ interface NotificationCenterProps {
 
 export const NotificationCenter: React.FC<NotificationCenterProps> = ({ className = '' }) => {
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t: tNotifications } = useNotificationsTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const {
@@ -51,9 +51,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
 
   const handleTestNotification = async () => {
     try {
-      await sendTestNotification(t('notifications.testMessage'), t('notifications.testContent'))
+      await sendTestNotification(tNotifications('testMessage'), tNotifications('testContent'))
     } catch (error) {
-      console.error(t('notifications.page.testNotificationError'), error)
+      console.error(tNotifications('page.testNotificationError'), error)
     }
   }
 
@@ -77,17 +77,17 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
   const getNotificationTypeText = (type: string) => {
     switch (type) {
       case 'NEW_MESSAGE':
-        return t('notifications.types.newMessage')
+        return tNotifications('types.newMessage')
       case 'MESSAGE_STATUS_UPDATE':
-        return t('notifications.types.messageStatus')
+        return tNotifications('types.messageStatus')
       case 'MAILBOX_UPDATE':
-        return t('notifications.types.mailboxUpdate')
+        return tNotifications('types.mailboxUpdate')
       case 'FILTER_EXECUTED':
-        return t('notifications.types.filterExecution')
+        return tNotifications('types.filterExecution')
       case 'SYSTEM_ALERT':
-        return t('notifications.types.systemAlert')
+        return tNotifications('types.systemAlert')
       default:
-        return t('notifications.types.notification')
+        return tNotifications('types.notification')
     }
   }
 
@@ -97,7 +97,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 text-gray-600 transition-colors hover:text-gray-900"
-        title={t('notifications.title')}
+        title={tNotifications('title')}
       >
         {unreadCount > 0 ? (
           <BellSolidIcon className="h-6 w-6 text-blue-600" />
@@ -117,7 +117,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
           className={`absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white ${
             isConnected ? 'bg-green-500' : 'bg-red-500'
           }`}
-          title={isConnected ? t('notifications.connected') : t('notifications.disconnected')}
+          title={isConnected ? tNotifications('connected') : tNotifications('disconnected')}
         />
       </button>
 
@@ -127,18 +127,18 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
           {/* 헤더 */}
           <div className="flex items-center justify-between border-gray-200 border-b p-4">
             <div className="flex items-center space-x-2">
-              <h3 className="font-semibold text-gray-900 text-lg">{t('notifications.title')}</h3>
+              <h3 className="font-semibold text-gray-900 text-lg">{tNotifications('title')}</h3>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-blue-100 px-2 py-1 text-blue-800 text-xs">
-                  {t('notifications.count', { count: unreadCount })}
-                </span>
+                                  <span className="rounded-full bg-blue-100 px-2 py-1 text-blue-800 text-xs">
+                    {tNotifications('count', { count: unreadCount })}
+                  </span>
               )}
             </div>
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setShowSettings(!showSettings)}
                 className="p-1 text-gray-400 transition-colors hover:text-gray-600"
-                title={t('notifications.settings')}
+                title={tNotifications('settings')}
               >
                 <Cog6ToothIcon className="h-5 w-5" />
               </button>
@@ -146,7 +146,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
                 onClick={handleTestNotification}
                 className="rounded border border-blue-200 px-2 py-1 text-blue-600 text-xs transition-colors hover:border-blue-300 hover:text-blue-800"
               >
-                {t('notifications.test')}
+                {tNotifications('test')}
               </button>
             </div>
           </div>
@@ -154,16 +154,16 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
           {/* 설정 패널 */}
           {showSettings && (
             <div className="border-gray-200 border-b bg-gray-50 p-4">
-              <h4 className="mb-3 font-medium text-gray-900 text-sm">{t('notifications.settings')}</h4>
+              <h4 className="mb-3 font-medium text-gray-900 text-sm">{tNotifications('settings')}</h4>
               <div className="space-y-2">
                 {Object.entries({
-                  enabled: t('notifications.settingsOptions.enabled'),
-                  newMessage: t('notifications.settingsOptions.newMessage'),
-                  messageStatus: t('notifications.settingsOptions.messageStatus'),
-                  filterExecution: t('notifications.settingsOptions.filterExecution'),
-                  systemAlerts: t('notifications.settingsOptions.systemAlerts'),
-                  desktop: t('notifications.settingsOptions.desktop'),
-                  sound: t('notifications.settingsOptions.sound'),
+                  enabled: tNotifications('settingsOptions.enabled'),
+                  newMessage: tNotifications('settingsOptions.newMessage'),
+                  messageStatus: tNotifications('settingsOptions.messageStatus'),
+                  filterExecution: tNotifications('settingsOptions.filterExecution'),
+                  systemAlerts: tNotifications('settingsOptions.systemAlerts'),
+                  desktop: tNotifications('settingsOptions.desktop'),
+                  sound: tNotifications('settingsOptions.sound'),
                 }).map(([key, label]) => (
                   <label key={key} className="flex items-center space-x-2">
                     <input
@@ -184,12 +184,12 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
             {isLoading ? (
               <div className="p-4 text-center text-gray-500">
                 <div className="mx-auto h-6 w-6 animate-spin rounded-full border-gray-900 border-b-2"></div>
-                <p className="mt-2 text-sm">{t('notifications.loading')}</p>
+                <p className="mt-2 text-sm">{tNotifications('loading')}</p>
               </div>
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center text-gray-500">
                 <BellIcon className="mx-auto mb-4 h-12 w-12 text-gray-300" />
-                <p className="text-sm">{t('notifications.noNotifications')}</p>
+                <p className="text-sm">{tNotifications('noNotifications')}</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-100">
@@ -221,7 +221,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
                                 markAsRead(notification.id)
                               }}
                               className="ml-2 p-1 text-blue-600 hover:text-blue-800"
-                              title={t('notifications.markAsRead')}
+                              title={tNotifications('markAsRead')}
                             >
                               <CheckIcon className="h-4 w-4" />
                             </button>
@@ -258,7 +258,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ classNam
                 }}
                 className="w-full text-center font-medium text-blue-600 text-sm hover:text-blue-800"
               >
-                {t('notifications.viewAll')}
+                {tNotifications('viewAll')}
               </button>
             </div>
           )}

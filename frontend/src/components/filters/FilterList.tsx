@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useFiltersTranslation } from '../../hooks/useTranslation'
 import type { FilterSummary } from '../../types/filter'
 
 interface FilterListProps {
@@ -38,7 +38,7 @@ const FilterList: React.FC<FilterListProps> = ({
   onExport,
   onPriorityUpdate,
 }) => {
-  const { t } = useTranslation()
+  const { t: tFilters } = useFiltersTranslation()
   const [draggedFilter, setDraggedFilter] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
 
@@ -109,7 +109,7 @@ const FilterList: React.FC<FilterListProps> = ({
   }
 
   const formatLastExecuted = (dateString?: string) => {
-    if (!dateString) return t('filtersPage.filterList.neverExecuted')
+    if (!dateString) return tFilters('filterList.neverExecuted')
 
     const date = new Date(dateString)
     const now = new Date()
@@ -120,11 +120,11 @@ const FilterList: React.FC<FilterListProps> = ({
     if (diffDays > 7) {
       return date.toLocaleDateString()
     } else if (diffDays > 0) {
-      return t('filtersPage.filterList.daysAgo', { count: diffDays })
+      return tFilters('filterList.daysAgo', { count: diffDays })
     } else if (diffHours > 0) {
-      return t('filtersPage.filterList.hoursAgo', { count: diffHours })
+      return tFilters('filterList.hoursAgo', { count: diffHours })
     } else {
-      return t('filtersPage.filterList.justNow')
+      return tFilters('filterList.justNow')
     }
   }
 
@@ -132,8 +132,8 @@ const FilterList: React.FC<FilterListProps> = ({
     return (
       <div className="py-12 text-center">
         <Power className="mx-auto h-12 w-12 text-gray-400" />
-        <h3 className="mt-2 font-medium text-gray-900 text-sm">{t('filtersPage.filterList.noFilters')}</h3>
-        <p className="mt-1 text-gray-500 text-sm">{t('filtersPage.filterList.createFilterToClassify')}</p>
+        <h3 className="mt-2 font-medium text-gray-900 text-sm">{tFilters('filterList.noFilters')}</h3>
+        <p className="mt-1 text-gray-500 text-sm">{tFilters('filterList.createFilterToClassify')}</p>
       </div>
     )
   }
@@ -157,10 +157,10 @@ const FilterList: React.FC<FilterListProps> = ({
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <span className="ml-3 font-medium text-gray-900 text-sm">
-              {t('filtersPage.filterList.filterList')} ({filters.length}개)
+              {tFilters('filterList.filterList')} ({filters.length}개)
             </span>
           </div>
-          <div className="text-gray-500 text-sm">{t('filtersPage.filterList.sortedByPriority')}</div>
+          <div className="text-gray-500 text-sm">{tFilters('filterList.sortedByPriority')}</div>
         </div>
       </div>
 
@@ -205,7 +205,7 @@ const FilterList: React.FC<FilterListProps> = ({
                       ) : (
                         <Pause className="h-3 w-3" />
                       )}
-                      <span>{filter.isActive ? t('filtersPage.filterList.active') : t('filtersPage.filterList.inactive')}</span>
+                      <span>{filter.isActive ? tFilters('filterList.active') : tFilters('filterList.inactive')}</span>
                     </div>
 
                     {/* 우선순위 */}
@@ -224,12 +224,12 @@ const FilterList: React.FC<FilterListProps> = ({
 
                   {/* 조건 및 액션 개수, 통계 */}
                   <div className="mt-2 flex items-center space-x-4 text-gray-500 text-xs">
-                    <span>{t('filtersPage.filterList.conditions', { count: filter.conditionCount })}</span>
-                    <span>{t('filtersPage.filterList.actions', { count: filter.actionCount })}</span>
+                    <span>{tFilters('filterList.conditions', { count: filter.conditionCount })}</span>
+                    <span>{tFilters('filterList.actions', { count: filter.actionCount })}</span>
                     {filter.stats && (
                       <>
-                        <span>{t('filtersPage.filterList.executions', { count: filter.stats.executionCount })}</span>
-                        <span>{t('filtersPage.filterList.lastExecuted', { date: formatLastExecuted(filter.stats.lastExecuted) })}</span>
+                        <span>{tFilters('filterList.executions', { count: filter.stats.executionCount })}</span>
+                        <span>{tFilters('filterList.lastExecuted', { date: formatLastExecuted(filter.stats.lastExecuted) })}</span>
                       </>
                     )}
                   </div>
@@ -261,7 +261,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onToggle(filter.id)}
                     className="p-2 text-gray-400 hover:text-gray-600"
-                    title={filter.isActive ? t('filtersPage.filterList.toggleFilter', { action: t('filtersPage.filterList.toggleInactive') }) : t('filtersPage.filterList.toggleFilter', { action: t('filtersPage.filterList.toggleActive') })}
+                    title={filter.isActive ? tFilters('filterList.toggleFilter', { action: tFilters('filterList.toggleInactive') }) : tFilters('filterList.toggleFilter', { action: tFilters('filterList.toggleActive') })}
                   >
                     <Power className="h-4 w-4" />
                   </button>
@@ -269,7 +269,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onEdit(filter.id)}
                     className="p-2 text-gray-400 hover:text-blue-600"
-                    title={t('filtersPage.filterList.editFilter')}
+                    title={tFilters('filterList.editFilter')}
                   >
                     <Edit className="h-4 w-4" />
                   </button>
@@ -277,7 +277,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onCopy(filter.id)}
                     className="p-2 text-gray-400 hover:text-green-600"
-                    title={t('filtersPage.filterList.copyFilter')}
+                    title={tFilters('filterList.copyFilter')}
                   >
                     <Copy className="h-4 w-4" />
                   </button>
@@ -285,7 +285,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onExport(filter.id)}
                     className="p-2 text-gray-400 hover:text-yellow-600"
-                    title={t('filtersPage.filterList.exportFilter')}
+                    title={tFilters('filterList.exportFilter')}
                   >
                     <Download className="h-4 w-4" />
                   </button>
@@ -293,7 +293,7 @@ const FilterList: React.FC<FilterListProps> = ({
                   <button
                     onClick={() => onDelete(filter.id)}
                     className="p-2 text-gray-400 hover:text-red-600"
-                    title={t('filtersPage.filterList.deleteFilter')}
+                    title={tFilters('filterList.deleteFilter')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

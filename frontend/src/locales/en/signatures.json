@@ -1,0 +1,40 @@
+{
+  "signatures": "Signature Management",
+  "title": "Signature Management",
+  "subtitle": "Manage your email signatures.",
+  "createSignature": "Create Signature",
+  "editSignature": "Edit Signature",
+  "deleteSignature": "Delete Signature",
+  "setDefault": "Set as Default",
+  "duplicate": "Duplicate",
+  "noSignatures": "No signatures created",
+  "createFirstSignature": "Create your first signature",
+  "confirmDelete": "Are you sure you want to delete this signature?",
+  "deleteSuccess": "Signature deleted successfully",
+  "deleteError": "Failed to delete signature",
+  "form": {
+    "name": "Signature Name",
+    "content": "Signature Content",
+    "type": "Signature Type",
+    "includeImage": "Include Image",
+    "imageUrl": "Image URL",
+    "namePlaceholder": "Enter signature name",
+    "contentPlaceholder": "Enter signature content",
+    "imageUrlPlaceholder": "Enter image URL",
+    "htmlUsage": "You can style your signature using HTML tags."
+  },
+  "types": {
+    "all": "All",
+    "personal": "Personal",
+    "business": "Business"
+  },
+  "defaultSignature": "Default Signature",
+  "currentDefault": "Current Default Signature",
+  "preview": "Preview",
+  "previewDescription": "Enter signature content to see preview.",
+  "signatureImage": "Signature Image",
+  "add": "Add",
+  "adding": "Adding...",
+  "edit": "Edit",
+  "editing": "Editing..."
+}
