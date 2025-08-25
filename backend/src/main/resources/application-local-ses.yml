@@ -1,0 +1,16 @@
+# local-ses 프로파일 설정
+spring:
+  profiles: local-ses
+
+# 메일 설정 - AWS SES
+mail:
+  provider: ses
+  default-from-email: joonsung.um@gmail.com
+
+  # AWS SES 설정
+  ses:
+    region: ap-northeast-2
+    from-email: joonsung.um@gmail.com
+    from-name: "Workith Mail"
+    max-retries: 3
+    configuration-set: ""

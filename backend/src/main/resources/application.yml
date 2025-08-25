@@ -76,24 +76,26 @@ spring:
       max-request-size: 100MB
       enabled: true
 
-# 메일 설정 - AWS SES
+# 메일 설정 - 기본값 (프로필별로 오버라이드됨)
 mail:
-  provider: ses
-  default-from-email: joonsung.um@gmail.com
-  default-from-name: "Workith Mail System"
+  provider: smtp  # 기본값 - dev에서는 SMTP 사용
+  default-from-email: noreply@workith.com
+  default-from-name: "Workith Mail"
   async-enabled: true
   retry:
     enabled: true
     max-attempts: 3
     delay: 1000
-  
-  # AWS SES 설정
-  ses:
-    region: ap-northeast-2
-    from-email: joonsung.um@gmail.com
-    from-name: "Workith Mail"
-    max-retries: 3
-    configuration-set: ""
+
+  # SMTP 설정 (dev 환경 기본값)
+  smtp:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    auth: false
+    start-tls-enable: false
+    ssl-enable: false
 
 server:
   port: 8082

@@ -462,8 +462,13 @@ public class MessageController {
     @PostMapping("/drafts")
     @Operation(summary = "임시저장", description = "메시지를 임시저장합니다.")
     public ResponseEntity<com.workith.mail.common.dto.ApiResponse<MessageDto.Response>> saveDraft(
-            @Valid @RequestBody MessageDto.Request request,
+            @RequestBody MessageDto.Request request,
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
+
+        if (request.getSubject() == null || request.getSubject().trim().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error("제목은 필수입력값입니다."));
+        }
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
