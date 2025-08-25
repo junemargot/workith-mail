@@ -1,0 +1,40 @@
+{
+  "signatures": "서명 관리",
+  "title": "서명 관리",
+  "subtitle": "이메일 서명을 관리하세요.",
+  "createSignature": "서명 생성",
+  "editSignature": "서명 수정",
+  "deleteSignature": "서명 삭제",
+  "setDefault": "기본 서명으로 설정",
+  "duplicate": "복사",
+  "noSignatures": "생성된 서명이 없습니다",
+  "createFirstSignature": "첫 번째 서명을 생성해보세요",
+  "confirmDelete": "정말로 이 서명을 삭제하시겠습니까?",
+  "deleteSuccess": "서명이 성공적으로 삭제되었습니다",
+  "deleteError": "서명 삭제 중 오류가 발생했습니다",
+  "form": {
+    "name": "서명 이름",
+    "content": "서명 내용",
+    "type": "서명 유형",
+    "includeImage": "이미지 포함",
+    "imageUrl": "이미지 URL",
+    "namePlaceholder": "서명 이름을 입력하세요",
+    "contentPlaceholder": "서명 내용을 입력하세요",
+    "imageUrlPlaceholder": "이미지 URL을 입력하세요",
+    "htmlUsage": "HTML 태그를 사용하여 서명을 꾸밀 수 있습니다."
+  },
+  "types": {
+    "all": "전체",
+    "personal": "개인",
+    "business": "업무"
+  },
+  "defaultSignature": "기본 서명",
+  "currentDefault": "현재 기본 서명",
+  "preview": "미리보기",
+  "previewDescription": "서명 내용을 입력하면 미리보기가 표시됩니다.",
+  "signatureImage": "서명 이미지",
+  "add": "추가",
+  "adding": "추가 중...",
+  "edit": "수정",
+  "editing": "수정 중..."
+}

@@ -15,6 +15,7 @@
 
 import type { FilterAction, FilterCriteria, FilterDto } from '@/types/generated/models'
 import { TypedApiClient } from './index'
+import i18next from 'i18next'
 
 /**
  * 필터 생성 요청 타입
@@ -469,10 +470,10 @@ class FilterApiService {
           const json = JSON.parse(e.target?.result as string)
           resolve(json)
         } catch (_error) {
-          reject(new Error('올바르지 않은 JSON 파일입니다.'))
+          reject(new Error(i18next.t('common:file.invalidJson')))
         }
       }
-      reader.onerror = () => reject(new Error('파일을 읽는 중 오류가 발생했습니다.'))
+      reader.onerror = () => reject(new Error(i18next.t('common:file.readError')))
       reader.readAsText(file)
     })
   }
@@ -485,19 +486,19 @@ class FilterApiService {
    */
   formatCriteria(criteria: FilterCriteria): string {
     const fieldNames: Record<string, string> = {
-      SUBJECT: '제목',
-      FROM: '발신자',
-      TO: '수신자',
-      BODY: '본문',
-      HAS_ATTACHMENT: '첨부파일',
+      SUBJECT: i18next.t('common:filter.fields.subject'),
+      FROM: i18next.t('common:filter.fields.from'),
+      TO: i18next.t('common:filter.fields.to'),
+      BODY: i18next.t('common:filter.fields.body'),
+      HAS_ATTACHMENT: i18next.t('common:filter.fields.hasAttachment'),
     }
 
     const operatorNames: Record<string, string> = {
-      CONTAINS: '포함',
-      EQUALS: '일치',
-      STARTS_WITH: '시작',
-      ENDS_WITH: '끝',
-      REGEX: '정규식',
+      CONTAINS: i18next.t('common:filter.operators.contains'),
+      EQUALS: i18next.t('common:filter.operators.equals'),
+      STARTS_WITH: i18next.t('common:filter.operators.startsWith'),
+      ENDS_WITH: i18next.t('common:filter.operators.endsWith'),
+      REGEX: i18next.t('common:filter.operators.regex'),
     }
 
     const fieldName = fieldNames[criteria.field] || criteria.field
@@ -514,11 +515,11 @@ class FilterApiService {
    */
   formatActions(actions: FilterAction[]): string[] {
     const actionNames: Record<string, string> = {
-      MOVE_TO_FOLDER: '폴더로 이동',
-      MARK_AS_READ: '읽음으로 표시',
-      MARK_AS_STARRED: '중요 표시',
-      DELETE: '삭제',
-      ADD_LABEL: '라벨 추가',
+      MOVE_TO_FOLDER: i18next.t('common:filter.actions.moveToFolder'),
+      MARK_AS_READ: i18next.t('common:filter.actions.markAsRead'),
+      MARK_AS_STARRED: i18next.t('common:filter.actions.markAsStarred'),
+      DELETE: i18next.t('common:filter.actions.delete'),
+      ADD_LABEL: i18next.t('common:filter.actions.addLabel'),
     }
 
     return actions.map((action) => {

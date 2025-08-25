@@ -1,0 +1,48 @@
+{
+  "title": "Notifications",
+  "count": "{{count}}",
+  "settings": "Notification Settings",
+  "test": "Test",
+  "testMessage": "Test Notification",
+  "testContent": "This is a test notification.",
+  "loading": "Loading...",
+  "noNotifications": "No notifications",
+  "markAsRead": "Mark as read",
+  "viewAll": "View all notifications",
+  "connected": "Real-time notifications connected",
+  "disconnected": "Real-time notifications disconnected",
+  "page": {
+    "title": "Notifications",
+    "realtimeStatus": "Real-time notification status:",
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "unreadCount": "{{count}} unread",
+    "testNotification": "Test Notification",
+    "settingsTitle": "Notification Settings",
+    "loadingNotifications": "Loading notifications...",
+    "noNotificationsTitle": "No notifications",
+    "noNotificationsDescription": "New notifications will appear here.",
+    "loadMore": "View More",
+    "loading": "Loading...",
+    "readAt": "Read:",
+    "loadMoreError": "Failed to load more notifications",
+    "testNotificationError": "Test notification failed"
+  },
+  "types": {
+    "newMessage": "New Mail",
+    "messageStatus": "Mail Status",
+    "mailboxUpdate": "Mailbox Update",
+    "filterExecution": "Filter Execution",
+    "systemAlert": "System Alert",
+    "notification": "Notification"
+  },
+  "settingsOptions": {
+    "enabled": "Enable Notifications",
+    "newMessage": "New Mail",
+    "messageStatus": "Mail Status Changes",
+    "filterExecution": "Filter Execution",
+    "systemAlerts": "System Alerts",
+    "desktop": "Desktop Notifications",
+    "sound": "Sound Notifications"
+  }
+}

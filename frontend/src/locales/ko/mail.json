@@ -1,0 +1,92 @@
+{
+  "compose": "메일 작성",
+  "send": "메일 보내기",
+  "inbox": "받은 메일함",
+  "sent": "보낸 메일함",
+  "drafts": "임시보관함",
+  "trash": "휴지통",
+  "subject": "제목",
+  "to": "받는 사람",
+  "cc": "참조",
+  "bcc": "숨은 참조",
+  "body": "내용",
+  "title": "메일함",
+  "search": "메일 검색...",
+  "advancedSearch": "고급 검색",
+  "clearSearch": "검색 초기화",
+  "selected": "{{count}}개 선택됨",
+  "important": "중요",
+  "work": "업무",
+  "personal": "개인",
+  "spam": "스팸",
+  "totalCount": "총 {{count}}개 메일",
+  "filteredCount": "{{filtered}}개 표시 (총 {{total}}개)",
+  "sort": "정렬",
+  "filter": "필터",
+  "ascending": "오름차순",
+  "descending": "내림차순",
+  "emailCount": "메일",
+  "clearFilter": "필터 초기화",
+  "attachmentIcon": "📎",
+  "starIcon": "⭐",
+  "unreadIcon": "🔵",
+  "advancedSearchModal": {
+    "title": "고급 검색",
+    "keyword": "검색어",
+    "keywordPlaceholder": "제목, 내용, 발신자에서 검색",
+    "startDate": "시작 날짜",
+    "endDate": "종료 날짜",
+    "from": "발신자",
+    "fromPlaceholder": "발신자 이메일",
+    "to": "수신자",
+    "toPlaceholder": "수신자 이메일",
+    "filterOptions": "필터 옵션",
+    "hasAttachment": "첨부파일 있음",
+    "isUnread": "읽지 않은 메일",
+    "isStarred": "별표 메일",
+    "mailbox": "메일함",
+    "allMailboxes": "전체 메일함",
+    "inbox": "받은메일함",
+    "sent": "보낸메일함",
+    "drafts": "임시보관함",
+    "trash": "휴지통",
+    "reset": "초기화",
+    "search": "검색"
+  },
+  "actions": {
+    "markAsRead": "읽음 처리",
+    "markAsUnread": "읽지 않음 처리",
+    "star": "별표",
+    "delete": "삭제",
+    "retry": "다시 시도"
+  },
+  "headers": {
+    "selectAll": "전체 선택",
+    "from": "보낸 사람",
+    "subject": "제목",
+    "date": "날짜",
+    "size": "크기"
+  },
+  "empty": {
+    "title": "메일이 없습니다",
+    "description": "이 메일함에는 메일이 없습니다.",
+    "noFiltered": "필터 조건에 맞는 메일이 없습니다",
+    "changeFilter": "필터 조건을 변경해보세요."
+  },
+  "filters": {
+    "unreadOnly": "읽지 않은 메일만",
+    "starredOnly": "별표 메일만",
+    "withAttachment": "첨부파일 있음"
+  },
+  "error": {
+    "title": "오류가 발생했습니다",
+    "description": "메일을 불러오는 중 오류가 발생했습니다."
+  },
+  "mailbox": {
+    "inbox": "받은메일함",
+    "important": "중요",
+    "work": "업무",
+    "personal": "개인",
+    "spam": "스팸"
+  }
+}

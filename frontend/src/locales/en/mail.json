@@ -1,0 +1,92 @@
+{
+  "compose": "Compose Mail",
+  "send": "Send Mail",
+  "inbox": "Inbox",
+  "sent": "Sent",
+  "drafts": "Drafts",
+  "trash": "Trash",
+  "subject": "Subject",
+  "to": "To",
+  "cc": "CC",
+  "bcc": "BCC",
+  "body": "Body",
+  "title": "Mailbox",
+  "search": "Search emails...",
+  "advancedSearch": "Advanced Search",
+  "clearSearch": "Clear Search",
+  "selected": "{{count}} selected",
+  "important": "Important",
+  "work": "Work",
+  "personal": "Personal",
+  "spam": "Spam",
+  "totalCount": "Total {{count}} emails",
+  "filteredCount": "Showing {{filtered}} of {{total}} emails",
+  "sort": "Sort",
+  "filter": "Filter",
+  "ascending": "Ascending",
+  "descending": "Descending",
+  "emailCount": "emails",
+  "clearFilter": "Clear Filter",
+  "attachmentIcon": "📎",
+  "starIcon": "⭐",
+  "unreadIcon": "🔵",
+  "advancedSearchModal": {
+    "title": "Advanced Search",
+    "keyword": "Search Keyword",
+    "keywordPlaceholder": "Search in subject, content, sender",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "from": "From",
+    "fromPlaceholder": "Sender email",
+    "to": "To",
+    "toPlaceholder": "Recipient email",
+    "filterOptions": "Filter Options",
+    "hasAttachment": "Has attachment",
+    "isUnread": "Unread mail",
+    "isStarred": "Starred mail",
+    "mailbox": "Mailbox",
+    "allMailboxes": "All mailboxes",
+    "inbox": "Inbox",
+    "sent": "Sent",
+    "drafts": "Drafts",
+    "trash": "Trash",
+    "reset": "Reset",
+    "search": "Search"
+  },
+  "actions": {
+    "markAsRead": "Mark as Read",
+    "markAsUnread": "Mark as Unread",
+    "star": "Star",
+    "delete": "Delete",
+    "retry": "Retry"
+  },
+  "headers": {
+    "selectAll": "Select All",
+    "from": "From",
+    "subject": "Subject",
+    "date": "Date",
+    "size": "Size"
+  },
+  "empty": {
+    "title": "No emails",
+    "description": "This mailbox is empty.",
+    "noFiltered": "No emails match the filter criteria",
+    "changeFilter": "Try changing the filter criteria."
+  },
+  "filters": {
+    "unreadOnly": "Unread only",
+    "starredOnly": "Starred only",
+    "withAttachment": "With attachment"
+  },
+  "error": {
+    "title": "An error occurred",
+    "description": "Failed to load emails."
+  },
+  "mailbox": {
+    "inbox": "Inbox",
+    "important": "Important",
+    "work": "Work",
+    "personal": "Personal",
+    "spam": "Spam"
+  }
+}

@@ -3,6 +3,7 @@ import { ko } from 'date-fns/locale'
 import { Filter } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useMailTranslation, useUiTranslation } from '../hooks/useTranslation'
 import MessageSortFilter, {
   type FilterOption,
   type SortOption,
@@ -21,6 +22,8 @@ type BulkAction = 'read' | 'unread' | 'star' | 'delete'
 export default function MailboxPage() {
   const { folder } = useParams<MailboxPageParams>()
   const navigate = useNavigate()
+  const { t: tMail } = useMailTranslation()
+  const { t: tUi } = useUiTranslation()
   const {
     messages,
     isLoading,
@@ -57,17 +60,17 @@ export default function MailboxPage() {
   const getMailboxTitle = useCallback((folder: string): string => {
     switch (folder) {
       case 'inbox':
-        return '받은메일함'
+        return tMail('inbox')
       case 'sent':
-        return '보낸메일함'
+        return tMail('sent')
       case 'drafts':
-        return '임시보관함'
+        return tMail('drafts')
       case 'trash':
-        return '휴지통'
+        return tMail('trash')
       default:
-        return '메일함'
+        return tMail('title')
     }
-  }, [])
+  }, [tMail])
 
   const handleMessageSelect = useCallback((messageId: string): void => {
     setSelectedMessages((prev) =>
@@ -192,11 +195,22 @@ export default function MailboxPage() {
     if (diffInDays === 0) {
       return format(date, 'HH:mm', { locale: ko })
     } else if (diffInDays < 7) {
-      return format(date, 'E', { locale: ko })
+      // 요일을 i18n을 사용하여 표시
+      const dayOfWeek = format(date, 'E', { locale: ko })
+      const weekdayMap: Record<string, string> = {
+        '월': tUi('date.weekdays.mon'),
+        '화': tUi('date.weekdays.tue'),
+        '수': tUi('date.weekdays.wed'),
+        '목': tUi('date.weekdays.thu'),
+        '금': tUi('date.weekdays.fri'),
+        '토': tUi('date.weekdays.sat'),
+        '일': tUi('date.weekdays.sun'),
+      }
+      return weekdayMap[dayOfWeek] || dayOfWeek
     } else {
       return format(date, 'M/d', { locale: ko })
     }
-  }, [])
+  }, [tMail, tUi])
 
   if (isLoading) {
     return (
@@ -227,7 +241,7 @@ export default function MailboxPage() {
                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
               />
             </svg>
-            <h3 className="mt-4 font-medium text-gray-900 text-lg">오류가 발생했습니다</h3>
+            <h3 className="mt-4 font-medium text-gray-900 text-lg">{tMail('error.title')}</h3>
             <p className="mt-2 text-gray-500 text-sm">{error}</p>
             <button
               onClick={() => {
@@ -238,7 +252,7 @@ export default function MailboxPage() {
               }}
               className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
             >
-              다시 시도
+              {tMail('actions.retry')}
             </button>
           </div>
         </div>
@@ -265,7 +279,7 @@ export default function MailboxPage() {
             <div className="relative">
               <input
                 type="text"
-                placeholder="메일 검색..."
+                placeholder={tMail('search')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-64 rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
@@ -293,13 +307,13 @@ export default function MailboxPage() {
               className="flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50"
             >
               <Filter className="mr-2 h-4 w-4" />
-              고급 검색
+              {tMail('advancedSearch')}
             </button>
 
             {/* Clear Search */}
             {currentSearchParams && (
               <button onClick={clearSearch} className="text-blue-600 text-sm hover:text-blue-700">
-                검색 초기화
+                {tMail('clearSearch')}
               </button>
             )}
           </div>
@@ -308,25 +322,25 @@ export default function MailboxPage() {
         {/* Toolbar */}
         {selectedMessages.length > 0 && (
           <div className="mt-4 flex items-center space-x-2">
-            <span className="text-gray-600 text-sm">{selectedMessages.length}개 선택됨</span>
+            <span className="text-gray-600 text-sm">{tMail('selected', { count: selectedMessages.length })}</span>
             <div className="ml-4 flex items-center space-x-2">
               <button
                 onClick={() => handleBulkAction('read')}
                 className="rounded bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200"
               >
-                읽음 처리
+                {tMail('actions.markAsRead')}
               </button>
               <button
                 onClick={() => handleBulkAction('star')}
                 className="rounded bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200"
               >
-                별표
+                {tMail('actions.star')}
               </button>
               <button
                 onClick={() => handleBulkAction('delete')}
                 className="rounded bg-red-100 px-3 py-1 text-red-700 text-sm hover:bg-red-200"
               >
-                삭제
+                {tMail('actions.delete')}
               </button>
             </div>
           </div>
@@ -361,8 +375,8 @@ export default function MailboxPage() {
             </label>
             <span className="ml-4 font-medium text-gray-700 text-sm">
               {filteredAndSortedMessages.length === messages.length
-                ? `총 ${messages.length}개 메일`
-                : `${filteredAndSortedMessages.length}개 표시 (총 ${messages.length}개)`}
+                ? tMail('totalCount', { count: messages.length })
+                : tMail('filteredCount', { filtered: filteredAndSortedMessages.length, total: messages.length })}
             </span>
           </div>
         </div>
@@ -385,12 +399,12 @@ export default function MailboxPage() {
                 />
               </svg>
               <h3 className="mt-4 font-medium text-gray-900 text-sm">
-                {messages.length === 0 ? '메일이 없습니다' : '필터 조건에 맞는 메일이 없습니다'}
+                {messages.length === 0 ? tMail('empty.title') : tMail('empty.noFiltered')}
               </h3>
               <p className="mt-1 text-gray-500 text-sm">
                 {messages.length === 0
-                  ? '새로운 메일이 도착하면 여기에 표시됩니다.'
-                  : '필터 조건을 변경해보세요.'}
+                  ? tMail('empty.description')
+                  : tMail('empty.changeFilter')}
               </p>
             </div>
           ) : (
@@ -445,7 +459,7 @@ export default function MailboxPage() {
                   <p
                     className={`truncate text-sm ${!message.isRead ? 'font-semibold text-gray-900' : 'text-gray-700'}`}
                   >
-                    {message.fromName || message.from || message.fromAddress || '알 수 없음'}
+                    {message.fromName || message.from || message.fromAddress || tMail('unknownSender')}
                   </p>
                 </div>
 
@@ -455,7 +469,7 @@ export default function MailboxPage() {
                     <p
                       className={`truncate text-sm ${!message.isRead ? 'font-semibold text-gray-900' : 'text-gray-900'}`}
                     >
-                      {message.subject || '(제목 없음)'}
+                      {message.subject || tMail('noSubject')}
                     </p>
                     {((message.attachments && message.attachments.length > 0) ||
                       message.hasAttachments) && (

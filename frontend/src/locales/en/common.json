@@ -1,0 +1,81 @@
+{
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "search": "Search",
+  "loading": "Loading...",
+  "error": "An error occurred.",
+  "success": "Successfully processed.",
+  "close": "Close",
+  "reset": "Reset",
+  "sessionExpired": "Session has expired. Please log in again.",
+  "errors": {
+    "unknown": "An unknown error occurred.",
+    "badRequest": "Invalid request. Please check your input.",
+    "unauthorized": "Authentication required. Please log in again.",
+    "forbidden": "Access denied.",
+    "notFound": "The requested resource was not found.",
+    "conflict": "Duplicate request.",
+    "unprocessableEntity": "Invalid input data.",
+    "tooManyRequests": "Too many requests. Please try again later.",
+    "internalServerError": "Internal server error occurred.",
+    "badGateway": "Unable to connect to server.",
+    "serviceUnavailable": "Service is unavailable.",
+    "requestFailed": "Request processing failed."
+  },
+  "file": {
+    "invalidJson": "Invalid JSON file.",
+    "readError": "Error occurred while reading file.",
+    "uploadFailed": "File upload failed.",
+    "sizeExceeded": "File size exceeds {{maxSize}}.",
+    "invalidType": "File type not allowed.",
+    "invalidExtension": "File extension not allowed. (Allowed: {{allowed}})",
+    "invalidTemplate": "Invalid template file."
+  },
+  "websocket": {
+    "connectionSuccess": "WebSocket connection successful",
+    "connectionClosed": "WebSocket connection closed",
+    "reconnectAttempt": "WebSocket reconnection attempt",
+    "maxReconnectExceeded": "WebSocket maximum reconnection attempts exceeded",
+    "realtimeConnectionFailed": "Real-time notification connection failed. Please refresh the page.",
+    "disconnecting": "Disconnecting WebSocket..."
+  },
+  "template": {
+    "subjectRequired": "Please enter a subject template.",
+    "subjectTooLong": "Subject template cannot exceed 200 characters.",
+    "bodyRequired": "Please enter a body template.",
+    "bodyTooLong": "Body template cannot exceed 10,000 characters.",
+    "invalidSubjectVariable": "Invalid variable syntax in subject: {{variable}}",
+    "invalidBodyVariable": "Invalid variable syntax in body: {{variable}}"
+  },
+  "filter": {
+    "fields": {
+      "subject": "Subject",
+      "from": "From",
+      "to": "To",
+      "body": "Body",
+      "hasAttachment": "Has Attachment"
+    },
+    "operators": {
+      "contains": "Contains",
+      "equals": "Equals",
+      "startsWith": "Starts With",
+      "endsWith": "Ends With",
+      "regex": "Regex"
+    },
+    "actions": {
+      "moveToFolder": "Move to Folder",
+      "markAsRead": "Mark as Read",
+      "markAsStarred": "Mark as Starred",
+      "delete": "Delete",
+      "addLabel": "Add Label"
+    }
+  },
+  "categories": {
+    "general": "General",
+    "business": "Business",
+    "personal": "Personal",
+    "system": "System"
+  }
+}

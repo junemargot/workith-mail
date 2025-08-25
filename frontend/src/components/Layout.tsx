@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useMailTranslation, useFiltersTranslation, useTemplatesTranslation, useSignaturesTranslation, useUserTranslation } from '../hooks/useTranslation'
 import { useAuthStore } from '../stores/authStore'
 import { useNotificationStore } from '../stores/notificationStore'
 import { ConnectionStatus } from './ui/ConnectionStatus'
 import { NotificationCenter } from './ui/NotificationCenter'
+import LanguageSelector from './LanguageSelector'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -38,15 +40,20 @@ export default function Layout({ children }: LayoutProps) {
     }
   }, [token, connect, disconnect])
 
+  const { t: tMail } = useMailTranslation()
+  const { t: tFilters } = useFiltersTranslation()
+  const { t: tTemplates } = useTemplatesTranslation()
+  const { t: tSignatures } = useSignaturesTranslation()
+  const { t: tUser } = useUserTranslation()
+  
   const navigation = [
-    { name: '대시보드', href: '/dashboard', icon: '🏠' },
-    { name: '받은메일함', href: '/mailbox/inbox', icon: '📥' },
-    { name: '보낸메일함', href: '/mailbox/sent', icon: '📤' },
-    { name: '임시보관함', href: '/mailbox/drafts', icon: '📝' },
-    { name: '휴지통', href: '/mailbox/trash', icon: '🗑️' },
-    { name: '필터 설정', href: '/filters', icon: '⚙️' },
-    { name: '템플릿 관리', href: '/templates', icon: '📄' },
-    { name: '서명 관리', href: '/signatures', icon: '✍️' },
+    { name: tMail('inbox'), href: '/mailbox/inbox', icon: '📥' },
+    { name: tMail('sent'), href: '/mailbox/sent', icon: '📤' },
+    { name: tMail('drafts'), href: '/mailbox/drafts', icon: '📝' },
+    { name: tMail('trash'), href: '/mailbox/trash', icon: '🗑️' },
+    { name: tFilters('filters'), href: '/filters', icon: '⚙️' },
+    { name: tTemplates('templates'), href: '/templates', icon: '📄' },
+    { name: tSignatures('signatures'), href: '/signatures', icon: '✍️' },
   ]
 
   const handleLogout = async () => {
@@ -95,7 +102,7 @@ export default function Layout({ children }: LayoutProps) {
                 onClick={() => setSidebarOpen(false)}
                 className="flex w-full items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                ✍️ 메일 쓰기
+                ✍️ {tMail('compose')}
               </Link>
             </div>
 
@@ -132,32 +139,32 @@ export default function Layout({ children }: LayoutProps) {
                   {user?.name?.charAt(0)?.toUpperCase() || '?'}
                 </span>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-gray-900 text-sm">
-                  {user?.name || '알 수 없는 사용자'}
-                </p>
-                <p className="truncate text-gray-500 text-xs">{user?.email || '이메일 없음'}</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                title="로그아웃"
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+                             <div className="min-w-0 flex-1">
+                 <p className="truncate font-medium text-gray-900 text-sm">
+                   {user?.name || tUser('unknownUser')}
+                 </p>
+                 <p className="truncate text-gray-500 text-xs">{user?.email || tUser('noEmail')}</p>
+               </div>
+               <button
+                 onClick={handleLogout}
+                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                 title={tUser('logout')}
+               >
+                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   <path
+                     strokeLinecap="round"
+                     strokeLinejoin="round"
+                     strokeWidth={2}
+                     d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                   />
+                 </svg>
+               </button>
+             </div>
+           </div>
+         </div>
+       </div>
 
-      {/* Desktop Sidebar */}
+       {/* Desktop Sidebar */}
       <div className="hidden md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col">
         <div className="flex min-h-0 flex-1 flex-col border-gray-200 border-r bg-white">
           <div className="flex flex-1 flex-col overflow-y-auto pt-5 pb-4">
@@ -171,7 +178,7 @@ export default function Layout({ children }: LayoutProps) {
                 to="/compose"
                 className="flex w-full items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                ✍️ 메일 쓰기
+                ✍️ {tMail('compose')}
               </Link>
             </div>
 
@@ -209,14 +216,14 @@ export default function Layout({ children }: LayoutProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-gray-900 text-sm">
-                  {user?.name || '알 수 없는 사용자'}
+                  {user?.name || tUser('unknownUser')}
                 </p>
-                <p className="truncate text-gray-500 text-xs">{user?.email || '이메일 없음'}</p>
+                <p className="truncate text-gray-500 text-xs">{user?.email || tUser('noEmail')}</p>
               </div>
               <button
                 onClick={handleLogout}
                 className="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                title="로그아웃"
+                title={tUser('logout')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -263,6 +270,7 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Notification Center */}
             <div className="flex items-center space-x-4">
+              <LanguageSelector />
               <NotificationCenter />
             </div>
           </div>

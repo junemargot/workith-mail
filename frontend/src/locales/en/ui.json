@@ -1,0 +1,50 @@
+{
+  "pagination": {
+    "noItems": "No items",
+    "itemsPerPage": "Per page:",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "items": "items"
+  },
+  "date": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{{count}} days ago",
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "modal": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "processing": "Processing..."
+  },
+  "loadingSpinner": {
+    "loading": "Loading..."
+  },
+  "fileUpload": {
+    "dropFilesHere": "Drop files here",
+    "dragOrClickToUpload": "Drag files or click to upload",
+    "maxFilesPerFile": "Max {{maxFiles}} files, {{maxSize}} per file",
+    "attachedFiles": "Attached files ({{count}}/{{maxFiles}})",
+    "removeAll": "Remove all",
+    "uploadProgress": "{{progress}}% uploading...",
+    "uploadComplete": "Upload complete",
+    "retry": "Retry",
+    "removeFile": "Remove file",
+    "unsupportedFormat": "Unsupported file format: {{type}}",
+    "fileTooLarge": "File is too large. Maximum {{maxSize}} allowed.",
+    "maxFilesExceeded": "Maximum {{maxFiles}} files can be uploaded.",
+    "duplicateFile": "{{filename}}: File already added.",
+    "filesAdded": "{{count}} files added.",
+    "fileRemoved": "File removed."
+  }
+}

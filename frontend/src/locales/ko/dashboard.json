@@ -1,0 +1,17 @@
+{
+  "welcome": "안녕하세요, {{name}}님 👋",
+  "subtitle": "오늘도 효율적인 메일 관리를 시작해보세요.",
+  "totalMail": "전체 메일",
+  "unreadMail": "읽지 않은 메일",
+  "drafts": "임시보관",
+  "notifications": "알림",
+  "recentMessages": "최근 받은 메일",
+  "quickActions": "빠른 작업",
+  "loading": "로딩 중...",
+  "loadingMailboxes": "메일함을 불러오는 중...",
+  "mailCount": "{{count}}개 메일",
+  "unknownSender": "알 수 없는 발신자",
+  "composeMail": "메일 쓰기",
+  "searchMail": "메일 검색",
+  "manageContacts": "연락처 관리"
+}

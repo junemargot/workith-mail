@@ -1,0 +1,50 @@
+{
+  "pagination": {
+    "noItems": "항목 없음",
+    "itemsPerPage": "페이지당:",
+    "firstPage": "처음 페이지",
+    "previousPage": "이전 페이지",
+    "nextPage": "다음 페이지",
+    "lastPage": "마지막 페이지",
+    "items": "항목"
+  },
+  "date": {
+    "today": "오늘",
+    "yesterday": "어제",
+    "daysAgo": "{{count}}일 전",
+    "weekdays": {
+      "mon": "월",
+      "tue": "화",
+      "wed": "수",
+      "thu": "목",
+      "fri": "금",
+      "sat": "토",
+      "sun": "일"
+    }
+  },
+  "modal": {
+    "cancel": "취소",
+    "confirm": "확인",
+    "processing": "처리 중..."
+  },
+  "loadingSpinner": {
+    "loading": "Loading..."
+  },
+  "fileUpload": {
+    "dropFilesHere": "파일을 놓아주세요",
+    "dragOrClickToUpload": "파일을 드래그하거나 클릭하여 업로드",
+    "maxFilesPerFile": "최대 {{maxFiles}}개, 파일당 {{maxSize}} 이하",
+    "attachedFiles": "첨부된 파일 ({{count}}/{{maxFiles}})",
+    "removeAll": "모두 제거",
+    "uploadProgress": "{{progress}}% 업로드 중...",
+    "uploadComplete": "업로드 완료",
+    "retry": "재시도",
+    "removeFile": "파일 제거",
+    "unsupportedFormat": "지원하지 않는 파일 형식입니다: {{type}}",
+    "fileTooLarge": "파일 크기가 너무 큽니다. 최대 {{maxSize}}까지 가능합니다.",
+    "maxFilesExceeded": "최대 {{maxFiles}}개의 파일만 업로드할 수 있습니다.",
+    "duplicateFile": "{{filename}}: 이미 추가된 파일입니다.",
+    "filesAdded": "{{count}}개의 파일이 추가되었습니다.",
+    "fileRemoved": "파일이 제거되었습니다."
+  }
+}

@@ -1,11 +1,14 @@
 import { useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuthTranslation } from '../hooks/useTranslation'
+import { useAuthStore } from '../stores/authStore'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { useAuthStore } from '../stores/authStore'
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
+  const { t: tAuth } = useAuthTranslation()
   const [searchParams] = useSearchParams()
   const { setAuthTokens, checkAuthStatus } = useAuthStore()
 
@@ -25,7 +28,7 @@ export default function AuthCallbackPage() {
         // 에러가 있는 경우 처리
         if (error) {
           console.error('[AuthCallback] OAuth2 error:', error)
-          toast.error(`로그인 실패: ${error}`)
+          toast.error(tAuth('loginError', { error }))
           navigate('/login')
           return
         }
@@ -33,7 +36,7 @@ export default function AuthCallbackPage() {
         // 토큰이 없는 경우
         if (!accessToken || !refreshToken) {
           console.error('[AuthCallback] Missing tokens')
-          toast.error('인증 정보가 없습니다.')
+          toast.error(tAuth('noAuthInfo'))
           navigate('/login')
           return
         }
@@ -43,7 +46,7 @@ export default function AuthCallbackPage() {
         setAuthTokens(accessToken, refreshToken)
 
         // 성공 메시지 표시
-        toast.success('로그인되었습니다!')
+        toast.success(tAuth('loginSuccess'))
 
         // 대시보드로 리다이렉트 (사용자 정보는 대시보드에서 가져옴)
         console.log('[AuthCallback] Redirecting to dashboard')
@@ -58,7 +61,7 @@ export default function AuthCallbackPage() {
         }, 500)
       } catch (error) {
         console.error('[AuthCallback] Error processing callback:', error)
-        toast.error('로그인 처리 중 오류가 발생했습니다.')
+        toast.error(tAuth('processingError'))
         navigate('/login')
       }
     }
@@ -71,8 +74,12 @@ export default function AuthCallbackPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
           <LoadingSpinner size="large" />
-          <h2 className="mt-6 text-center text-2xl font-bold text-gray-900">로그인 처리 중...</h2>
-          <p className="mt-2 text-center text-sm text-gray-600">잠시만 기다려주세요</p>
+          <h2 className="mt-6 text-center text-2xl font-bold text-gray-900">
+            {tAuth('processing')}
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+                          {tAuth('pleaseWait')}
+          </p>
         </div>
       </div>
     </div>

@@ -1,10 +1,13 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
+import { useSignaturesTranslation, useCommonTranslation } from '../hooks/useTranslation'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import type { MailSignature } from '../services/signatureApi'
 import { useSignatureStore } from '../stores/signatureStore'
 
 const SignaturesPage: React.FC = () => {
+  const { t: tSignatures } = useSignaturesTranslation()
+  const { t: tCommon } = useCommonTranslation()
   const {
     signatures,
     defaultSignature,
@@ -77,7 +80,7 @@ const SignaturesPage: React.FC = () => {
   }
 
   const handleDeleteSignature = async (signatureId: string) => {
-    if (confirm('정말로 이 서명을 삭제하시겠습니까?')) {
+    if (confirm(tSignatures('confirmDelete'))) {
       try {
         await deleteSignature(signatureId)
       } catch (_error) {
@@ -118,7 +121,7 @@ const SignaturesPage: React.FC = () => {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="mb-4 font-bold text-2xl text-gray-900">메일 서명 관리</h1>
+                 <h1 className="mb-4 font-bold text-2xl text-gray-900">{tSignatures('title')}</h1>
 
         {/* 에러 메시지 */}
         {error && (
@@ -131,7 +134,7 @@ const SignaturesPage: React.FC = () => {
                   onClick={clearError}
                   className="text-red-600 text-sm underline hover:text-red-500"
                 >
-                  닫기
+                                     {tSignatures('close')}
                 </button>
               </div>
             </div>
@@ -141,7 +144,7 @@ const SignaturesPage: React.FC = () => {
         {/* 기본 서명 표시 */}
         {defaultSignature && (
           <div className="mb-4 rounded-md border border-blue-200 bg-blue-50 p-4">
-            <h3 className="mb-2 font-medium text-blue-800 text-sm">현재 기본 서명</h3>
+                         <h3 className="mb-2 font-medium text-blue-800 text-sm">{tSignatures('currentDefault')}</h3>
             <div className="text-blue-700 text-sm">{defaultSignature.name}</div>
           </div>
         )}
@@ -153,7 +156,7 @@ const SignaturesPage: React.FC = () => {
             onClick={() => setShowSignatureModal(true)}
             className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
           >
-            서명 추가
+            {tSignatures('createSignature')}
           </button>
 
           {/* 필터 */}
@@ -167,7 +170,7 @@ const SignaturesPage: React.FC = () => {
                   : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
-              전체
+              {tSignatures('types.all')}
             </button>
             <button
               type="button"
@@ -178,7 +181,7 @@ const SignaturesPage: React.FC = () => {
                   : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
-              개인
+              {tSignatures('types.personal')}
             </button>
             <button
               onClick={() => setFilterType('BUSINESS')}
@@ -188,7 +191,7 @@ const SignaturesPage: React.FC = () => {
                   : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
-              비즈니스
+              {tSignatures('types.business')}
             </button>
           </div>
         </div>
@@ -198,7 +201,7 @@ const SignaturesPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {filteredSignatures.length === 0 ? (
           <div className="col-span-full py-12 text-center text-gray-500">
-            등록된 서명이 없습니다.
+            {tSignatures('noSignatures')}
           </div>
         ) : (
           filteredSignatures.map((signature) => (
@@ -209,7 +212,7 @@ const SignaturesPage: React.FC = () => {
                     <h3 className="font-semibold text-gray-900 text-lg">{signature.name}</h3>
                     {signature.isDefault && (
                       <span className="rounded-full bg-green-100 px-2 py-1 text-green-700 text-xs">
-                        기본 서명
+                        {tSignatures('defaultSignature')}
                       </span>
                     )}
                     <span
@@ -232,28 +235,28 @@ const SignaturesPage: React.FC = () => {
                     <button
                       onClick={() => handleSetDefault(signature.id)}
                       className="text-green-600 text-sm hover:text-green-800"
-                      title="기본 서명으로 설정"
+                      title={tSignatures('setDefault')}
                     >
-                      기본설정
+                      {tSignatures('setDefault')}
                     </button>
                   )}
                   <button
                     onClick={() => handleEditSignature(signature)}
                     className="text-blue-600 text-sm hover:text-blue-800"
                   >
-                    수정
+                    {tCommon('edit')}
                   </button>
                   <button
                     onClick={() => handleDuplicate(signature.id)}
                     className="text-gray-600 text-sm hover:text-gray-800"
                   >
-                    복제
-                  </button>
-                  <button
-                    onClick={() => handleDeleteSignature(signature.id)}
-                    className="text-red-600 text-sm hover:text-red-800"
-                  >
-                    삭제
+                                         {tSignatures('duplicate')}
+                   </button>
+                   <button
+                     onClick={() => handleDeleteSignature(signature.id)}
+                     className="text-red-600 text-sm hover:text-red-800"
+                   >
+                     {tCommon('delete')}
                   </button>
                 </div>
               </div>
@@ -264,7 +267,7 @@ const SignaturesPage: React.FC = () => {
               </div>
 
               {signature.includeImage && signature.imageUrl && (
-                <div className="mt-2 text-gray-500 text-xs">이미지 포함: {signature.imageUrl}</div>
+                <div className="mt-2 text-gray-500 text-xs">{tSignatures('form.includeImage')}: {signature.imageUrl}</div>
               )}
             </div>
           ))
@@ -275,16 +278,16 @@ const SignaturesPage: React.FC = () => {
       {showSignatureModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
           <div className="max-h-[90vh] w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-lg">
-            <h3 className="mb-4 font-semibold text-lg">
-              {editingSignature ? '서명 수정' : '서명 추가'}
-            </h3>
+                         <h3 className="mb-4 font-semibold text-lg">
+               {editingSignature ? tSignatures('editSignature') : tSignatures('createSignature')}
+             </h3>
             <form onSubmit={handleCreateSignature}>
               <div className="mb-4">
                 <label
                   htmlFor="signature-name"
                   className="mb-2 block font-medium text-gray-700 text-sm"
                 >
-                  서명명
+                                     {tSignatures('form.name')}
                 </label>
                 <input
                   id="signature-name"
@@ -301,7 +304,7 @@ const SignaturesPage: React.FC = () => {
                   htmlFor="signature-type"
                   className="mb-2 block font-medium text-gray-700 text-sm"
                 >
-                  서명 타입
+                                     {tSignatures('form.type')}
                 </label>
                 <select
                   id="signature-type"
@@ -314,8 +317,8 @@ const SignaturesPage: React.FC = () => {
                   }
                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
-                  <option value="PERSONAL">개인</option>
-                  <option value="BUSINESS">비즈니스</option>
+                                     <option value="PERSONAL">{tSignatures('types.personal')}</option>
+                   <option value="BUSINESS">{tSignatures('types.business')}</option>
                 </select>
               </div>
 
@@ -324,7 +327,7 @@ const SignaturesPage: React.FC = () => {
                   htmlFor="signature-content"
                   className="mb-2 block font-medium text-gray-700 text-sm"
                 >
-                  서명 내용
+                  {tSignatures('form.content')}
                 </label>
                 <textarea
                   id="signature-content"
@@ -336,7 +339,7 @@ const SignaturesPage: React.FC = () => {
                   required
                 />
                 <p className="mt-1 text-gray-500 text-xs">
-                  HTML 태그를 사용하여 서명을 꾸밀 수 있습니다.
+                  {tSignatures('form.htmlUsage')}
                 </p>
               </div>
 
@@ -350,7 +353,7 @@ const SignaturesPage: React.FC = () => {
                     }
                     className="mr-2"
                   />
-                  <span className="text-gray-700 text-sm">이미지 포함</span>
+                                     <span className="text-gray-700 text-sm">{tSignatures('form.includeImage')}</span>
                 </label>
               </div>
 
@@ -360,7 +363,7 @@ const SignaturesPage: React.FC = () => {
                     htmlFor="signature-image-url"
                     className="mb-2 block font-medium text-gray-700 text-sm"
                   >
-                    이미지 URL
+                                         {tSignatures('form.imageUrl')}
                   </label>
                   <input
                     id="signature-image-url"
@@ -377,7 +380,7 @@ const SignaturesPage: React.FC = () => {
 
               {/* 미리보기 */}
               <div className="mb-6">
-                <span className="mb-2 block font-medium text-gray-700 text-sm">미리보기</span>
+                                 <span className="mb-2 block font-medium text-gray-700 text-sm">{tSignatures('preview')}</span>
                 <div className="min-h-20 rounded-md border bg-gray-50 p-3">
                   {signatureForm.content ? (
                     <div
@@ -387,14 +390,14 @@ const SignaturesPage: React.FC = () => {
                       }}
                     />
                   ) : (
-                    <p className="text-gray-400 text-sm">
-                      서명 내용을 입력하면 미리보기가 표시됩니다.
-                    </p>
+                                         <p className="text-gray-400 text-sm">
+                       {tSignatures('previewDescription')}
+                     </p>
                   )}
                   {signatureForm.includeImage && signatureForm.imageUrl && (
-                    <img
-                      src={signatureForm.imageUrl}
-                      alt="서명 이미지"
+                                         <img
+                       src={signatureForm.imageUrl}
+                       alt={tSignatures('signatureImage')}
                       className="mt-2 max-h-20 max-w-40 object-contain"
                       onError={(e) => {
                         e.currentTarget.style.display = 'none'
@@ -413,20 +416,20 @@ const SignaturesPage: React.FC = () => {
                   }}
                   className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
                 >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-                  disabled={isLoading}
-                >
-                  {isLoading
-                    ? editingSignature
-                      ? '수정 중...'
-                      : '추가 중...'
-                    : editingSignature
-                      ? '수정'
-                      : '추가'}
+                                     {tCommon('cancel')}
+                 </button>
+                 <button
+                   type="submit"
+                   className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                   disabled={isLoading}
+                 >
+                   {isLoading
+                     ? editingSignature
+                       ? tSignatures('editing')
+                       : tSignatures('adding')
+                     : editingSignature
+                       ? tSignatures('edit')
+                       : tSignatures('add')}
                 </button>
               </div>
             </form>

@@ -7,6 +7,7 @@ import { AlertCircle, Plus, Upload } from 'lucide-react'
 import React, { useCallback, useMemo, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
+import { useComposeTranslation } from '../../hooks/useTranslation'
 import { cn } from '../../lib/utils'
 import api from '../../services/api/index'
 import type {
@@ -51,6 +52,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   className,
   messageId,
 }) => {
+  const { t: tCompose } = useComposeTranslation()
   // 업로드 파일 목록 상태
   const [uploadItems, setUploadItems] = useState<FileUploadItem[]>([])
 
@@ -104,19 +106,19 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           )
         )
 
-        toast.success(`${item.file.name} 업로드 완료`)
+        toast.success(tCompose('attachments.uploadComplete', { filename: item.file.name }))
 
         // 상위 컴포넌트에 성공 알림
         onUploadSuccess?.(attachment)
       } catch (error: unknown) {
         const errorMessage =
-          error instanceof Error ? error.message : '업로드 중 오류가 발생했습니다.'
+          error instanceof Error ? error.message : tCompose('attachments.uploadError', { filename: item.file.name, error: 'Unknown error' })
 
         setUploadItems((prev) =>
           prev.map((i) => (i.id === item.id ? { ...i, status: 'error', error: errorMessage } : i))
         )
 
-        toast.error(`${item.file.name} 업로드 실패: ${errorMessage}`)
+        toast.error(tCompose('attachments.uploadError', { filename: item.file.name, error: errorMessage }))
         onUploadError?.(errorMessage)
       }
     },
@@ -136,7 +138,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       // 최대 파일 수 제한 검사
       if (currentFileCount + files.length > maxFiles) {
-        toast.error(`최대 ${maxFiles}개까지만 업로드할 수 있습니다.`)
+        toast.error(tCompose('attachments.maxFilesExceeded', { maxFiles }))
         return
       }
 
@@ -148,14 +150,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           // 파일 크기 검증
           if (api.attachment.isFileSizeExceeded(file, maxFileSize)) {
             toast.error(
-              `${file.name}은(는) 파일 크기가 너무 큽니다. (최대: ${Math.round(maxFileSize / 1024 / 1024)}MB)`
+              tCompose('attachments.fileTooLargeMax', { 
+                filename: file.name, 
+                maxSize: Math.round(maxFileSize / 1024 / 1024) 
+              })
             )
             return null
           }
 
           // 파일 타입 검증
           if (!api.attachment.isFileTypeAllowed(file, acceptedFileTypes)) {
-            toast.error(`${file.name}은(는) 허용되지 않는 파일 형식입니다.`)
+            toast.error(tCompose('attachments.invalidFileType', { filename: file.name }))
             return null
           }
 
@@ -219,13 +224,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         errors.forEach((error) => {
           switch (error.code) {
             case 'file-too-large':
-              toast.error(`${file.name}은(는) 파일 크기가 너무 큽니다.`)
+              toast.error(tCompose('attachments.fileTooLarge', { filename: file.name }))
               break
             case 'file-invalid-type':
-              toast.error(`${file.name}은(는) 허용되지 않는 파일 형식입니다.`)
+              toast.error(tCompose('attachments.invalidFileType', { filename: file.name }))
               break
             case 'too-many-files':
-              toast.error(`최대 ${maxFiles}개까지만 선택할 수 있습니다.`)
+              toast.error(tCompose('attachments.maxFilesExceededDrop', { maxFiles }))
               break
             default:
               toast.error(`${file.name}: ${error.message}`)
@@ -302,12 +307,15 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           {/* 안내 텍스트 */}
           <div className="text-center">
             <p className="font-medium text-gray-700 text-lg">
-              {isDragActive ? '파일을 여기에 놓으세요' : '파일을 드래그하거나 버튼을 클릭하세요'}
+              {isDragActive ? tCompose('attachments.dragActive') : tCompose('attachments.dragInactive')}
             </p>
             <p className="text-gray-500 text-sm">
-              최대 {maxFiles}개, 개당 {Math.round(maxFileSize / 1024 / 1024)}MB까지 업로드 가능
+              {tCompose('attachments.uploadInfo', { 
+                maxFiles, 
+                maxSize: Math.round(maxFileSize / 1024 / 1024) 
+              })}
               {acceptedFileTypes && acceptedFileTypes.length > 0 && (
-                <span className="mt-1 block">허용 형식: {acceptedFileTypes.join(', ')}</span>
+                <span className="mt-1 block">{tCompose('attachments.allowedFormats', { formats: acceptedFileTypes.join(', ') })}</span>
               )}
             </p>
           </div>
@@ -320,7 +328,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
-            파일 선택
+            {tCompose('attachments.selectFiles')}
           </button>
         </div>
       </div>
@@ -330,7 +338,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3">
           <div className="flex items-center gap-2 text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-            <span className="font-medium text-sm">{uploadingCount}개 파일 업로드 중...</span>
+            <span className="font-medium text-sm">{tCompose('attachments.uploading', { count: uploadingCount })}</span>
           </div>
         </div>
       )}
@@ -350,10 +358,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       {/* 업로드 통계 */}
       {uploadItems.length > 0 && (
         <div className="mt-4 flex justify-between border-t pt-3 text-gray-600 text-sm">
-          <span>총 {uploadItems.length}개 파일</span>
+          <span>{tCompose('attachments.totalFiles', { count: uploadItems.length })}</span>
           <span>
-            완료: {uploadItems.filter((item) => item.status === 'success').length}개 | 실패:{' '}
-            {uploadItems.filter((item) => item.status === 'error').length}개
+            {tCompose('attachments.completed', { count: uploadItems.filter((item) => item.status === 'success').length })} | {tCompose('attachments.failed', { count: uploadItems.filter((item) => item.status === 'error').length })}
           </span>
         </div>
       )}
@@ -364,9 +371,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <div className="flex items-start gap-2 text-red-700">
             <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
             <div>
-              <p className="font-medium text-sm">일부 파일 업로드에 실패했습니다</p>
+              <p className="font-medium text-sm">{tCompose('attachments.uploadFailed')}</p>
               <p className="mt-1 text-xs">
-                실패한 파일의 재시도 버튼을 클릭하거나 파일을 다시 추가해주세요.
+                {tCompose('attachments.retryMessage')}
               </p>
             </div>
           </div>
