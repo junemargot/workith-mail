@@ -160,10 +160,12 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
   // Actions
   fetchMailboxes: async () => {
+    console.log('[MailStore] fetchMailboxes called')
     set({ isLoading: true, error: null })
 
     try {
       const mailboxesData = await api.mail.getMailboxes()
+      console.log('[MailStore] Mailboxes fetched:', mailboxesData.length)
       // MailboxDto를 Mailbox로 변환
       const mailboxes: Mailbox[] = mailboxesData.map((mailbox: MailboxDto) => ({
         id: mailbox.id,
@@ -433,11 +435,13 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
       // 메일함의 읽지 않은 개수를 로컬에서 직접 업데이트
       const mailboxes = get().mailboxes.map((mailbox) => {
-        const messageInMailbox = messages.find(msg => msg.mailboxId === mailbox.id && msg.id === messageId)
+        const messageInMailbox = messages.find(
+          (msg) => msg.mailboxId === mailbox.id && msg.id === messageId
+        )
         if (messageInMailbox) {
           return {
             ...mailbox,
-            unreadCount: Math.max(0, mailbox.unreadCount - 1)
+            unreadCount: Math.max(0, mailbox.unreadCount - 1),
           }
         }
         return mailbox
@@ -460,11 +464,13 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
       // 메일함의 읽지 않은 개수를 로컬에서 직접 업데이트
       const mailboxes = get().mailboxes.map((mailbox) => {
-        const messageInMailbox = messages.find(msg => msg.mailboxId === mailbox.id && msg.id === messageId)
+        const messageInMailbox = messages.find(
+          (msg) => msg.mailboxId === mailbox.id && msg.id === messageId
+        )
         if (messageInMailbox) {
           return {
             ...mailbox,
-            unreadCount: mailbox.unreadCount + 1
+            unreadCount: mailbox.unreadCount + 1,
           }
         }
         return mailbox
@@ -501,7 +507,7 @@ export const useMailStore = create<MailStore>((set, get) => ({
 
       const deletedMessage = get().messages.find((msg) => msg.id === messageId)
       const messages = get().messages.filter((msg) => msg.id !== messageId)
-      
+
       // 메일함의 메시지 개수를 로컬에서 직접 업데이트
       const mailboxes = get().mailboxes.map((mailbox) => {
         if (deletedMessage && deletedMessage.mailboxId === mailbox.id) {
@@ -509,7 +515,9 @@ export const useMailStore = create<MailStore>((set, get) => ({
             ...mailbox,
             messageCount: Math.max(0, mailbox.messageCount - 1),
             totalCount: Math.max(0, mailbox.totalCount - 1),
-            unreadCount: deletedMessage.isRead ? mailbox.unreadCount : Math.max(0, mailbox.unreadCount - 1)
+            unreadCount: deletedMessage.isRead
+              ? mailbox.unreadCount
+              : Math.max(0, mailbox.unreadCount - 1),
           }
         }
         return mailbox

@@ -1,3 +1,5 @@
+# 로컬에서 현재 사용되는 설정
+
 spring:
   application:
     name: workith-mail
@@ -74,20 +76,26 @@ spring:
       max-request-size: 100MB
       enabled: true
 
-  mail:
-    # 로컬 개발 환경에서는 SMTP 사용 (MailHog)
-    provider: smtp
+# 메일 설정 - 기본값 (프로필별로 오버라이드됨)
+mail:
+  provider: smtp  # 기본값 - dev에서는 SMTP 사용
+  default-from-email: noreply@workith.com
+  default-from-name: "Workith Mail"
+  async-enabled: true
+  retry:
+    enabled: true
+    max-attempts: 3
+    delay: 1000
+
+  # SMTP 설정 (dev 환경 기본값)
+  smtp:
     host: localhost
     port: 1025
-    username: 
-    password: 
-    properties:
-      mail:
-        smtp:
-          auth: false
-          starttls:
-            enable: false
-        debug: true
+    username: ""
+    password: ""
+    auth: false
+    start-tls-enable: false
+    ssl-enable: false
 
 server:
   port: 8082

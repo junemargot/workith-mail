@@ -1,0 +1,207 @@
+# Workith Mail - Docker 빌드 및 배포 (수동 실행)
+# 테스트 완료 후 수동으로 실행하는 Docker 빌드 및 배포 워크플로우
+
+name: 'Docker Build & Deploy (Manual)'
+
+on:
+  # 수동 실행만 허용
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: '배포 환경'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+      build_backend:
+        description: 'Backend Docker 이미지 빌드'
+        required: true
+        default: true
+        type: boolean
+      build_frontend:
+        description: 'Frontend Docker 이미지 빌드'
+        required: true
+        default: true
+        type: boolean
+      deploy:
+        description: '빌드 후 자동 배포'
+        required: true
+        default: false
+        type: boolean
+      tag_version:
+        description: '버전 태그 (예: v1.0.0, 비워두면 commit SHA 사용)'
+        required: false
+        type: string
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY_BACKEND: workith-mail-backend
+  ECR_REPOSITORY_FRONTEND: workith-mail-frontend
+  DOCKER_BUILDKIT: 1
+  COMPOSE_DOCKER_CLI_BUILD: 1
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  # 빌드 정보 출력
+  build-info:
+    name: '빌드 정보'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: '빌드 정보 출력'
+        run: |
+          echo "🚀 Docker 빌드 및 배포 시작"
+          echo "📦 환경: ${{ github.event.inputs.environment }}"
+          echo "🔨 Backend 빌드: ${{ github.event.inputs.build_backend }}"
+          echo "🔨 Frontend 빌드: ${{ github.event.inputs.build_frontend }}"
+          echo "🚢 자동 배포: ${{ github.event.inputs.deploy }}"
+          echo "🏷️ 버전 태그: ${{ github.event.inputs.tag_version || github.sha }}"
+          echo "👤 실행자: ${{ github.actor }}"
+          echo "🌿 브랜치: ${{ github.ref_name }}"
+
+  # Docker 이미지 빌드
+  docker-build:
+    name: 'Docker 이미지 빌드'
+    runs-on: ubuntu-latest
+    needs: [build-info]
+    
+    steps:
+      - name: 'Checkout 코드'
+        uses: actions/checkout@v4
+
+      - name: 'Docker Buildx 설정'
+        uses: docker/setup-buildx-action@v3
+
+      - name: 'AWS 자격 증명 설정'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: 'ECR 로그인'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: '이미지 태그 생성'
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag_version || github.sha }}"
+          echo "TAG=$TAG" >> $GITHUB_OUTPUT
+          echo "BACKEND_TAG=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:$TAG" >> $GITHUB_OUTPUT
+          echo "FRONTEND_TAG=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:$TAG" >> $GITHUB_OUTPUT
+
+      - name: 'Backend Docker 이미지 빌드 및 푸시'
+        if: github.event.inputs.build_backend == 'true'
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.BACKEND_TAG }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:latest
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:${{ github.event.inputs.environment }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
+
+      - name: 'Frontend Docker 이미지 빌드 및 푸시'
+        if: github.event.inputs.build_frontend == 'true'
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.FRONTEND_TAG }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:latest
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:${{ github.event.inputs.environment }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            VITE_API_BASE_URL=https://${{ github.event.inputs.environment == 'prod' && 'api.workith.com' || 'dev.workith.com' }}/api/v1
+            VITE_WS_URL=wss://${{ github.event.inputs.environment == 'prod' && 'api.workith.com' || 'dev.workith.com' }}/ws
+
+      - name: '빌드 결과 요약'
+        if: always()
+        run: |
+          echo "### 🐳 Docker 이미지 빌드 완료" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| 항목 | 상태 |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Backend | ${{ github.event.inputs.build_backend == 'true' && '✅ 빌드됨' || '⏭️ 건너뜀' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Frontend | ${{ github.event.inputs.build_frontend == 'true' && '✅ 빌드됨' || '⏭️ 건너뜀' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| 태그 | \`${{ steps.meta.outputs.TAG }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| 환경 | \`${{ github.event.inputs.environment }}\` |" >> $GITHUB_STEP_SUMMARY
+
+  # 배포 (선택사항)
+  deploy:
+    name: '배포'
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    if: github.event.inputs.deploy == 'true' && github.event.inputs.environment == 'dev'
+    
+    steps:
+      - name: 'Checkout 코드'
+        uses: actions/checkout@v4
+
+      - name: 'AWS 자격 증명 설정'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: 'EC2 인스턴스 확인 및 배포'
+        run: |
+          INSTANCE_ID=$(aws ec2 describe-instances \
+            --filters "Name=tag:Name,Values=workith-mail-dev-server" \
+                      "Name=instance-state-name,Values=running,stopped" \
+            --query 'Reservations[0].Instances[0].InstanceId' \
+            --output text)
+          
+          if [ "$INSTANCE_ID" = "None" ]; then
+            echo "ERROR: Dev 서버 인스턴스를 찾을 수 없습니다."
+            exit 1
+          fi
+          
+          # 인스턴스가 stopped 상태면 시작
+          STATE=$(aws ec2 describe-instances \
+            --instance-ids $INSTANCE_ID \
+            --query 'Reservations[0].Instances[0].State.Name' \
+            --output text)
+          
+          if [ "$STATE" = "stopped" ]; then
+            aws ec2 start-instances --instance-ids $INSTANCE_ID
+            aws ec2 wait instance-running --instance-ids $INSTANCE_ID
+          fi
+          
+          # 배포 명령 실행
+          aws ssm send-command \
+            --instance-ids $INSTANCE_ID \
+            --document-name "AWS-RunShellScript" \
+            --parameters 'commands=[
+              "cd /opt/workith-mail",
+              "git pull origin ${{ github.ref_name }}",
+              "docker-compose -f docker-compose.aws-dev.yml pull",
+              "docker-compose -f docker-compose.aws-dev.yml up -d",
+              "docker system prune -f"
+            ]' \
+            --output text
+
+      - name: '배포 완료'
+        run: |
+          echo "### ✅ 배포 완료" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- 🌐 URL: https://dev.workith.com" >> $GITHUB_STEP_SUMMARY
+          echo "- 📋 환경: ${{ github.event.inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- 🏷️ 버전: ${{ github.event.inputs.tag_version || github.sha }}" >> $GITHUB_STEP_SUMMARY

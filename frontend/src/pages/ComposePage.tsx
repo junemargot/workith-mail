@@ -243,8 +243,14 @@ export default function ComposePage() {
     }
   }
 
+  // 임시 저장 기능
   const handleSaveDraft = async () => {
     try {
+      if (!formData.subject.trim()) {
+        toast.error('제목을 입력해야 임시저장할 수 있습니다.')
+        return
+      }
+
       // MinIO에 업로드된 첨부파일 ID들을 전달
       const messageWithAttachments = {
         ...formData,

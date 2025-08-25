@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
+import toast from 'react-hot-toast'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthTranslation } from '../hooks/useTranslation'
 import { useAuthStore } from '../stores/authStore'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import toast from 'react-hot-toast'
+import { useAuthStore } from '../stores/authStore'
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
@@ -50,15 +51,14 @@ export default function AuthCallbackPage() {
         // 대시보드로 리다이렉트 (사용자 정보는 대시보드에서 가져옴)
         console.log('[AuthCallback] Redirecting to dashboard')
         navigate('/dashboard', { replace: true })
-        
+
         // 백그라운드에서 사용자 정보 가져오기 (옵션)
         setTimeout(() => {
           console.log('[AuthCallback] Fetching user info in background')
-          checkAuthStatus().catch(err => {
+          checkAuthStatus().catch((err) => {
             console.error('[AuthCallback] Background auth check failed:', err)
           })
         }, 500)
-
       } catch (error) {
         console.error('[AuthCallback] Error processing callback:', error)
         toast.error(tAuth('processingError'))

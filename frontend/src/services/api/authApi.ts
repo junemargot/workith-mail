@@ -43,26 +43,15 @@ class AuthApiService {
   initiateGoogleLogin(): void {
     // 환경에 따라 적절한 OAuth URL 설정
     const hostname = window.location.hostname
-    const protocol = window.location.protocol
-    
-    console.log('[OAuth Debug] Current hostname:', hostname)
-    console.log('[OAuth Debug] Current protocol:', protocol)
-    
-    let oauthUrl: string
-    
+
     if (hostname === 'localhost') {
       // 로컬 개발 환경 - 백엔드로 직접 연결
-      oauthUrl = 'http://localhost:8082/oauth2/authorization/google'
-      console.log('[OAuth Debug] Using localhost URL:', oauthUrl)
+      window.location.href = 'http://localhost:8082/api/v1/oauth2/authorization/google'
     } else {
       // dev/prod 환경 - Spring Security OAuth2 표준 경로 사용
       // /api/v1 접두사 없이 직접 /oauth2로 연결
-      oauthUrl = `${protocol}//${hostname}/oauth2/authorization/google`
-      console.log('[OAuth Debug] Using production URL:', oauthUrl)
+      window.location.href = `${window.location.protocol}//${hostname}/oauth2/authorization/google`
     }
-    
-    console.log('[OAuth Debug] Redirecting to:', oauthUrl)
-    window.location.href = oauthUrl
   }
 
   /**
