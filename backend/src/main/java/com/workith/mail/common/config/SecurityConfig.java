@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+//import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -24,6 +25,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+//@EnableMethodSecurity // 메서드 보안 활성화 (특정 메서드에 대한 보안 설정 가능)
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -67,6 +69,8 @@ public class SecurityConfig {
                 // 개발 및 테스트용 엔드포인트
                 .requestMatchers("/test/**", "/api/v1/test/**").permitAll() 
                 .requestMatchers("/dev/**", "/api/v1/dev/**").permitAll()   
+                // i18n 테스트 엔드포인트
+                .requestMatchers("/api/v1/i18n-test/**").permitAll()
                 // 웹소켓 엔드포인트
                 .requestMatchers("/ws/**").permitAll()                     
                 // 나머지 모든 엔드포인트는 인증 필요
