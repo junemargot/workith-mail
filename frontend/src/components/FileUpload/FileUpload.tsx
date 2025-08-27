@@ -90,9 +90,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         // api는 직접 AttachmentDto를 반환 - Attachment 타입으로 변환
         const attachment: Attachment = {
           id: response.id,
-          displayName: response.originalName,
+          displayName: response.originalFilename,
           contentType: response.contentType,
-          formattedSize: formatFileSize(response.size),
+          formattedSize: formatFileSize(Number(response.sizeBytes)),
           downloadUrl: `/api/v1/attachments/${response.id}/download`,
           createdAt: response.uploadedAt,
         }
