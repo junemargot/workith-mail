@@ -18,6 +18,7 @@
 - 프론트엔드 언어 설정과 완벽 동기화
 - 실시간 언어 변경 지원
 - 브라우저 언어 자동 감지
+- **프론트엔드 환경변수 설정**: `VITE_DEFAULT_LANGUAGE` 환경변수로 기본 언어 설정 가능
 
 ## 🏗️ 핵심 기술 아키텍처
 
@@ -29,6 +30,12 @@ spring:
     encoding: UTF-8
     fallback-to-system-locale: false
     cache-duration: 3600
+  
+  # 로케일 설정
+  web:
+    locale-resolver: accept-header       # Accept-Language 헤더 기반 로케일 감지
+    locale-change-interceptor:
+      param-name: lang                   # URL 파라미터로 언어 변경 시 사용할 파라미터명 (?lang=ko, ?lang=en)
 
 app:
   i18n:
@@ -47,6 +54,28 @@ public static String getMessage(String code, Object[] args, String defaultMessag
 #### **ApplicationContextProvider.java** - ApplicationContext 정적 접근
 ```java
 public static <T> T getBean(Class<T> type)
+```
+
+#### **LocaleConfig.java** - 언어 감지
+```java
+// Accept-Language 헤더 + URL 파라미터 언어 감지
+@Bean
+public LocaleResolver localeResolver()
+@Bean
+public LocaleChangeInterceptor localeChangeInterceptor()
+```
+
+#### **MessageSourceConfig.java** - 메시지 리소스
+```java
+// 메시지 리소스 파일 로딩 및 캐싱
+@Bean
+public MessageSource messageSource()
+```
+
+#### **GlobalExceptionHandler.java** - 예외 다국어화
+```java
+// 모든 예외 메시지 다국어화
+private String getLocalizedMessage(String messageKey, Object[] args, String defaultMessage, Locale locale)
 ```
 
 ### 3. **ApiResponse 클래스 i18n 지원**
@@ -198,6 +227,7 @@ return ApiResponse.success(I18nUtils.getMessage("controller.attachment.uploadSuc
 - 프론트엔드: i18next + react-i18next
 - 백엔드: Spring Boot i18n
 - 완벽한 메시지 동기화
+- **프론트엔드 환경변수**: `VITE_DEFAULT_LANGUAGE` 환경변수로 기본 언어 설정 가능
 
 ## 📊 성능 및 최적화
 
