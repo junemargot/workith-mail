@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.Mailbox;
 import com.workith.mail.dto.MailboxDto;
 import com.workith.mail.service.MailboxService;
@@ -93,7 +94,7 @@ public class MailboxController {
                     value = """
                             {
                               "success": true,
-                              "message": "성공",
+                              "message": I18nUtils.getMessage("api.success.general"),
                               "data": [
                                 {
                                   "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -140,7 +141,7 @@ public class MailboxController {
                     value = """
                             {
                               "success": false,
-                              "message": "인증이 필요합니다",
+                              "message": I18nUtils.getMessage("controller.auth.unauthorized"),
                               "data": null
                             }
                             """
@@ -151,15 +152,15 @@ public class MailboxController {
     public ResponseEntity<com.workith.mail.common.dto.ApiResponse<List<MailboxDto.Response>>> getUserMailboxes(
             @Parameter(hidden = true) @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
-        log.info("MailboxController.getUserMailboxes called with principal: {}", principal);
+        log.info(I18nUtils.getMessage("log.mailbox.getUserMailboxes", new Object[]{principal}, null));
         
         if (principal == null) {
-            log.warn("Principal is null in getUserMailboxes");
+            log.warn(I18nUtils.getMessage("log.mailbox.principalNull"));
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("인증이 필요합니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
-        log.info("Getting mailboxes for user: {}", principal.getId());
+        log.info(I18nUtils.getMessage("log.mailbox.gettingMailboxes", new Object[]{principal.getId()}, null));
         List<MailboxDto.Response> mailboxes = mailboxService.getUserMailboxes(principal.getId());
         return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(mailboxes));
     }
@@ -172,7 +173,7 @@ public class MailboxController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("인증이 필요합니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         Mailbox mailbox = mailboxService.findById(mailboxId)
@@ -186,7 +187,7 @@ public class MailboxController {
         // 권한 확인 - 자신의 메일함인지 체크
         if (!mailbox.getUser().getId().equals(principal.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("접근 권한이 없습니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.mailbox.noPermission")));
         }
 
         MailboxDto.Response mailboxDto = mailboxService.toDto(mailbox, true);
@@ -201,7 +202,7 @@ public class MailboxController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("인증이 필요합니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         try {
@@ -209,7 +210,7 @@ public class MailboxController {
             MailboxDto.Response mailboxDto = mailboxService.toDto(mailbox);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(com.workith.mail.common.dto.ApiResponse.success("메일함이 생성되었습니다", mailboxDto));
+                    .body(com.workith.mail.common.dto.ApiResponse.success(I18nUtils.getMessage("controller.mailbox.created"), mailboxDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(com.workith.mail.common.dto.ApiResponse.error(e.getMessage()));
@@ -225,7 +226,7 @@ public class MailboxController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("인증이 필요합니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         // 메일함 존재 및 권한 확인
@@ -234,19 +235,19 @@ public class MailboxController {
 
         if (mailbox == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("메일함을 찾을 수 없습니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.mailbox.notFound")));
         }
 
         if (!mailbox.getUser().getId().equals(principal.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("접근 권한이 없습니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.mailbox.noPermission")));
         }
 
         try {
             Mailbox updatedMailbox = mailboxService.updateMailbox(mailboxId, request);
             MailboxDto.Response mailboxDto = mailboxService.toDto(updatedMailbox);
             
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success("메일함이 수정되었습니다", mailboxDto));
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(I18nUtils.getMessage("controller.mailbox.updated"), mailboxDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(com.workith.mail.common.dto.ApiResponse.error(e.getMessage()));
@@ -261,7 +262,7 @@ public class MailboxController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("인증이 필요합니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         // 메일함 존재 및 권한 확인
@@ -270,17 +271,17 @@ public class MailboxController {
 
         if (mailbox == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("메일함을 찾을 수 없습니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.mailbox.notFound")));
         }
 
         if (!mailbox.getUser().getId().equals(principal.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("접근 권한이 없습니다"));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.mailbox.noPermission")));
         }
 
         try {
             mailboxService.deleteMailbox(mailboxId);
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success("메일함이 삭제되었습니다"));
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(I18nUtils.getMessage("controller.mailbox.deleted")));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(com.workith.mail.common.dto.ApiResponse.error(e.getMessage()));

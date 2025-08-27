@@ -1,5 +1,6 @@
 package com.workith.mail.common.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
@@ -8,6 +9,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -20,6 +23,12 @@ import java.util.Locale;
 @Configuration
 public class LocaleConfig implements WebMvcConfigurer {
     
+    @Value("${app.i18n.default-locale}")
+    private String defaultLocale;
+    
+    @Value("${app.i18n.supported-locales}")
+    private String supportedLocales;
+    
     /**
      * LocaleResolver 설정
      * Accept-Language 헤더를 기반으로 언어를 감지합니다.
@@ -27,7 +36,10 @@ public class LocaleConfig implements WebMvcConfigurer {
     @Bean
     public LocaleResolver localeResolver() {
         AcceptHeaderLocaleResolver resolver = new AcceptHeaderLocaleResolver();
-        resolver.setDefaultLocale(Locale.KOREA);  // 기본 언어를 한국어로 설정
+        Locale defaultLocaleObj = parseLocale(defaultLocale);
+        resolver.setDefaultLocale(defaultLocaleObj);
+        List<Locale> supportedLocaleList = parseSupportedLocales(supportedLocales);
+        resolver.setSupportedLocales(supportedLocaleList);
         return resolver;
     }
     
@@ -50,5 +62,35 @@ public class LocaleConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
+    }
+    
+    /**
+     * 문자열을 Locale 객체로 변환
+     */
+    private Locale parseLocale(String localeString) {
+        if (localeString == null || localeString.trim().isEmpty()) {
+            return new Locale(defaultLocale); // application.yml의 설정값 사용
+        }
+        
+        String[] parts = localeString.split("_");
+        if (parts.length >= 2) {
+            return new Locale(parts[0], parts[1]);
+        } else {
+            return new Locale(parts[0]);
+        }
+    }
+    
+    /**
+     * 쉼표로 구분된 로케일 문자열을 Locale 리스트로 변환
+     */
+    private List<Locale> parseSupportedLocales(String localesString) {
+        if (localesString == null || localesString.trim().isEmpty()) {
+            return Arrays.asList(new Locale("en"), new Locale("ko")); // 지원하는 로케일은 고정
+        }
+        
+        return Arrays.stream(localesString.split(","))
+                .map(String::trim)
+                .map(this::parseLocale)
+                .toList();
     }
 }

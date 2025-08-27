@@ -26,13 +26,13 @@ public class EmailProperties {
     /**
      * 이메일 서비스 제공자 (ses, smtp)
      */
-    @NotBlank(message = "이메일 서비스 제공자는 필수입니다")
+    @NotBlank(message = "{email.properties.providerRequired}")
     private String provider = "smtp";
 
     /**
      * 기본 발신자 이메일
      */
-    @Email(message = "올바른 이메일 형식이 아닙니다")
+    @Email(message = "{email.validation.invalidEmailFormat}")
     private String defaultFromEmail = "noreply@workith.com";
 
     /**
@@ -84,7 +84,7 @@ public class EmailProperties {
         /**
          * AWS 리전
          */
-        @NotBlank(message = "AWS 리전은 필수입니다")
+        @NotBlank(message = "{email.properties.regionRequired}")
         private String region = "ap-northeast-2";
 
         /**
@@ -105,7 +105,7 @@ public class EmailProperties {
         /**
          * 발신자 이메일 (SES에서 검증된 이메일)
          */
-        @Email(message = "올바른 이메일 형식이 아닙니다")
+        @Email(message = "{email.validation.invalidEmailFormat}")
         private String fromEmail;
 
         /**
@@ -121,25 +121,25 @@ public class EmailProperties {
         /**
          * 최대 재시도 횟수
          */
-        @Min(value = 0, message = "재시도 횟수는 0 이상이어야 합니다")
+        @Min(value = 0, message = "{email.properties.retryCountMin}")
         private int maxRetries = 3;
 
         /**
          * 요청 타임아웃 (초)
          */
-        @Min(value = 1, message = "타임아웃은 1초 이상이어야 합니다")
+        @Min(value = 1, message = "{email.properties.timeoutMin}")
         private int requestTimeout = 30;
 
         /**
          * 연결 타임아웃 (초)
          */
-        @Min(value = 1, message = "연결 타임아웃은 1초 이상이어야 합니다")
+        @Min(value = 1, message = "{email.properties.connectionTimeoutMin}")
         private int connectionTimeout = 10;
 
         /**
          * 소켓 타임아웃 (초)
          */
-        @Min(value = 1, message = "소켓 타임아웃은 1초 이상이어야 합니다")
+        @Min(value = 1, message = "{email.properties.socketTimeoutMin}")
         private int socketTimeout = 30;
 
         /**
@@ -162,13 +162,13 @@ public class EmailProperties {
         /**
          * SMTP 서버 호스트
          */
-        @NotBlank(message = "SMTP 호스트는 필수입니다")
+        @NotBlank(message = "{email.properties.smtpHostRequired}")
         private String host = "localhost";
 
         /**
          * SMTP 서버 포트
          */
-        @Min(value = 1, message = "포트는 1 이상이어야 합니다")
+        @Min(value = 1, message = "{email.properties.portMin}")
         private int port = 1025;
 
         /**
@@ -214,25 +214,25 @@ public class EmailProperties {
         /**
          * 연결 타임아웃 (밀리초)
          */
-        @Min(value = 1000, message = "연결 타임아웃은 1000ms 이상이어야 합니다")
+        @Min(value = 1000, message = "{email.properties.connectionTimeoutMsMin}")
         private int connectionTimeout = 10000;
 
         /**
          * 읽기 타임아웃 (밀리초)
          */
-        @Min(value = 1000, message = "읽기 타임아웃은 1000ms 이상이어야 합니다")
+        @Min(value = 1000, message = "{email.properties.readTimeoutMsMin}")
         private int timeout = 10000;
 
         /**
          * 쓰기 타임아웃 (밀리초)
          */
-        @Min(value = 1000, message = "쓰기 타임아웃은 1000ms 이상이어야 합니다")
+        @Min(value = 1000, message = "{email.properties.writeTimeoutMsMin}")
         private int writeTimeout = 10000;
 
         /**
          * 발신자 이메일
          */
-        @Email(message = "올바른 이메일 형식이 아닙니다")
+        @Email(message = "{email.validation.invalidEmailFormat}")
         private String fromEmail;
 
         /**
@@ -255,25 +255,25 @@ public class EmailProperties {
         /**
          * 최대 재시도 횟수
          */
-        @Min(value = 0, message = "최대 재시도 횟수는 0 이상이어야 합니다")
+        @Min(value = 0, message = "{email.properties.maxRetryAttemptsMin}")
         private int maxAttempts = 3;
 
         /**
          * 재시도 간격 (밀리초)
          */
-        @Min(value = 100, message = "재시도 간격은 100ms 이상이어야 합니다")
+        @Min(value = 100, message = "{email.properties.retryDelayMsMin}")
         private long delay = 1000;
 
         /**
          * 지수 백오프 배율
          */
-        @Min(value = 1, message = "백오프 배율은 1 이상이어야 합니다")
+        @Min(value = 1, message = "{email.properties.backoffMultiplierMin}")
         private double multiplier = 2.0;
 
         /**
          * 최대 재시도 간격 (밀리초)
          */
-        @Min(value = 1000, message = "최대 재시도 간격은 1000ms 이상이어야 합니다")
+        @Min(value = 1000, message = "{email.properties.maxRetryDelayMsMin}")
         private long maxDelay = 30000;
 
         /**
@@ -319,7 +319,7 @@ public class EmailProperties {
         /**
          * 템플릿 캐시 TTL (초)
          */
-        @Min(value = 60, message = "캐시 TTL은 60초 이상이어야 합니다")
+        @Min(value = 60, message = "{email.properties.cacheTtlMin}")
         private long cacheTtl = 3600;
     }
 
@@ -347,7 +347,7 @@ public class EmailProperties {
         /**
          * 느린 이메일 발송 임계값 (밀리초)
          */
-        @Min(value = 100, message = "느린 이메일 임계값은 100ms 이상이어야 합니다")
+        @Min(value = 100, message = "{email.properties.slowEmailThresholdMsMin}")
         private long slowEmailThreshold = 5000;
 
         /**
@@ -358,7 +358,7 @@ public class EmailProperties {
         /**
          * 에러 알림 받을 이메일
          */
-        @Email(message = "올바른 이메일 형식이 아닙니다")
+        @Email(message = "{email.validation.invalidEmailFormat}")
         private String errorNotificationEmail;
 
         /**

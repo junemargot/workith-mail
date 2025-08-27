@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthTranslation } from '../hooks/useTranslation'
 import { useAuthStore } from '../stores/authStore'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import { useAuthStore } from '../stores/authStore'
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()

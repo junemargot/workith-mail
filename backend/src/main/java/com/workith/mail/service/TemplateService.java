@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.workith.mail.common.exception.BusinessException;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.MailTemplate;
 import com.workith.mail.domain.entity.TemplateCategory;
 import com.workith.mail.domain.entity.TemplateUsageLog;
@@ -82,7 +83,7 @@ public class TemplateService {
         
         // 카테고리명 중복 체크
         if (categoryRepository.existsByNameAndCreatedBy(request.getName(), userId)) {
-            throw new BusinessException("이미 존재하는 카테고리명입니다.");
+            throw new BusinessException(I18nUtils.getMessage("template.nameExists"));
         }
         
         TemplateCategory category = TemplateCategory.builder()
@@ -103,12 +104,12 @@ public class TemplateService {
     @Transactional
     public TemplateDto.CategoryResponse updateCategory(UUID userId, UUID categoryId, TemplateDto.CategoryRequest request) {
         TemplateCategory category = categoryRepository.findByIdAndCreatedBy(categoryId, userId)
-                .orElseThrow(() -> new BusinessException("카테고리를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.categoryNotFound")));
         
         // 카테고리명 중복 체크 (자신 제외)
         if (!category.getName().equals(request.getName()) && 
             categoryRepository.existsByNameAndCreatedBy(request.getName(), userId)) {
-            throw new BusinessException("이미 존재하는 카테고리명입니다.");
+            throw new BusinessException(I18nUtils.getMessage("template.nameExists"));
         }
         
         category.setName(request.getName());
@@ -125,7 +126,7 @@ public class TemplateService {
     @Transactional
     public void deleteCategory(UUID userId, UUID categoryId) {
         TemplateCategory category = categoryRepository.findByIdAndCreatedBy(categoryId, userId)
-                .orElseThrow(() -> new BusinessException("카테고리를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.categoryNotFound")));
         
         // 카테고리에 속한 템플릿들의 카테고리를 null로 설정
         List<MailTemplate> templates = templateRepository.findByCategoryIdAndCreatedByOrderByCreatedAtDesc(categoryId, userId);
@@ -199,10 +200,10 @@ public class TemplateService {
         MailTemplate template;
         if (user.getOrganizationId() != null) {
             template = templateRepository.findAccessibleTemplate(templateId, userId, user.getOrganizationId())
-                    .orElseThrow(() -> new BusinessException("템플릿을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.notFound")));
         } else {
             template = templateRepository.findByIdAndCreatedBy(templateId, userId)
-                    .orElseThrow(() -> new BusinessException("템플릿을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.notFound")));
         }
         
         return TemplateDto.TemplateResponse.from(template);
@@ -218,7 +219,7 @@ public class TemplateService {
         // 카테고리 유효성 검사
         if (request.getCategoryId() != null) {
             categoryRepository.findByIdAndCreatedBy(request.getCategoryId(), userId)
-                    .orElseThrow(() -> new BusinessException("카테고리를 찾을 수 없습니다."));
+                    .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.categoryNotFound")));
         }
         
         // 템플릿에서 변수 추출
@@ -253,12 +254,12 @@ public class TemplateService {
     @Transactional
     public TemplateDto.TemplateResponse updateTemplate(UUID userId, UUID templateId, TemplateDto.TemplateRequest request) {
         MailTemplate template = templateRepository.findByIdAndCreatedBy(templateId, userId)
-                .orElseThrow(() -> new BusinessException("템플릿을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.notFound")));
         
         // 카테고리 유효성 검사
         if (request.getCategoryId() != null) {
             categoryRepository.findByIdAndCreatedBy(request.getCategoryId(), userId)
-                    .orElseThrow(() -> new BusinessException("카테고리를 찾을 수 없습니다."));
+                    .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.categoryNotFound")));
         }
         
         // 템플릿에서 변수 추출
@@ -289,7 +290,7 @@ public class TemplateService {
     @Transactional
     public void deleteTemplate(UUID userId, UUID templateId) {
         MailTemplate template = templateRepository.findByIdAndCreatedBy(templateId, userId)
-                .orElseThrow(() -> new BusinessException("템플릿을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.notFound")));
         
         templateRepository.delete(template);
     }
@@ -306,10 +307,10 @@ public class TemplateService {
         MailTemplate template;
         if (user.getOrganizationId() != null) {
             template = templateRepository.findAccessibleTemplate(request.getTemplateId(), userId, user.getOrganizationId())
-                    .orElseThrow(() -> new BusinessException("템플릿을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.notFound")));
         } else {
             template = templateRepository.findByIdAndCreatedBy(request.getTemplateId(), userId)
-                    .orElseThrow(() -> new BusinessException("템플릿을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.notFound")));
         }
         
         // 변수 치환
@@ -327,7 +328,7 @@ public class TemplateService {
                     .build();
             usageLogRepository.save(usageLog);
         } catch (JsonProcessingException e) {
-            log.warn("Failed to serialize variables for usage log", e);
+            log.warn(I18nUtils.getMessage("template.serializationFailed"), e);
         }
         
         // 사용 횟수 증가
@@ -371,7 +372,7 @@ public class TemplateService {
             
             return objectMapper.writeValueAsString(variables);
         } catch (JsonProcessingException e) {
-            log.error("Failed to serialize extracted variables", e);
+            log.error(I18nUtils.getMessage("template.extractionFailed"), e);
             return "{}";
         }
     }
@@ -399,6 +400,6 @@ public class TemplateService {
      */
     private User getUserOrThrow(UUID userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("template.userNotFound")));
     }
 }

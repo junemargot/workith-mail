@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.Mailbox;
 import com.workith.mail.domain.entity.User;
 import com.workith.mail.domain.enums.MailboxType;
@@ -91,22 +92,22 @@ public class MailboxService {
     public Mailbox createMailbox(UUID userId, MailboxDto.Request request) {
         // 사용자 존재 확인
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("mailbox.userNotFound", new Object[]{userId}, null)));
 
         // 같은 이름의 메일함이 이미 있는지 확인
         if (mailboxRepository.existsByUserIdAndName(userId, request.getName())) {
-            throw new IllegalArgumentException("이미 존재하는 메일함 이름입니다: " + request.getName());
+            throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.nameExists", new Object[]{request.getName()}, null));
         }
 
         // 부모 메일함 존재 확인 (부모 ID가 제공된 경우)
         Mailbox parent = null;
         if (request.getParentId() != null) {
             parent = mailboxRepository.findById(request.getParentId())
-                    .orElseThrow(() -> new IllegalArgumentException("부모 메일함을 찾을 수 없습니다: " + request.getParentId()));
+                    .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("mailbox.parentNotFound", new Object[]{request.getParentId()}, null)));
             
             // 부모 메일함이 같은 사용자의 것인지 확인
             if (!parent.getUser().getId().equals(userId)) {
-                throw new IllegalArgumentException("다른 사용자의 메일함을 부모로 설정할 수 없습니다");
+                throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.otherUserParent"));
             }
         }
 
@@ -129,17 +130,17 @@ public class MailboxService {
     @Transactional
     public Mailbox updateMailbox(UUID mailboxId, MailboxDto.UpdateRequest request) {
         Mailbox mailbox = mailboxRepository.findById(mailboxId)
-                .orElseThrow(() -> new IllegalArgumentException("메일함을 찾을 수 없습니다: " + mailboxId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("mailbox.notFound", new Object[]{mailboxId}, null)));
 
         // 시스템 메일함(INBOX, SENT, TRASH 등)은 이름 변경 불가
         if (!mailbox.getType().equals(MailboxType.CUSTOM) && request.getName() != null) {
-            throw new IllegalArgumentException("시스템 메일함의 이름은 변경할 수 없습니다");
+            throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.systemNameChange"));
         }
 
         // 이름 변경 시 중복 확인
         if (request.getName() != null && !request.getName().equals(mailbox.getName())) {
             if (mailboxRepository.existsByUserIdAndName(mailbox.getUser().getId(), request.getName())) {
-                throw new IllegalArgumentException("이미 존재하는 메일함 이름입니다: " + request.getName());
+                throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.nameExists", new Object[]{request.getName()}, null));
             }
         }
 
@@ -147,16 +148,16 @@ public class MailboxService {
         UUID currentParentId = mailbox.getParent() != null ? mailbox.getParent().getId() : null;
         if (request.getParentId() != null && !request.getParentId().equals(currentParentId)) {
             Mailbox newParent = mailboxRepository.findById(request.getParentId())
-                    .orElseThrow(() -> new IllegalArgumentException("부모 메일함을 찾을 수 없습니다: " + request.getParentId()));
+                    .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("mailbox.parentNotFound", new Object[]{request.getParentId()}, null)));
             
             // 부모 메일함이 같은 사용자의 것인지 확인
             if (!newParent.getUser().getId().equals(mailbox.getUser().getId())) {
-                throw new IllegalArgumentException("다른 사용자의 메일함을 부모로 설정할 수 없습니다");
+                throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.otherUserParent"));
             }
 
             // 순환 참조 방지
             if (isCircularReference(mailbox.getId(), request.getParentId())) {
-                throw new IllegalArgumentException("순환 참조가 발생합니다");
+                throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.circularReference"));
             }
 
             mailbox.setParent(newParent);
@@ -179,16 +180,16 @@ public class MailboxService {
     @Transactional
     public void deleteMailbox(UUID mailboxId) {
         Mailbox mailbox = mailboxRepository.findById(mailboxId)
-                .orElseThrow(() -> new IllegalArgumentException("메일함을 찾을 수 없습니다: " + mailboxId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("mailbox.notFound", new Object[]{mailboxId}, null)));
 
         // 시스템 메일함은 삭제 불가
         if (!mailbox.getType().equals(MailboxType.CUSTOM)) {
-            throw new IllegalArgumentException("시스템 메일함은 삭제할 수 없습니다");
+            throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.systemDelete"));
         }
 
         // 메시지가 있는 메일함은 삭제 불가
         if (mailbox.getTotalCount() > 0) {
-            throw new IllegalArgumentException("메시지가 있는 메일함은 삭제할 수 없습니다");
+            throw new IllegalArgumentException(I18nUtils.getMessage("mailbox.hasMessages"));
         }
 
         mailboxRepository.delete(mailbox);
@@ -222,7 +223,7 @@ public class MailboxService {
         if (findUserMailboxByType(user.getId(), MailboxType.INBOX).isEmpty()) {
             Mailbox inbox = Mailbox.builder()
                     .user(user)
-                    .name("받은메일함")
+                    .name(I18nUtils.getMessage("mailbox.inbox"))
                     .type(MailboxType.INBOX)
                     .sortOrder(1)
                     .totalCount(0)
@@ -235,7 +236,7 @@ public class MailboxService {
         if (findUserMailboxByType(user.getId(), MailboxType.SENT).isEmpty()) {
             Mailbox sent = Mailbox.builder()
                     .user(user)
-                    .name("보낸메일함")
+                    .name(I18nUtils.getMessage("mailbox.sent"))
                     .type(MailboxType.SENT)
                     .sortOrder(2)
                     .totalCount(0)
@@ -248,7 +249,7 @@ public class MailboxService {
         if (findUserMailboxByType(user.getId(), MailboxType.DRAFTS).isEmpty()) {
             Mailbox drafts = Mailbox.builder()
                     .user(user)
-                    .name("임시보관함")
+                    .name(I18nUtils.getMessage("mailbox.drafts"))
                     .type(MailboxType.DRAFTS)
                     .sortOrder(3)
                     .totalCount(0)
@@ -261,7 +262,7 @@ public class MailboxService {
         if (findUserMailboxByType(user.getId(), MailboxType.TRASH).isEmpty()) {
             Mailbox trash = Mailbox.builder()
                     .user(user)
-                    .name("휴지통")
+                    .name(I18nUtils.getMessage("mailbox.trash"))
                     .type(MailboxType.TRASH)
                     .sortOrder(4)
                     .totalCount(0)
@@ -272,8 +273,8 @@ public class MailboxService {
 
         if (!mailboxesToCreate.isEmpty()) {
             mailboxRepository.saveAll(mailboxesToCreate);
-            log.info("Created {} missing default mailboxes for user: {}", 
-                    mailboxesToCreate.size(), user.getEmail());
+            log.info(I18nUtils.getMessage("mailbox.defaultMailboxesCreated", 
+                    new Object[]{mailboxesToCreate.size(), user.getEmail()}, null));
         }
     }
 

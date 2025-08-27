@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.User;
 import com.workith.mail.dto.AttachmentDto;
 import com.workith.mail.exception.FileUploadException;
@@ -131,7 +132,7 @@ public class AttachmentController {
                     value = """
                             {
                               "success": true,
-                              "message": "파일이 성공적으로 업로드되었습니다.",
+                              "message": I18nUtils.getMessage("controller.attachment.uploadSuccess"),
                               "data": {
                                 "id": "550e8400-e29b-41d4-a716-446655440000",
                                 "originalFilename": "presentation.pdf",
@@ -158,7 +159,7 @@ public class AttachmentController {
                     value = """
                             {
                               "success": false,
-                              "message": "파일 크기가 10MB를 초과합니다.",
+                              "message": I18nUtils.getMessage("attachment.fileSizeExceeded"),
                               "data": null
                             }
                             """
@@ -174,7 +175,7 @@ public class AttachmentController {
                     value = """
                             {
                               "success": false,
-                              "message": "파일 업로드 중 내부 오류가 발생했습니다.",
+                              "message": I18nUtils.getMessage("controller.attachment.uploadFailed"),
                               "data": null
                             }
                             """
@@ -202,8 +203,7 @@ public class AttachmentController {
             ) @RequestParam(value = "contentId", required = false) String contentId,
             @Parameter(hidden = true) @AuthenticationPrincipal OAuth2User principal) {
 
-        log.info("파일 업로드 요청 - 파일명: {}, 크기: {}, 메시지 ID: {}", 
-                file.getOriginalFilename(), file.getSize(), messageId);
+        log.info(I18nUtils.getMessage("log.attachment.uploadRequest", new Object[]{file.getOriginalFilename(), file.getSize(), messageId}, null));
 
         try {
             // 1. 인증 확인
@@ -222,19 +222,19 @@ public class AttachmentController {
             // 3. 파일 업로드 처리
             AttachmentDto.UploadResponse response = fileUploadService.uploadFile(file, request);
 
-            log.info("파일 업로드 완료 - ID: {}", response.getId());
+            log.info(I18nUtils.getMessage("log.attachment.uploadComplete", new Object[]{response.getId()}, null));
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(com.workith.mail.common.dto.ApiResponse.success("파일이 성공적으로 업로드되었습니다.", response));
+                    .body(com.workith.mail.common.dto.ApiResponse.success(I18nUtils.getMessage("controller.attachment.uploadSuccess"), response));
 
         } catch (FileUploadException e) {
-            log.warn("파일 업로드 실패 - {}: {}", e.getErrorType(), e.getMessage());
+            log.warn(I18nUtils.getMessage("log.attachment.uploadFailed", new Object[]{e.getErrorType(), e.getMessage()}, null));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(com.workith.mail.common.dto.ApiResponse.error(e.getUserFriendlyMessage()));
 
         } catch (Exception e) {
-            log.error("파일 업로드 중 예상치 못한 오류 발생", e);
+            log.error(I18nUtils.getMessage("log.attachment.uploadError"), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("파일 업로드 중 내부 오류가 발생했습니다."));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.attachment.uploadFailed")));
         }
     }
 
@@ -252,7 +252,7 @@ public class AttachmentController {
             @Parameter(description = "메시지 ID (선택사항)") @RequestParam(value = "messageId", required = false) UUID messageId,
             @AuthenticationPrincipal OAuth2User principal) {
 
-        log.debug("첨부파일 목록 조회 요청 - 메시지 ID: {}", messageId);
+        log.debug(I18nUtils.getMessage("log.attachment.listRequest", new Object[]{messageId}, null));
 
         try {
             // 인증 확인
@@ -261,13 +261,13 @@ public class AttachmentController {
             // 첨부파일 목록 조회
             List<AttachmentDto.Info> attachments = fileUploadService.getAttachments(messageId);
 
-            log.debug("첨부파일 목록 조회 완료 - 개수: {}", attachments.size());
+            log.debug(I18nUtils.getMessage("log.attachment.listComplete", new Object[]{attachments.size()}, null));
             return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(attachments));
 
         } catch (Exception e) {
-            log.error("첨부파일 목록 조회 중 오류 발생", e);
+            log.error(I18nUtils.getMessage("log.attachment.listError"), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("첨부파일 목록 조회 중 오류가 발생했습니다."));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.attachment.listFailed")));
         }
     }
 
@@ -285,7 +285,7 @@ public class AttachmentController {
             @Parameter(description = "첨부파일 ID") @PathVariable UUID attachmentId,
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
-        log.info("파일 다운로드 요청 - 첨부파일 ID: {}", attachmentId);
+        log.info(I18nUtils.getMessage("log.attachment.downloadRequest", new Object[]{attachmentId}, null));
         
         try {
             // 인증 확인
@@ -295,11 +295,11 @@ public class AttachmentController {
             return fileUploadService.downloadFile(attachmentId);
             
         } catch (FileUploadException e) {
-            log.warn("파일 다운로드 실패 - {}: {}", e.getErrorType(), e.getMessage());
+            log.warn(I18nUtils.getMessage("log.attachment.downloadFailed", new Object[]{e.getErrorType(), e.getMessage()}, null));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             
         } catch (Exception e) {
-            log.error("파일 다운로드 중 예상치 못한 오류 발생", e);
+            log.error(I18nUtils.getMessage("log.attachment.downloadError"), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -323,7 +323,7 @@ public class AttachmentController {
             @Parameter(description = "다운로드 파일명") @RequestParam(value = "downloadFilename", required = false) String downloadFilename,
             @AuthenticationPrincipal OAuth2User principal) {
 
-        log.debug("Pre-signed URL 생성 요청 - 첨부파일 ID: {}, 만료시간: {}초", attachmentId, expirySeconds);
+        log.debug(I18nUtils.getMessage("log.attachment.presignedUrlRequest", new Object[]{attachmentId, expirySeconds}, null));
 
         try {
             // 인증 확인
@@ -339,18 +339,18 @@ public class AttachmentController {
             // Pre-signed URL 생성
             AttachmentDto.PreSignedUrlResponse response = fileUploadService.generatePreSignedUrl(request);
 
-            log.debug("Pre-signed URL 생성 완료 - 만료시간: {}", response.getExpiryTime());
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success("임시 다운로드 URL이 생성되었습니다.", response));
+            log.debug(I18nUtils.getMessage("log.attachment.presignedUrlComplete", new Object[]{response.getExpiryTime()}, null));
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(I18nUtils.getMessage("controller.attachment.presignedUrlCreated"), response));
 
         } catch (FileUploadException e) {
-            log.warn("Pre-signed URL 생성 실패 - {}: {}", e.getErrorType(), e.getMessage());
+            log.warn(I18nUtils.getMessage("log.attachment.presignedUrlFailed", new Object[]{e.getErrorType(), e.getMessage()}, null));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(com.workith.mail.common.dto.ApiResponse.error(e.getUserFriendlyMessage()));
 
         } catch (Exception e) {
-            log.error("Pre-signed URL 생성 중 예상치 못한 오류 발생", e);
+            log.error(I18nUtils.getMessage("log.attachment.presignedUrlError"), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("임시 다운로드 URL 생성 중 오류가 발생했습니다."));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.attachment.presignedUrlFailed")));
         }
     }
 
@@ -370,7 +370,7 @@ public class AttachmentController {
             @Parameter(description = "강제 삭제 여부") @RequestParam(value = "forceDelete", defaultValue = "false") Boolean forceDelete,
             @AuthenticationPrincipal OAuth2User principal) {
 
-        log.info("첨부파일 삭제 요청 - ID: {}, 강제삭제: {}", attachmentId, forceDelete);
+        log.info(I18nUtils.getMessage("log.attachment.deleteRequest", new Object[]{attachmentId, forceDelete}, null));
 
         try {
             // 인증 확인
@@ -385,18 +385,18 @@ public class AttachmentController {
             // 파일 삭제 처리
             fileUploadService.deleteFile(request);
 
-            log.info("첨부파일 삭제 완료 - ID: {}", attachmentId);
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success("첨부파일이 성공적으로 삭제되었습니다."));
+            log.info(I18nUtils.getMessage("log.attachment.deleteComplete", new Object[]{attachmentId}, null));
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(I18nUtils.getMessage("controller.attachment.deleteSuccess")));
 
         } catch (FileUploadException e) {
-            log.warn("첨부파일 삭제 실패 - {}: {}", e.getErrorType(), e.getMessage());
+            log.warn(I18nUtils.getMessage("log.attachment.deleteFailed", new Object[]{e.getErrorType(), e.getMessage()}, null));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(com.workith.mail.common.dto.ApiResponse.error(e.getUserFriendlyMessage()));
 
         } catch (Exception e) {
-            log.error("첨부파일 삭제 중 예상치 못한 오류 발생", e);
+            log.error(I18nUtils.getMessage("log.attachment.deleteError"), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("첨부파일 삭제 중 오류가 발생했습니다."));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.attachment.deleteFailed")));
         }
     }
 
@@ -412,7 +412,7 @@ public class AttachmentController {
     public ResponseEntity<com.workith.mail.common.dto.ApiResponse<AttachmentDto.StorageUsage>> getStorageUsage(
             @AuthenticationPrincipal OAuth2User principal) {
 
-        log.debug("저장소 사용량 조회 요청");
+        log.debug(I18nUtils.getMessage("log.attachment.storageUsageRequest"));
 
         try {
             // 인증 확인
@@ -421,14 +421,13 @@ public class AttachmentController {
             // 저장소 사용량 조회
             AttachmentDto.StorageUsage usage = fileUploadService.getUserStorageUsage(user.getId());
 
-            log.debug("저장소 사용량 조회 완료 - 총 파일: {}, 총 크기: {}", 
-                    usage.getTotalFiles(), usage.getFormattedTotalSize());
+            log.debug(I18nUtils.getMessage("log.attachment.storageUsageComplete", new Object[]{usage.getTotalFiles(), usage.getFormattedTotalSize()}, null));
             return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(usage));
 
         } catch (Exception e) {
-            log.error("저장소 사용량 조회 중 오류 발생", e);
+            log.error(I18nUtils.getMessage("log.attachment.storageUsageError"), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(com.workith.mail.common.dto.ApiResponse.error("저장소 사용량 조회 중 오류가 발생했습니다."));
+                    .body(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.attachment.storageUsageFailed")));
         }
     }
 
@@ -444,29 +443,29 @@ public class AttachmentController {
      */
     private User getCurrentUser(OAuth2UserPrincipal principal) {
         if (principal == null) {
-            throw new RuntimeException("인증이 필요합니다.");
+            throw new RuntimeException(I18nUtils.getMessage("controller.auth.unauthorized"));
         }
 
         UUID userId = principal.getId();
         if (userId == null) {
-            throw new RuntimeException("사용자 ID를 찾을 수 없습니다.");
+            throw new RuntimeException(I18nUtils.getMessage("controller.auth.userNotFound"));
         }
 
         return userService.findById(userId)
-                .orElseThrow(() -> new RuntimeException("사용자 정보를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new RuntimeException(I18nUtils.getMessage("controller.auth.userNotFound", new Object[]{userId}, null)));
     }
     
     private User getCurrentUser(OAuth2User principal) {
         if (principal == null) {
-            throw new RuntimeException("인증이 필요합니다.");
+            throw new RuntimeException(I18nUtils.getMessage("controller.auth.unauthorized"));
         }
 
         String email = principal.getAttribute("email");
         if (email == null) {
-            throw new RuntimeException("사용자 이메일 정보를 찾을 수 없습니다.");
+            throw new RuntimeException(I18nUtils.getMessage("controller.auth.userNotFound"));
         }
 
         return userService.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("사용자 정보를 찾을 수 없습니다: " + email));
+                .orElseThrow(() -> new RuntimeException(I18nUtils.getMessage("controller.auth.userNotFound", new Object[]{email}, null)));
     }
 }

@@ -1,6 +1,7 @@
 package com.workith.mail.service;
 
 import com.workith.mail.common.exception.BusinessException;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.*;
 import com.workith.mail.domain.enums.FilterActionType;
 import com.workith.mail.domain.enums.FilterConditionType;
@@ -44,7 +45,7 @@ public class FilterService {
      * 사용자의 모든 필터 조회
      */
     public List<FilterDto.SummaryResponse> getUserFilters(UUID userId) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         List<MailFilter> filters = mailFilterRepository.findByUserOrderByPriorityAscCreatedAtAsc(user);
         
         return filters.stream()
@@ -56,7 +57,7 @@ public class FilterService {
      * 필터 상세 조회
      */
     public FilterDto.Response getFilter(UUID userId, UUID filterId) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         MailFilter filter = findFilterByIdAndUser(filterId, user);
         
         return convertToResponse(filter);
@@ -67,7 +68,7 @@ public class FilterService {
      */
     @Transactional
     public FilterDto.Response createFilter(UUID userId, FilterDto.CreateRequest request) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         
         // 우선순위 설정
         Integer priority = request.getPriority();
@@ -115,7 +116,7 @@ public class FilterService {
             filter.addAction(action);
         }
         
-        log.info("필터 생성됨: 사용자={}, 필터명={}, ID={}", userId, request.getName(), filter.getId());
+        log.info(I18nUtils.getMessage("filter.created", new Object[]{userId, request.getName(), filter.getId()}, null));
         
         return convertToResponse(filter);
     }
@@ -125,7 +126,7 @@ public class FilterService {
      */
     @Transactional
     public FilterDto.Response updateFilter(UUID userId, UUID filterId, FilterDto.UpdateRequest request) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         MailFilter filter = findFilterByIdAndUser(filterId, user);
         
         // 기본 정보 업데이트
@@ -174,7 +175,7 @@ public class FilterService {
             }
         }
         
-        log.info("필터 수정됨: 사용자={}, 필터명={}, ID={}", userId, request.getName(), filterId);
+        log.info(I18nUtils.getMessage("filter.updated", new Object[]{userId, request.getName(), filterId}, null));
         
         return convertToResponse(filter);
     }
@@ -184,12 +185,12 @@ public class FilterService {
      */
     @Transactional
     public void deleteFilter(UUID userId, UUID filterId) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         MailFilter filter = findFilterByIdAndUser(filterId, user);
         
         mailFilterRepository.delete(filter);
         
-        log.info("필터 삭제됨: 사용자={}, 필터 ID={}", userId, filterId);
+        log.info(I18nUtils.getMessage("filter.deleted", new Object[]{userId, filterId}, null));
     }
 
     /**
@@ -197,7 +198,7 @@ public class FilterService {
      */
     @Transactional
     public void updateFilterPriority(UUID userId, List<FilterDto.PriorityUpdateRequest> requests) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         
         for (FilterDto.PriorityUpdateRequest request : requests) {
             MailFilter filter = findFilterByIdAndUser(request.getFilterId(), user);
@@ -205,7 +206,7 @@ public class FilterService {
             mailFilterRepository.save(filter);
         }
         
-        log.info("필터 우선순위 업데이트됨: 사용자={}, 변경 수={}", userId, requests.size());
+        log.info(I18nUtils.getMessage("filter.priorityUpdateComplete", new Object[]{userId, requests.size()}, null));
     }
 
     /**
@@ -213,7 +214,7 @@ public class FilterService {
      */
     @Transactional
     public void updateFiltersStatus(UUID userId, FilterDto.BulkStatusUpdateRequest request) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         
         List<MailFilter> filters = mailFilterRepository.findAllById(request.getFilterIds());
         
@@ -230,8 +231,8 @@ public class FilterService {
         
         mailFilterRepository.saveAll(filters);
         
-        log.info("필터 상태 일괄 업데이트됨: 사용자={}, 변경 수={}, 활성화={}", 
-                userId, filters.size(), request.getIsActive());
+        log.info(I18nUtils.getMessage("filter.statusUpdateComplete", 
+                new Object[]{userId, filters.size(), request.getIsActive()}, null));
     }
 
     /**
@@ -240,7 +241,7 @@ public class FilterService {
     @Transactional
     public List<String> applyFiltersToMessage(UUID messageId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다: " + messageId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("filter.messageNotFound", new Object[]{messageId}, null)));
         
         User user = message.getUser();
         List<MailFilter> activeFilters = mailFilterRepository
@@ -266,8 +267,8 @@ public class FilterService {
                 
                 filterExecutionLogRepository.save(executionLog);
                 
-                log.debug("필터 적용됨: 필터={}, 메시지={}, 액션수={}, 실행시간={}ms", 
-                        filter.getName(), messageId, actions.size(), executionTime);
+                log.debug(I18nUtils.getMessage("filter.applied", 
+                        new Object[]{filter.getName(), messageId, actions.size(), executionTime}, null));
             }
         }
         
@@ -278,15 +279,15 @@ public class FilterService {
      * 필터 테스트
      */
     public FilterDto.TestResult testFilter(UUID userId, UUID filterId, FilterDto.TestRequest request) {
-        User user = userService.findById(userId).orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+        User user = userService.findById(userId).orElseThrow(() -> new BusinessException(I18nUtils.getMessage("filter.userNotFound")));
         MailFilter filter = findFilterByIdAndUser(filterId, user);
         
         Message message = messageRepository.findById(request.getMessageId())
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다: " + request.getMessageId()));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("filter.messageNotFound", new Object[]{request.getMessageId()}, null)));
         
         // 메시지 소유자 확인
         if (!message.getUser().getId().equals(userId)) {
-            throw new IllegalArgumentException("다른 사용자의 메시지입니다");
+            throw new IllegalArgumentException(I18nUtils.getMessage("filter.otherUserMessage"));
         }
         
         FilterDto.TestResult result = new FilterDto.TestResult();
@@ -303,10 +304,10 @@ public class FilterService {
                     .map(action -> action.getActionType().name())
                     .collect(Collectors.toList());
             result.setAppliedActions(wouldApplyActions);
-            result.setReason("모든 조건이 일치합니다");
+            result.setReason(I18nUtils.getMessage("filter.conditionMatch"));
         } else {
             result.setAppliedActions(new ArrayList<>());
-            result.setReason("조건이 일치하지 않습니다");
+            result.setReason(I18nUtils.getMessage("filter.conditionMismatch"));
         }
         
         return result;
@@ -421,8 +422,8 @@ public class FilterService {
                 applyAction(action, message);
                 appliedActions.add(action.getActionType().name());
             } catch (Exception e) {
-                log.error("필터 액션 적용 실패: 액션={}, 메시지={}, 오류={}", 
-                        action.getActionType(), message.getId(), e.getMessage());
+                log.error(I18nUtils.getMessage("filter.actionApplyFailed", 
+                        new Object[]{action.getActionType(), message.getId(), e.getMessage()}, null));
             }
         }
         
@@ -448,11 +449,11 @@ public class FilterService {
             case MOVE_TO_FOLDER -> {
                 UUID mailboxId = UUID.fromString(action.getActionValue());
                 Mailbox targetMailbox = mailboxRepository.findById(mailboxId)
-                        .orElseThrow(() -> new IllegalArgumentException("대상 메일함을 찾을 수 없습니다"));
+                        .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("filter.mailboxNotFound")));
                 
                 // 메일함 소유자 확인
                 if (!targetMailbox.getUser().getId().equals(message.getUser().getId())) {
-                    throw new IllegalArgumentException("다른 사용자의 메일함입니다");
+                    throw new IllegalArgumentException(I18nUtils.getMessage("filter.otherUserMailbox"));
                 }
                 
                 message.moveToMailbox(targetMailbox);
@@ -477,7 +478,7 @@ public class FilterService {
     private MailFilter findFilterByIdAndUser(UUID filterId, User user) {
         return mailFilterRepository.findById(filterId)
                 .filter(filter -> filter.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new IllegalArgumentException("필터를 찾을 수 없습니다: " + filterId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("filter.notFound", new Object[]{filterId}, null)));
     }
 
     /**

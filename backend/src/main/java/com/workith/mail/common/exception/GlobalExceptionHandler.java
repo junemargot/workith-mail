@@ -1,9 +1,7 @@
 package com.workith.mail.common.exception;
 
+import com.workith.mail.common.util.I18nUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.MessageSource;
-import org.springframework.context.NoSuchMessageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
@@ -23,15 +21,11 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @Autowired
-    private MessageSource messageSource;
-
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusinessException(BusinessException e) {
         log.error("Business exception occurred: {}", e.getMessage());
         
-        Locale locale = getCurrentLocale();
-        String localizedMessage = getLocalizedMessage("api.error.business", new Object[]{e.getMessage()}, e.getMessage(), locale);
+        String localizedMessage = I18nUtils.getMessage("api.error.business", new Object[]{e.getMessage()}, e.getMessage());
         
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
@@ -48,10 +42,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException e) {
         log.error("Validation exception occurred: {}", e.getMessage());
         
-        Locale locale = getCurrentLocale();
-        Map<String, String> errors = localizeFieldErrors(e.getBindingResult().getFieldErrors(), locale);
+        Map<String, String> errors = localizeFieldErrors(e.getBindingResult().getFieldErrors());
         
-        String localizedMessage = getLocalizedMessage("api.validation.failed", null, "입력값 검증에 실패했습니다.", locale);
+        String localizedMessage = I18nUtils.getMessage("api.validation.failed", "입력값 검증에 실패했습니다.");
 
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
@@ -69,10 +62,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBindException(BindException e) {
         log.error("Bind exception occurred: {}", e.getMessage());
         
-        Locale locale = getCurrentLocale();
-        Map<String, String> errors = localizeFieldErrors(e.getBindingResult().getFieldErrors(), locale);
+        Map<String, String> errors = localizeFieldErrors(e.getBindingResult().getFieldErrors());
         
-        String localizedMessage = getLocalizedMessage("api.error.business", new Object[]{"데이터 바인딩 오류"}, "데이터 바인딩에 실패했습니다.", locale);
+        String localizedMessage = I18nUtils.getMessage("api.error.business", new Object[]{"데이터 바인딩 오류"}, "데이터 바인딩에 실패했습니다.");
 
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
@@ -90,8 +82,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
         log.error("Unexpected exception occurred: ", e);
         
-        Locale locale = getCurrentLocale();
-        String localizedMessage = getLocalizedMessage("api.server.error", null, "서버 내부 오류가 발생했습니다.", locale);
+        String localizedMessage = I18nUtils.getMessage("api.server.error", "서버 내부 오류가 발생했습니다.");
         
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
@@ -105,45 +96,15 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 현재 로케일을 가져옵니다.
-     */
-    private Locale getCurrentLocale() {
-        try {
-            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null && attributes.getRequest() != null) {
-                return attributes.getRequest().getLocale();
-            }
-        } catch (Exception e) {
-            log.warn("Failed to get current locale, using default", e);
-        }
-        return Locale.getDefault();
-    }
-
-    /**
-     * 다국어 메시지를 해결합니다.
-     */
-    private String getLocalizedMessage(String messageKey, Object[] args, String defaultMessage, Locale locale) {
-        try {
-            return messageSource.getMessage(messageKey, args, defaultMessage, locale);
-        } catch (NoSuchMessageException e) {
-            log.warn("Message key not found: {}, using default message", messageKey);
-            return defaultMessage;
-        } catch (Exception e) {
-            log.warn("Failed to resolve message for key: {}, using default message", messageKey, e);
-            return defaultMessage;
-        }
-    }
-
-    /**
      * 필드별 검증 에러 메시지를 다국어화합니다.
      */
-    private Map<String, String> localizeFieldErrors(java.util.List<FieldError> fieldErrors, Locale locale) {
+    private Map<String, String> localizeFieldErrors(java.util.List<FieldError> fieldErrors) {
         Map<String, String> errors = new HashMap<>();
         
         for (FieldError error : fieldErrors) {
             String fieldName = error.getField();
             String messageKey = "api.validation.field." + fieldName;
-            String localizedMessage = getLocalizedMessage(messageKey, null, error.getDefaultMessage(), locale);
+            String localizedMessage = I18nUtils.getMessage(messageKey, error.getDefaultMessage());
             errors.put(fieldName, localizedMessage);
         }
         

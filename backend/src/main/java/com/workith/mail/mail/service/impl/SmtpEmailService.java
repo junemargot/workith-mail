@@ -5,6 +5,7 @@ import com.workith.mail.domain.entity.Message;
 import com.workith.mail.mail.dto.EmailRequest;
 import com.workith.mail.mail.dto.EmailResponse;
 import com.workith.mail.mail.service.EmailService;
+import com.workith.mail.common.util.I18nUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -64,8 +65,8 @@ public class SmtpEmailService implements EmailService {
                           emailRequest.getMessageId() : UUIDv7Generator.generate().toString();
 
         try {
-            log.info("SMTP 이메일 발송 시작 - ID: {}, 수신자: {}, 제목: {}", 
-                    messageId, emailRequest.getToEmails(), emailRequest.getSubject());
+            log.info(I18nUtils.getMessage("log.email.smtp.sendStart", 
+                    new Object[]{messageId, emailRequest.getToEmails(), emailRequest.getSubject()}, null));
 
             // 첨부파일이 있는 경우 MIME 메시지 사용
             if (emailRequest.getAttachments() != null && !emailRequest.getAttachments().isEmpty()) {
@@ -75,7 +76,8 @@ public class SmtpEmailService implements EmailService {
             }
 
         } catch (Exception e) {
-            log.error("SMTP 이메일 발송 실패 - ID: {}, 오류: {}", messageId, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.smtp.sendFailed", 
+                    new Object[]{messageId, e.getMessage()}, null), e);
             
             long processingTime = System.currentTimeMillis() - startTime;
             failureCount.incrementAndGet();
@@ -108,7 +110,8 @@ public class SmtpEmailService implements EmailService {
     @Override
     @Async
     public CompletableFuture<List<EmailResponse>> sendBulkEmails(List<EmailRequest> emailRequests) {
-        log.info("SMTP 대량 이메일 발송 시작 - 수량: {}", emailRequests.size());
+        log.info(I18nUtils.getMessage("log.email.smtp.bulkSendStart", 
+                new Object[]{emailRequests.size()}, null));
 
         List<CompletableFuture<EmailResponse>> futures = emailRequests.stream()
                 .map(this::sendEmail)
@@ -142,7 +145,8 @@ public class SmtpEmailService implements EmailService {
                                                              String templateName, 
                                                              Map<String, Object> templateVariables) {
         try {
-            log.info("SMTP 템플릿 이메일 발송 - 템플릿: {}", templateName);
+            log.info(I18nUtils.getMessage("log.email.smtp.templateSend", 
+                    new Object[]{templateName}, null));
             
             // 실제 구현시 템플릿 엔진 (Thymeleaf, Freemarker 등) 사용
             String processedHtml = processTemplate(templateName, templateVariables, emailRequest.getHtmlBody());
@@ -170,8 +174,8 @@ public class SmtpEmailService implements EmailService {
             return sendEmail(processedRequest);
 
         } catch (Exception e) {
-            log.error("SMTP 템플릿 이메일 발송 실패 - 템플릿: {}, 오류: {}", 
-                     templateName, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.smtp.templateSendFailed", 
+                     new Object[]{templateName, e.getMessage()}, null), e);
             
             return CompletableFuture.completedFuture(
                     EmailResponse.failure(emailRequest.getMessageId(), "SMTP_TEMPLATE_SEND_FAILED", 
@@ -200,11 +204,12 @@ public class SmtpEmailService implements EmailService {
             // SMTP 서버 연결 테스트
             MimeMessage testMessage = mailSender.createMimeMessage();
             // 실제 발송하지 않고 연결만 테스트
-            log.debug("SMTP 서비스 상태 확인 완료");
+            log.debug(I18nUtils.getMessage("log.email.smtp.serviceStatusComplete"));
             return true;
             
         } catch (Exception e) {
-            log.warn("SMTP 서버 연결 확인 실패: {}", e.getMessage());
+            log.warn(I18nUtils.getMessage("log.email.smtp.connectionFailed", 
+                    new Object[]{e.getMessage()}, null));
             return false;
         }
     }
@@ -294,7 +299,8 @@ public class SmtpEmailService implements EmailService {
             successCount.incrementAndGet();
             processingTimes.put(messageId, processingTime);
             
-            log.info("SMTP 단순 이메일 발송 성공 - ID: {}, 처리시간: {}ms", messageId, processingTime);
+            log.info(I18nUtils.getMessage("log.email.smtp.simpleSendSuccess", 
+                    new Object[]{messageId, processingTime}, null));
 
             EmailResponse response = EmailResponse.success(messageId, null, "SMTP");
             response.setProcessingTimeMs(processingTime);
@@ -386,10 +392,10 @@ public class SmtpEmailService implements EmailService {
             successCount.incrementAndGet();
             processingTimes.put(messageId, processingTime);
             
-            log.info("SMTP MIME 이메일 발송 성공 - ID: {}, 첨부파일: {}개, 처리시간: {}ms", 
-                    messageId, 
+            log.info(I18nUtils.getMessage("log.email.smtp.mimeSendSuccess", 
+                    new Object[]{messageId, 
                     emailRequest.getAttachments() != null ? emailRequest.getAttachments().size() : 0, 
-                    processingTime);
+                    processingTime}, null));
 
             EmailResponse response = EmailResponse.success(messageId, null, "SMTP");
             response.setProcessingTimeMs(processingTime);
@@ -431,8 +437,10 @@ public class SmtpEmailService implements EmailService {
             
         } else if (attachment.getUrl() != null) {
             // URL에서 파일 다운로드 (실제 구현시 HTTP 클라이언트 사용)
-            log.warn("첨부파일 URL 다운로드 미구현: {}", attachment.getUrl());
-            throw new MessagingException("첨부파일 URL 다운로드는 아직 지원되지 않습니다: " + attachment.getUrl());
+            log.warn(I18nUtils.getMessage("log.email.smtp.attachmentUrlNotImplemented", 
+                    new Object[]{attachment.getUrl()}, null));
+            throw new MessagingException(I18nUtils.getMessage("log.email.smtp.attachmentUrlNotSupported", 
+                    new Object[]{attachment.getUrl()}, null));
         }
     }
 

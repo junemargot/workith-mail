@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.User;
 import com.workith.mail.domain.enums.UserRole;
 import com.workith.mail.domain.enums.UserStatus;
@@ -76,12 +77,12 @@ public class UserService {
     public User createUser(UserDto.Request request) {
         // 이메일 중복 체크
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + request.getEmail());
+            throw new IllegalArgumentException(I18nUtils.getMessage("user.emailExists", new Object[]{request.getEmail()}, null));
         }
 
         // 사번 중복 체크 (사번이 제공된 경우)
         if (request.getEmployeeId() != null && userRepository.existsByEmployeeId(request.getEmployeeId())) {
-            throw new IllegalArgumentException("이미 존재하는 사번입니다: " + request.getEmployeeId());
+            throw new IllegalArgumentException(I18nUtils.getMessage("user.employeeIdExists", new Object[]{request.getEmployeeId()}, null));
         }
 
         User user = User.builder()
@@ -101,7 +102,7 @@ public class UserService {
         
         // 새 사용자를 위한 기본 메일함 생성
         createDefaultMailboxesForUser(savedUser);
-        log.info("Created default mailboxes for new user: {}", savedUser.getEmail());
+        log.info(I18nUtils.getMessage("user.defaultMailboxesCreated", new Object[]{savedUser.getEmail()}, null));
         
         return savedUser;
     }
@@ -112,18 +113,18 @@ public class UserService {
     @Transactional
     public User updateUser(UUID userId, UserDto.Request request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("user.notFound", new Object[]{userId}, null)));
 
         // 이메일 변경 시 중복 체크
         if (!user.getEmail().equals(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + request.getEmail());
+            throw new IllegalArgumentException(I18nUtils.getMessage("user.emailExists", new Object[]{request.getEmail()}, null));
         }
 
         // 사번 변경 시 중복 체크
         if (request.getEmployeeId() != null && 
             !request.getEmployeeId().equals(user.getEmployeeId()) && 
             userRepository.existsByEmployeeId(request.getEmployeeId())) {
-            throw new IllegalArgumentException("이미 존재하는 사번입니다: " + request.getEmployeeId());
+            throw new IllegalArgumentException(I18nUtils.getMessage("user.employeeIdExists", new Object[]{request.getEmployeeId()}, null));
         }
 
         user.updateProfile(
@@ -155,7 +156,7 @@ public class UserService {
     @Transactional
     public void deactivateUser(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("user.notFound", new Object[]{userId}, null)));
         
         user.deactivate();
         userRepository.save(user);
@@ -167,7 +168,7 @@ public class UserService {
     @Transactional
     public void activateUser(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("user.notFound", new Object[]{userId}, null)));
         
         user.activate();
         userRepository.save(user);
@@ -179,7 +180,7 @@ public class UserService {
     @Transactional
     public void deleteUser(UUID userId) {
         if (!userRepository.existsById(userId)) {
-            throw new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId);
+            throw new IllegalArgumentException(I18nUtils.getMessage("user.notFound", new Object[]{userId}, null));
         }
         userRepository.deleteById(userId);
     }
@@ -222,7 +223,7 @@ public class UserService {
             // 기존 사용자의 기본 메일함이 없는 경우 생성
             ensureDefaultMailboxesExist(savedUser);
             
-            log.info("Updated existing user from OAuth2: {} ({})", name, email);
+            log.info(I18nUtils.getMessage("user.oAuthUpdate", new Object[]{name, email}, null));
             return savedUser;
         } else {
             // 새 사용자 생성
@@ -230,7 +231,7 @@ public class UserService {
                     .employeeId(generateEmployeeId()) // 자동 생성
                     .email(email)
                     .name(name)
-                    .position("사원") // 기본값
+                    .position(I18nUtils.getMessage("user.defaultPosition")) // 기본값
                     .avatarUrl(picture)
                     .profileImageUrl(picture)
                     .status(UserStatus.ACTIVE)
@@ -239,11 +240,11 @@ public class UserService {
                     .build();
             
             User savedUser = userRepository.save(newUser);
-            log.info("Created new user from OAuth2: {} ({})", name, email);
+                            log.info(I18nUtils.getMessage("user.oAuthCreate", new Object[]{name, email}, null));
             
             // 새 사용자를 위한 기본 메일함 생성
             createDefaultMailboxesForUser(savedUser);
-            log.info("Created default mailboxes for new user: {}", email);
+            log.info(I18nUtils.getMessage("user.defaultMailboxesCreated", new Object[]{email}, null));
             
             return savedUser;
         }
@@ -254,13 +255,13 @@ public class UserService {
      */
     @Transactional
     public void createDefaultMailboxesForUser(User user) {
-        log.info("Creating default mailboxes for user: {} ({})", user.getName(), user.getEmail());
+        log.info(I18nUtils.getMessage("user.createDefaultMailboxes", new Object[]{user.getName(), user.getEmail()}, null));
         
         // MailboxService를 통해 기본 메일박스 생성
         if (mailboxService != null) {
             mailboxService.createDefaultMailboxesForUser(user);
         } else {
-            log.warn("MailboxService is not available - default mailboxes not created");
+            log.warn(I18nUtils.getMessage("user.mailboxServiceUnavailable"));
         }
     }
 
@@ -270,10 +271,10 @@ public class UserService {
     @Transactional
     public void ensureDefaultMailboxesExist(User user) {
         if (mailboxService != null) {
-            log.info("Checking default mailboxes for user: {}", user.getEmail());
+            log.info(I18nUtils.getMessage("user.mailboxCheck", new Object[]{user.getEmail()}, null));
             mailboxService.createMissingDefaultMailboxes(user);
         } else {
-            log.warn("MailboxService is not available - cannot check/create mailboxes");
+            log.warn(I18nUtils.getMessage("user.mailboxServiceUnavailableCheck"));
         }
     }
 
