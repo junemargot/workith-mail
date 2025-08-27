@@ -75,7 +75,13 @@ spring:
     basename: messages          # messages.properties 파일들
     encoding: UTF-8            # 인코딩
     fallback-to-system-locale: false  # 시스템 로케일 사용 안함
-    cache-duration: 3600       # 캐시 지속시간 (초) 
+    cache-duration: 3600       # 캐시 지속시간 (초)
+  
+  # 로케일 설정
+  web:
+    locale-resolver: accept-header       # Accept-Language 헤더 기반 로케일 감지
+    locale-change-interceptor:
+      param-name: lang                   # URL 파라미터로 언어 변경 시 사용할 파라미터명 (?lang=ko, ?lang=en) 
 
   servlet:
     multipart:
