@@ -282,6 +282,11 @@ export default function ComposePage() {
     })
   }
 
+  const handleRemoveAttachment = (attachmentId: string) => {
+    setUploadedAttachments(prev => prev.filter(att => att.id !== attachmentId))
+    toast.success('첨부파일이 제거되었습니다.');
+  }
+
   // 파일 업로드 에러 핸들러
   const handleUploadError = (error: string) => {
     console.error('파일 업로드 에러:', error)
@@ -542,6 +547,10 @@ export default function ComposePage() {
                 'application/zip',
                 'application/x-rar-compressed'
               ]}
+              
+              // 새로운 props로 상태 동기화
+              completedAttachments={uploadedAttachments}
+              onRemoveAttachment={handleRemoveAttachment}
             />
           </div>
 
