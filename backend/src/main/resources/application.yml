@@ -93,7 +93,7 @@ spring:
 app:
   # 국제화(i18n) 설정
   i18n:
-    default-locale: null       # 프론트엔드 기본 언어 설정에 따라 백엔드가 자동으로 동기화
+    default-locale: en         # 기본 로케일 (영어) - null 대신 안전한 기본값 사용
     supported-locales: ko,en   # 지원하는 로케일 목록
     fallback-locale: en        # 폴백 로케일 (영어)
   

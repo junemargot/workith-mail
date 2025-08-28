@@ -36,7 +36,12 @@ public class LocaleConfig implements WebMvcConfigurer {
     @Bean
     public LocaleResolver localeResolver() {
         AcceptHeaderLocaleResolver resolver = new AcceptHeaderLocaleResolver();
-        Locale defaultLocaleObj = parseLocale(defaultLocale);
+        
+        // defaultLocale이 null이면 영어를 기본값으로 설정
+        Locale defaultLocaleObj = (defaultLocale != null && !defaultLocale.trim().isEmpty()) 
+            ? parseLocale(defaultLocale) 
+            : Locale.ENGLISH;
+            
         resolver.setDefaultLocale(defaultLocaleObj);
         List<Locale> supportedLocaleList = parseSupportedLocales(supportedLocales);
         resolver.setSupportedLocales(supportedLocaleList);
@@ -69,7 +74,10 @@ public class LocaleConfig implements WebMvcConfigurer {
      */
     private Locale parseLocale(String localeString) {
         if (localeString == null || localeString.trim().isEmpty()) {
-            return new Locale(defaultLocale); // application.yml의 설정값 사용
+            // defaultLocale이 null이거나 비어있으면 영어를 기본값으로 사용
+            return (defaultLocale != null && !defaultLocale.trim().isEmpty()) 
+                ? new Locale(defaultLocale) 
+                : Locale.ENGLISH;
         }
         
         String[] parts = localeString.split("_");
