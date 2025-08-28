@@ -1,0 +1,72 @@
+FROM alpine:3.18
+
+# Postfix SMTP 서버 - AWS SES 릴레이 구성
+LABEL maintainer="Workith Mail Team"
+LABEL description="Postfix Mail Server with AWS SES relay for wrkth.in domain"
+
+# 패키지 설치
+RUN apk add --no-cache \
+    postfix \
+    postfix-pgsql \
+    postfix-pcre \
+    cyrus-sasl \
+    cyrus-sasl-login \
+    mailx \
+    openssl \
+    ca-certificates \
+    tzdata \
+    supervisor \
+    rsyslog \
+    bash
+
+# 타임존 설정
+ENV TZ=Asia/Seoul
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# Postfix 사용자 및 그룹 생성 (이미 존재할 수 있으므로 체크)
+RUN (getent group postfix || addgroup -g 1000 -S postfix) && \
+    (getent passwd postfix || adduser -u 1000 -S postfix -G postfix)
+
+# 디렉토리 생성
+RUN mkdir -p \
+    /var/spool/postfix \
+    /var/mail \
+    /etc/postfix/sasl \
+    /etc/postfix/sql \
+    /var/log/mail \
+    /run/rsyslog
+
+# AWS SES 인증 파일 생성 스크립트
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Supervisor 설정
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+# rsyslog 설정
+RUN echo '$ModLoad imuxsock' > /etc/rsyslog.conf && \
+    echo '$WorkDirectory /var/spool/rsyslog' >> /etc/rsyslog.conf && \
+    echo 'mail.*  /var/log/mail/mail.log' >> /etc/rsyslog.conf && \
+    echo '& stop' >> /etc/rsyslog.conf
+
+# Postfix 기본 설정
+COPY main.cf /etc/postfix/main.cf.template
+COPY master.cf /etc/postfix/master.cf
+
+# SQL 쿼리 파일 (가상 사용자 관리)
+COPY sql/virtual_domains.cf /etc/postfix/sql/
+COPY sql/virtual_mailbox.cf /etc/postfix/sql/
+COPY sql/virtual_alias.cf /etc/postfix/sql/
+
+# 볼륨 설정
+VOLUME ["/var/spool/postfix", "/var/mail", "/etc/postfix/custom"]
+
+# 포트 노출
+EXPOSE 25 587 465
+
+# 헬스체크
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s \
+    CMD postfix status || exit 1
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

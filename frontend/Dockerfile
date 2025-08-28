@@ -21,8 +21,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 
 # 개발 환경용 API 엔드포인트 설정
-ENV VITE_API_BASE_URL=https://dev.workith.com/api/v1
-ENV VITE_WS_URL=wss://dev.workith.com/ws
+ENV VITE_API_BASE_URL=https://dev.wrkth.in/api/v1
+ENV VITE_WS_URL=wss://dev.wrkth.in/ws
 
 # 애플리케이션 빌드
 RUN pnpm run build

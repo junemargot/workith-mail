@@ -94,6 +94,27 @@ public class EmailResponse {
     private java.util.Map<String, Object> metadata;
 
     /**
+     * 편의 메서드: isSuccess() - 성공 여부 반환
+     */
+    public boolean isSuccess() {
+        return success != null && success;
+    }
+
+    /**
+     * 빌더에 timestamp 메서드 추가를 위한 정적 내부 클래스 확장
+     */
+    public static class EmailResponseBuilder {
+        
+        /**
+         * timestamp 메서드 - sentAt 설정을 위한 편의 메서드
+         */
+        public EmailResponseBuilder timestamp(LocalDateTime timestamp) {
+            this.sentAt = timestamp;
+            return this;
+        }
+    }
+
+    /**
      * 정적 팩토리 메서드들
      */
     public static EmailResponse success(String messageId) {
@@ -186,6 +207,26 @@ public class EmailResponse {
         private Long failedSent;
 
         /**
+         * 발송된 메일 수 (sentCount 호환)
+         */
+        private Integer sentCount;
+
+        /**
+         * 실패한 메일 수 (failedCount 호환)
+         */
+        private Integer failedCount;
+
+        /**
+         * 대기 중인 메일 수
+         */
+        private Integer queuedCount;
+
+        /**
+         * 타임스탬프
+         */
+        private LocalDateTime timestamp;
+
+        /**
          * 반송된 메일 수
          */
         private Long bounced;
@@ -271,7 +312,12 @@ public class EmailResponse {
         private Double maxSendRate;
 
         /**
-         * 현재까지 발송한 메일 수 (24시간 기준)
+         * 24시간 최대 발송량 (호환성)
+         */
+        private Double max24HourSend;
+
+        /**
+         * 지난 24시간 발송량 (호환성)
          */
         private Long sentLast24Hours;
 

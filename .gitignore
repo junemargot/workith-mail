@@ -6,10 +6,8 @@
 # 환경 설정 파일
 # ===============================
 .env
-.env.local
-.env.dev
-.env.test
-.env.prod
+.env.*
+!.env.example
 
 mise.toml
 
@@ -82,6 +80,7 @@ docker-compose.override.yaml
 *.backup
 *.old
 *.orig
+/backup/**
 
 # ===============================
 # 임시 파일

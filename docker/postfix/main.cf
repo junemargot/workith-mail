@@ -1,0 +1,75 @@
+# Postfix 로컬 SMTP 서버 설정 (Local Development & Testing)
+smtpd_banner = $myhostname ESMTP Workith Local Mail Server
+biff = no
+append_dot_mydomain = no
+readme_directory = no
+compatibility_level = 3.6
+
+# 네트워크 설정 - 도커 네트워크와 로컬만 허용
+inet_interfaces = all
+inet_protocols = ipv4
+mynetworks = 127.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 10.0.0.0/8
+
+# 호스트 및 도메인 설정 (환경변수로 재정의됨)
+myhostname = mail.wrkth.in
+mydomain = wrkth.in
+myorigin = $mydomain
+mydestination = 
+
+# 릴레이 설정 - 모든 메일을 외부로 릴레이
+relayhost = 
+smtp_use_tls = no
+
+# 로컬 전송 비활성화
+local_transport = error:local delivery disabled
+
+# 가상 전송 설정 (MailHog로 전송)
+default_transport = smtp
+relay_transport = smtp
+
+# SASL 인증 비활성화 (로컬 테스트 환경)
+smtpd_sasl_auth_enable = no
+
+# TLS 비활성화 (로컬 환경)
+smtpd_use_tls = no
+smtpd_tls_security_level = none
+smtp_tls_security_level = none
+
+# 클라이언트 제한 - 내부 네트워크만 허용
+smtpd_client_restrictions = permit_mynetworks, reject
+smtpd_helo_restrictions = permit_mynetworks, reject
+smtpd_sender_restrictions = permit_mynetworks, reject
+smtpd_recipient_restrictions = permit_mynetworks, reject
+smtpd_relay_restrictions = permit_mynetworks, reject
+
+# 메시지 크기 제한 (50MB)
+message_size_limit = 52428800
+mailbox_size_limit = 0
+
+# MailHog 연동을 위한 설정 - SIZE 옵션 비활성화
+# MailHog로 향하는 메일의 EHLO 키워드를 선택적으로 비활성화
+smtp_discard_ehlo_keyword_address_maps = cidr:/etc/postfix/mailhog_discard_ehlo
+
+# 큐 설정 - 빠른 전송
+maximal_queue_lifetime = 1d
+bounce_queue_lifetime = 1d
+maximal_backoff_time = 300s
+minimal_backoff_time = 60s
+queue_run_delay = 60s
+
+# 로그 설정
+maillog_file = /var/log/mail.log
+debug_peer_level = 2
+
+# Milter 비활성화 (단순 릴레이)
+milter_default_action = accept
+
+# 별칭 데이터베이스
+alias_maps = hash:/etc/aliases
+alias_database = hash:/etc/aliases
+
+# 추가 보안 설정 비활성화 (로컬 환경)
+smtpd_helo_required = no
+disable_dns_lookups = yes
+smtp_host_lookup = native
+smtp_dns_support_level = disabled

@@ -67,6 +67,8 @@ public class SecurityConfig {
                 // 개발 및 테스트용 엔드포인트
                 .requestMatchers("/test/**", "/api/v1/test/**").permitAll() 
                 .requestMatchers("/dev/**", "/api/v1/dev/**").permitAll()   
+                // Lambda 이메일 수신 API (API 키로 보호됨)
+                .requestMatchers("/api/v1/messages/receive").permitAll()
                 // 웹소켓 엔드포인트
                 .requestMatchers("/ws/**").permitAll()                     
                 // 나머지 모든 엔드포인트는 인증 필요

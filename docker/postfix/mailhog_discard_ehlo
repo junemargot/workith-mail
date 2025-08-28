@@ -1,0 +1,8 @@
+# MailHog 서버로 향하는 메일에 대해 SIZE 옵션 비활성화
+# IP 주소 범위      비활성화할 EHLO 키워드
+# MailHog 컨테이너 (Docker 네트워크 내부)
+172.20.0.0/16      size
+# localhost (개발 환경)
+127.0.0.1/32       size
+# Docker 브리지 네트워크
+172.16.0.0/12      size

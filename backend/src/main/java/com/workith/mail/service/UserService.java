@@ -193,18 +193,73 @@ public class UserService {
     }
 
     /**
+     * Gmail 이메일을 Workith 도메인으로 변환
+     * 예: joonsung.um@gmail.com -> joonsung.um@workith.com
+     */
+    private String convertToWorkithEmail(String originalEmail) {
+        if (originalEmail == null || !originalEmail.contains("@")) {
+            return originalEmail;
+        }
+        
+        // Gmail 도메인을 wrkth.in으로 변경
+        String[] parts = originalEmail.split("@");
+        String username = parts[0];
+        
+        // Gmail 도메인인 경우에만 변환
+        if (parts.length > 1 && (parts[1].equalsIgnoreCase("gmail.com") || 
+                                 parts[1].equalsIgnoreCase("googlemail.com"))) {
+            return username + "@wrkth.in";
+        }
+        
+        // 이미 wrkth.in 도메인이거나 다른 도메인인 경우 그대로 반환
+        return originalEmail;
+    }
+    
+    /**
      * OAuth2 로그인으로부터 사용자 찾기 또는 생성
      */
     @Transactional
     public User findOrCreateUserFromOAuth(String email, String name, String picture) {
-        Optional<User> existingUser = findByEmail(email);
+        // Gmail 이메일을 wrkth.in 도메인으로 변환
+        String workithEmail = convertToWorkithEmail(email);
+        String originalEmail = email; // 원본 이메일 보관 (로그용)
+        
+        // 먼저 wrkth.in 이메일로 검색
+        Optional<User> existingUser = findByEmail(workithEmail);
+        
+        // wrkth.in으로 찾지 못한 경우, 원본 Gmail로도 검색 (마이그레이션 대응)
+        if (!existingUser.isPresent() && !workithEmail.equals(originalEmail)) {
+            existingUser = findByEmail(originalEmail);
+            
+            // Gmail로 찾은 경우, wrkth.in으로 업데이트
+            if (existingUser.isPresent()) {
+                User user = existingUser.get();
+                log.info("Migrating user email from {} to {}", originalEmail, workithEmail);
+                user.updateProfile(
+                    user.getEmployeeId(),
+                    workithEmail, // wrkth.in 이메일로 변경
+                    name,
+                    user.getDepartmentId(),
+                    user.getPosition(),
+                    user.getPhone(),
+                    picture,
+                    user.getStatus(),
+                    user.getRole()
+                );
+                user.updateLastLoginAt(LocalDateTime.now());
+                User savedUser = userRepository.save(user);
+                ensureDefaultMailboxesExist(savedUser);
+                log.info("Migrated and updated user from OAuth2: {} ({} -> {})", name, originalEmail, workithEmail);
+                return savedUser;
+            }
+        }
         
         if (existingUser.isPresent()) {
             // 기존 사용자 정보 업데이트
             User user = existingUser.get();
             user.updateProfile(
                 user.getEmployeeId(),
-                email,
+                workithEmail,
                 name,
                 user.getDepartmentId(),
                 user.getPosition(),
@@ -222,13 +277,13 @@ public class UserService {
             // 기존 사용자의 기본 메일함이 없는 경우 생성
             ensureDefaultMailboxesExist(savedUser);
             
-            log.info("Updated existing user from OAuth2: {} ({})", name, email);
+            log.info("Updated existing user from OAuth2: {} ({} -> {})", name, originalEmail, workithEmail);
             return savedUser;
         } else {
             // 새 사용자 생성
             User newUser = User.builder()
                     .employeeId(generateEmployeeId()) // 자동 생성
-                    .email(email)
+                    .email(workithEmail) // wrkth.in 도메인 사용
                     .name(name)
                     .position("사원") // 기본값
                     .avatarUrl(picture)
@@ -239,11 +294,11 @@ public class UserService {
                     .build();
             
             User savedUser = userRepository.save(newUser);
-            log.info("Created new user from OAuth2: {} ({})", name, email);
+            log.info("Created new user from OAuth2: {} ({} -> {})", name, originalEmail, workithEmail);
             
             // 새 사용자를 위한 기본 메일함 생성
             createDefaultMailboxesForUser(savedUser);
-            log.info("Created default mailboxes for new user: {}", email);
+            log.info("Created default mailboxes for new user: {}", workithEmail);
             
             return savedUser;
         }
@@ -305,5 +360,21 @@ public class UserService {
                 user.getCreatedAt(),
                 user.getUpdatedAt()
         );
+    }
+
+    /**
+     * 사용자 저장
+     */
+    @Transactional
+    public User save(User user) {
+        log.debug("사용자 저장: {}", user.getEmail());
+        return userRepository.save(user);
+    }
+
+    /**
+     * 활성 사용자 목록 조회
+     */
+    public java.util.List<User> findActiveUsers() {
+        return userRepository.findByStatusOrderByNameAsc(UserStatus.ACTIVE);
     }
 }

@@ -345,7 +345,7 @@ Base URL: `http://localhost:8080/api/v1`
 
 ### Phase 1 MVP
 
-- AWS SES integration for email delivery (포트 25 제한 우회)
+- AWS SES integration for relay host (포트 25 제한 우회)
 - MinIO-based file attachment system
 - Search is basic SQL-based (Elasticsearch in Phase 2)
 - Mobile app not included (Phase 2)
@@ -360,7 +360,13 @@ Base URL: `http://localhost:8080/api/v1`
 - Production Kubernetes deployment
 - MinIO intelligent tiering and advanced features
 
-- shell 명령어를 실행할때는 항상 현재 경로 확인 뒤 실행
-- nginx 설정이 변경되면 항상 @nginx/ 밑의 코드에도 적용
-- dev/prod 환경에서는 항상 ssl 적용
-- @docker-compose.aws*.yml 변경이 있을때는 로컬에도 적용
+## IMPORTANT RULE
+
+- When running the shell command, always check the current path and run
+- When the nginx setting is changed, it is always applied to the code below @nginx/
+- SSL is always applied in Dev/PROD environment
+- @docker-compose.aws*.yml file is also applied to local
+- PostFix and Dovecot are the first priority
+- Do not send and receive email directly with AWS SES
+- Use AWS SES as a relay server
+- In AWS, S3 is replaced by minio, and Lambda wants to reduce the dependence of AWS as possible by processing it in EC2. 
