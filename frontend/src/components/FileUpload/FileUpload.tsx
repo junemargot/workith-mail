@@ -336,7 +336,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       )}
 
       {/* 파일 목록 */}
-      {uploadItems.length > 0 && (
+      {/* {uploadItems.length > 0 && (
         <div className={cn('space-y-2', 'mt-6')}>
           <FileList
             items={uploadItems}
@@ -345,7 +345,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             className="space-y-2"
           />
         </div>
-      )}
+      )} */}
 
       {/* 업로드 통계 */}
       {uploadItems.length > 0 && (

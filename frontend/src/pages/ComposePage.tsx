@@ -559,7 +559,7 @@ export default function ComposePage() {
                   >
                     <div className="flex items-center space-x-3">
                       <div className="flex-shrink-0">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
                           <span className="font-medium text-blue-600 text-xs">
                             {attachment.displayName?.split('.').pop()?.toUpperCase() || 'FILE'}
                           </span>
