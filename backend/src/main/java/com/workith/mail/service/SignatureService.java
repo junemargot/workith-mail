@@ -1,6 +1,7 @@
 package com.workith.mail.service;
 
 import com.workith.mail.common.exception.BusinessException;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.MailSignature;
 import com.workith.mail.domain.entity.User;
 import com.workith.mail.domain.enums.SignatureType;
@@ -61,7 +62,7 @@ public class SignatureService {
      */
     public SignatureDto.SignatureResponse getSignature(UUID userId, UUID signatureId) {
         MailSignature signature = signatureRepository.findByIdAndCreatedBy(signatureId, userId)
-                .orElseThrow(() -> new BusinessException("서명을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("signature.notFound")));
         
         return SignatureDto.SignatureResponse.from(signature);
     }
@@ -75,7 +76,7 @@ public class SignatureService {
         
         // 서명명 중복 체크
         if (signatureRepository.existsByNameAndCreatedBy(request.getName(), userId)) {
-            throw new BusinessException("이미 존재하는 서명명입니다.");
+            throw new BusinessException(I18nUtils.getMessage("signature.nameExists"));
         }
         
         // HTML 내용 정화 (XSS 방지)
@@ -115,12 +116,12 @@ public class SignatureService {
     @Transactional
     public SignatureDto.SignatureResponse updateSignature(UUID userId, UUID signatureId, SignatureDto.SignatureRequest request) {
         MailSignature signature = signatureRepository.findByIdAndCreatedBy(signatureId, userId)
-                .orElseThrow(() -> new BusinessException("서명을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("signature.notFound")));
         
         // 서명명 중복 체크 (자신 제외)
         if (!signature.getName().equals(request.getName()) && 
             signatureRepository.existsByNameAndCreatedBy(request.getName(), userId)) {
-            throw new BusinessException("이미 존재하는 서명명입니다.");
+            throw new BusinessException(I18nUtils.getMessage("signature.nameExists"));
         }
         
         // HTML 내용 정화
@@ -147,7 +148,7 @@ public class SignatureService {
     @Transactional
     public void deleteSignature(UUID userId, UUID signatureId) {
         MailSignature signature = signatureRepository.findByIdAndCreatedBy(signatureId, userId)
-                .orElseThrow(() -> new BusinessException("서명을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("signature.notFound")));
         
         boolean wasDefault = signature.getIsDefault();
         signatureRepository.delete(signature);
@@ -168,7 +169,7 @@ public class SignatureService {
     public void setDefaultSignature(UUID userId, UUID signatureId) {
         // 요청한 서명이 사용자의 것인지 확인
         MailSignature signature = signatureRepository.findByIdAndCreatedBy(signatureId, userId)
-                .orElseThrow(() -> new BusinessException("서명을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("signature.notFound")));
         
         // 1. 먼저 기존 기본 서명 해제
         signatureRepository.clearDefaultSignature(userId);
@@ -177,7 +178,7 @@ public class SignatureService {
         signature.setIsDefault(true);
         signatureRepository.save(signature);
         
-        log.info("Default signature updated for user: {}, signature: {}", userId, signatureId);
+        log.info(I18nUtils.getMessage("signature.defaultUpdated", new Object[]{userId, signatureId}, null));
     }
 
     /**
@@ -186,7 +187,7 @@ public class SignatureService {
     @Transactional
     public SignatureDto.SignatureResponse duplicateSignature(UUID userId, UUID signatureId) {
         MailSignature originalSignature = signatureRepository.findByIdAndCreatedBy(signatureId, userId)
-                .orElseThrow(() -> new BusinessException("서명을 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("signature.notFound")));
         
         User user = getUserOrThrow(userId);
         
@@ -246,7 +247,8 @@ public class SignatureService {
      * 복제본 이름 생성
      */
     private String generateDuplicateName(String originalName, UUID userId) {
-        String baseName = originalName + " 복사본";
+        String duplicateSuffix = I18nUtils.getMessage("signature.duplicateName");
+        String baseName = originalName + " " + duplicateSuffix;
         String candidateName = baseName;
         int counter = 1;
         
@@ -263,6 +265,6 @@ public class SignatureService {
      */
     private User getUserOrThrow(UUID userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(I18nUtils.getMessage("signature.userNotFound")));
     }
 }

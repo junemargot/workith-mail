@@ -3,6 +3,7 @@ import { notificationApi } from '../services/notificationApi'
 import { webSocketService } from '../services/websocketService'
 import type { Notification, NotificationSettings, WebSocketMessage } from '../types/notification'
 import { logError } from '../utils/errorHandler'
+import i18next from 'i18next'
 
 interface NotificationStore {
   // 상태
@@ -62,7 +63,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         isLoading: false,
       })
     } catch (error) {
-      logError(error, '알림 목록 로드')
+      logError(error, i18next.t('notifications.page.loadMoreError'))
       set({ isLoading: false })
     }
   },
@@ -73,7 +74,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       const response = await notificationApi.getUnreadCount()
       set({ unreadCount: response.count })
     } catch (error) {
-      logError(error, '읽지 않은 알림 개수 로드')
+      logError(error, i18next.t('notifications.page.loadMoreError'))
     }
   },
 
@@ -91,7 +92,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         unreadCount: Math.max(0, state.unreadCount - 1),
       }))
     } catch (error) {
-      logError(error, '알림 읽음 처리')
+      logError(error, i18next.t('notifications.page.loadMoreError'))
     }
   },
 
@@ -140,7 +141,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     try {
       localStorage.setItem('notificationSettings', JSON.stringify(updatedSettings))
     } catch (error) {
-      logError(error, '알림 설정 저장')
+      logError(error, i18next.t('notifications.page.loadMoreError'))
     }
   },
 
@@ -149,7 +150,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     try {
       await notificationApi.sendTestNotification(title, content)
     } catch (error) {
-      logError(error, '테스트 알림 발송')
+      logError(error, i18next.t('notifications.page.testNotificationError'))
       throw error
     }
   },

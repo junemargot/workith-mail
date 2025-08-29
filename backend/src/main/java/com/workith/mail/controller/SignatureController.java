@@ -2,6 +2,7 @@ package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
 import com.workith.mail.common.security.OAuth2UserPrincipal;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.enums.SignatureType;
 import com.workith.mail.dto.SignatureDto;
 import com.workith.mail.service.SignatureService;
@@ -54,7 +55,7 @@ public class SignatureController {
         if (signature.isPresent()) {
             return ResponseEntity.ok(ApiResponse.success(signature.get()));
         } else {
-            return ResponseEntity.ok(ApiResponse.success("기본 서명이 설정되지 않았습니다.", null));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("signature.noDefaultSignature"), null));
         }
     }
 

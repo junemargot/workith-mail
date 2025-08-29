@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.User;
 import com.workith.mail.dto.UserDto;
 import com.workith.mail.service.UserService;
@@ -41,7 +42,7 @@ public class UserController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         String email = principal.getAttribute("email");
@@ -50,7 +51,7 @@ public class UserController {
 
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("사용자 정보를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.userNotFound")));
         }
 
         UserDto.Response userDto = userService.toDto(user);
@@ -68,7 +69,7 @@ public class UserController {
 
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("사용자를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.userNotFound")));
         }
 
         UserDto.Response userDto = userService.toDto(user);
@@ -120,7 +121,7 @@ public class UserController {
             UserDto.Response userDto = userService.toDto(user);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("사용자가 생성되었습니다", userDto));
+                    .body(ApiResponse.success(I18nUtils.getMessage("api.user.created"), userDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -138,7 +139,7 @@ public class UserController {
             User user = userService.updateUser(userId, request);
             UserDto.Response userDto = userService.toDto(user);
             
-            return ResponseEntity.ok(ApiResponse.success("사용자 정보가 수정되었습니다", userDto));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("api.user.updated"), userDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -153,7 +154,7 @@ public class UserController {
         
         try {
             userService.deactivateUser(userId);
-            return ResponseEntity.ok(ApiResponse.success("사용자가 비활성화되었습니다"));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("api.user.deactivated")));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -168,7 +169,7 @@ public class UserController {
         
         try {
             userService.activateUser(userId);
-            return ResponseEntity.ok(ApiResponse.success("사용자가 활성화되었습니다"));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("api.user.activated")));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -183,7 +184,7 @@ public class UserController {
         
         try {
             userService.deleteUser(userId);
-            return ResponseEntity.ok(ApiResponse.success("사용자가 삭제되었습니다"));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("api.user.deleted")));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));

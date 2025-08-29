@@ -29,8 +29,8 @@ public class EmailRequest {
     /**
      * 발신자 이메일 주소
      */
-    @NotBlank(message = "발신자 이메일은 필수입니다")
-    @Email(message = "올바른 이메일 형식이 아닙니다")
+    @NotBlank(message = "{email.validation.fromEmailRequired}")
+    @Email(message = "{email.validation.invalidEmailFormat}")
     private String fromEmail;
 
     /**
@@ -41,23 +41,23 @@ public class EmailRequest {
     /**
      * 수신자 이메일 주소 목록
      */
-    @NotEmpty(message = "수신자는 최소 1명 이상이어야 합니다")
-    private List<@Email(message = "올바른 이메일 형식이 아닙니다") String> toEmails;
+    @NotEmpty(message = "{email.validation.recipientsRequired}")
+    private List<@Email(message = "{email.validation.invalidEmailFormat}") String> toEmails;
 
     /**
      * 참조(CC) 이메일 주소 목록
      */
-    private List<@Email(message = "올바른 이메일 형식이 아닙니다") String> ccEmails;
+    private List<@Email(message = "{email.validation.invalidEmailFormat}") String> ccEmails;
 
     /**
      * 숨은참조(BCC) 이메일 주소 목록
      */
-    private List<@Email(message = "올바른 이메일 형식이 아닙니다") String> bccEmails;
+    private List<@Email(message = "{email.validation.invalidEmailFormat}") String> bccEmails;
 
     /**
      * 이메일 제목
      */
-    @NotBlank(message = "이메일 제목은 필수입니다")
+    @NotBlank(message = "{email.validation.subjectRequired}")
     private String subject;
 
     /**
@@ -73,7 +73,7 @@ public class EmailRequest {
     /**
      * 회신 주소
      */
-    @Email(message = "올바른 이메일 형식이 아닙니다")
+    @Email(message = "{email.validation.invalidEmailFormat}")
     private String replyTo;
 
     /**
@@ -131,7 +131,7 @@ public class EmailRequest {
         /**
          * 첨부파일 이름
          */
-        @NotBlank(message = "첨부파일 이름은 필수입니다")
+        @NotBlank(message = "{email.validation.attachmentNameRequired}")
         private String filename;
 
         /**

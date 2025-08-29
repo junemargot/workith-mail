@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.Message;
 import com.workith.mail.dto.MessageDto;
 import com.workith.mail.service.MessageService;
@@ -95,7 +96,7 @@ public class MessageController {
                     value = """
                             {
                               "success": true,
-                              "message": "성공",
+                              "message": I18nUtils.getMessage("api.success.general"),
                               "data": {
                                 "content": [
                                   {
@@ -135,7 +136,7 @@ public class MessageController {
                     value = """
                             {
                               "success": false,
-                              "message": "인증이 필요합니다",
+                              "message": I18nUtils.getMessage("controller.auth.unauthorized"),
                               "data": null
                             }
                             """
@@ -166,38 +167,33 @@ public class MessageController {
             ) @RequestParam(defaultValue = "desc") String sortDir,
             @Parameter(hidden = true) @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
-        log.info("=== MessageController.getMessages ===");
-        log.info("mailboxId: {}, page: {}, size: {}, sortBy: {}, sortDir: {}", 
-                mailboxId, page, size, sortBy, sortDir);
+        log.info(I18nUtils.getMessage("log.message.getMessages", new Object[]{mailboxId, page, size}, null));
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
-        log.info("userId: {}", userId);
+        log.info(I18nUtils.getMessage("log.message.userId", new Object[]{userId}, null));
 
         Sort sort = Sort.by(sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
 
         Page<Message> messages;
         if (mailboxId != null) {
-            log.info("Fetching messages by mailbox: {}", mailboxId);
+            log.info(I18nUtils.getMessage("log.message.fetchingByMailbox", new Object[]{mailboxId}, null));
             messages = messageService.getMessagesByMailbox(mailboxId, pageable);
         } else {
-            log.info("Fetching all user messages");
+            log.info(I18nUtils.getMessage("log.message.fetchingAll"));
             messages = messageService.getUserMessages(userId, pageable);
         }
 
-        log.info("Found {} messages (totalElements: {}, totalPages: {})", 
-                messages.getContent().size(), messages.getTotalElements(), messages.getTotalPages());
+        log.info(I18nUtils.getMessage("log.message.foundMessages", new Object[]{messages.getContent().size(), messages.getTotalElements(), messages.getTotalPages()}, null));
         
         if (!messages.isEmpty()) {
             messages.getContent().forEach(msg -> {
-                log.info("Message: id={}, subject={}, from={}, sentAt={}, receivedAt={}", 
-                        msg.getId(), msg.getSubject(), msg.getFromAddress(), 
-                        msg.getSentAt(), msg.getReceivedAt());
+                log.info(I18nUtils.getMessage("log.message.details", new Object[]{msg.getId(), msg.getSubject(), msg.getFromAddress(), msg.getSentAt(), msg.getReceivedAt()}, null));
             });
         }
 
@@ -213,7 +209,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -223,13 +219,13 @@ public class MessageController {
 
         if (message == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("메시지를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.notFound")));
         }
 
         // 권한 확인 - 자신의 메시지인지 체크
         if (!message.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("접근 권한이 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.noPermission")));
         }
 
         // 메시지 읽음 처리
@@ -251,7 +247,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -272,7 +268,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -293,7 +289,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -319,7 +315,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -369,7 +365,7 @@ public class MessageController {
                     value = """
                             {
                               "success": true,
-                              "message": "메시지가 발송되었습니다",
+                              "message": I18nUtils.getMessage("controller.message.sent"),
                               "data": {
                                 "id": "550e8400-e29b-41d4-a716-446655440000",
                                 "subject": "회의 일정 안내",
@@ -394,7 +390,7 @@ public class MessageController {
                     value = """
                             {
                               "success": false,
-                              "message": "수신자는 필수입니다",
+                              "message": I18nUtils.getMessage("controller.message.recipientRequired"),
                               "data": null
                             }
                             """
@@ -410,7 +406,7 @@ public class MessageController {
                     value = """
                             {
                               "success": false,
-                              "message": "메시지 발송 중 오류가 발생했습니다: SMTP 연결 실패",
+                              "message": I18nUtils.getMessage("controller.message.sendFailed", new Object[]{"SMTP 연결 실패"}, null),
                               "data": null
                             }
                             """
@@ -442,7 +438,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -452,22 +448,27 @@ public class MessageController {
             MessageDto.Response messageDto = messageService.toDto(message);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("메시지가 발송되었습니다", messageDto));
+                    .body(ApiResponse.success(I18nUtils.getMessage("controller.message.sent"), messageDto));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error("메시지 발송 중 오류가 발생했습니다: " + e.getMessage()));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.sendFailed", new Object[]{e.getMessage()}, null)));
         }
     }
 
     @PostMapping("/drafts")
     @Operation(summary = "임시저장", description = "메시지를 임시저장합니다.")
     public ResponseEntity<com.workith.mail.common.dto.ApiResponse<MessageDto.Response>> saveDraft(
-            @Valid @RequestBody MessageDto.Request request,
+            @RequestBody MessageDto.Request request,
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
+
+        if (request.getSubject() == null || request.getSubject().trim().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.subjectRequired")));
+        }
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -477,10 +478,10 @@ public class MessageController {
             MessageDto.Response messageDto = messageService.toDto(message);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("임시저장되었습니다", messageDto));
+                    .body(ApiResponse.success(I18nUtils.getMessage("controller.message.draftSaved"), messageDto));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error("임시저장 중 오류가 발생했습니다: " + e.getMessage()));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.draftSaveFailed", new Object[]{e.getMessage()}, null)));
         }
     }
 
@@ -492,7 +493,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -502,13 +503,13 @@ public class MessageController {
             MessageDto.Response messageDto = messageService.toDto(message);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("답장이 발송되었습니다", messageDto));
+                    .body(ApiResponse.success(I18nUtils.getMessage("controller.message.replySent"), messageDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error("답장 발송 중 오류가 발생했습니다: " + e.getMessage()));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.replySendFailed", new Object[]{e.getMessage()}, null)));
         }
     }
 
@@ -520,7 +521,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -530,13 +531,13 @@ public class MessageController {
             MessageDto.Response messageDto = messageService.toDto(message);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("전체 답장이 발송되었습니다", messageDto));
+                    .body(ApiResponse.success(I18nUtils.getMessage("controller.message.replyAllSent"), messageDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error("전체 답장 발송 중 오류가 발생했습니다: " + e.getMessage()));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.replyAllSendFailed", new Object[]{e.getMessage()}, null)));
         }
     }
 
@@ -548,7 +549,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -558,13 +559,13 @@ public class MessageController {
             MessageDto.Response messageDto = messageService.toDto(message);
             
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("메시지가 전달되었습니다", messageDto));
+                    .body(ApiResponse.success(I18nUtils.getMessage("controller.message.forwarded"), messageDto));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error("메시지 전달 중 오류가 발생했습니다: " + e.getMessage()));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.forwardFailed", new Object[]{e.getMessage()}, null)));
         }
     }
 
@@ -577,7 +578,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -587,16 +588,16 @@ public class MessageController {
 
         if (message == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("메시지를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.notFound")));
         }
 
         if (!message.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("접근 권한이 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.noPermission")));
         }
 
         messageService.updateReadStatus(messageId, isRead);
-        return ResponseEntity.ok(ApiResponse.success("읽음 상태가 변경되었습니다"));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.message.readStatusChanged")));
     }
 
     @PatchMapping("/{messageId}/star")
@@ -608,7 +609,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -618,16 +619,16 @@ public class MessageController {
 
         if (message == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("메시지를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.notFound")));
         }
 
         if (!message.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("접근 권한이 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.noPermission")));
         }
 
         messageService.updateStarredStatus(messageId, isStarred);
-        return ResponseEntity.ok(ApiResponse.success("별표 상태가 변경되었습니다"));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.message.starStatusChanged")));
     }
 
     @PatchMapping("/{messageId}/move")
@@ -639,7 +640,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -649,17 +650,17 @@ public class MessageController {
 
         if (message == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("메시지를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.notFound")));
         }
 
         if (!message.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("접근 권한이 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.noPermission")));
         }
 
         try {
             messageService.moveMessage(messageId, targetMailboxId);
-            return ResponseEntity.ok(ApiResponse.success("메시지가 이동되었습니다"));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.message.moved")));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -675,7 +676,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();
@@ -685,21 +686,21 @@ public class MessageController {
 
         if (message == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("메시지를 찾을 수 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.notFound")));
         }
 
         if (!message.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("접근 권한이 없습니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.message.noPermission")));
         }
 
         try {
             if (permanent) {
                 messageService.permanentlyDeleteMessage(messageId);
-                return ResponseEntity.ok(ApiResponse.success("메시지가 영구 삭제되었습니다"));
+                return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.message.permanentlyDeleted")));
             } else {
                 messageService.deleteMessage(messageId);
-                return ResponseEntity.ok(ApiResponse.success("메시지가 삭제되었습니다"));
+                return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.message.deleted")));
             }
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -714,7 +715,7 @@ public class MessageController {
         
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("인증이 필요합니다"));
+                    .body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         UUID userId = principal.getId();

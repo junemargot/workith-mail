@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import type React from 'react'
+import { useUiTranslation } from '../../hooks/useTranslation'
 
 interface ModalProps {
   isOpen: boolean
@@ -20,6 +21,7 @@ export default function Modal({
   size = 'lg',
   className = '',
 }: ModalProps) {
+  const { t: tUi } = useUiTranslation()
   if (!isOpen) return null
 
   const sizeClasses = {
@@ -80,18 +82,20 @@ export function ModalFooter({
 // 모달 취소 버튼
 export function ModalCancelButton({
   onClick,
-  children = '취소',
+  children,
 }: {
   onClick: () => void
   children?: React.ReactNode
 }) {
+  const { t: tUi } = useUiTranslation()
+  const buttonText = children || tUi('modal.cancel')
   return (
     <button
       type="button"
       onClick={onClick}
       className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm transition-colors hover:bg-gray-50"
     >
-      {children}
+      {buttonText}
     </button>
   )
 }
@@ -101,7 +105,7 @@ export function ModalConfirmButton({
   onClick,
   disabled = false,
   loading = false,
-  children = '확인',
+  children,
   variant = 'primary',
 }: {
   onClick?: () => void
@@ -110,6 +114,8 @@ export function ModalConfirmButton({
   children?: React.ReactNode
   variant?: 'primary' | 'danger'
 }) {
+  const { t: tUi } = useUiTranslation()
+  const buttonText = children || tUi('modal.confirm')
   const variantClasses = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white',
     danger: 'bg-red-600 hover:bg-red-700 text-white',
@@ -122,7 +128,7 @@ export function ModalConfirmButton({
       disabled={disabled || loading}
       className={`rounded-lg px-4 py-2 font-medium text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]}`}
     >
-      {loading ? '처리 중...' : children}
+      {loading ? tUi('modal.processing') : buttonText}
     </button>
   )
 }

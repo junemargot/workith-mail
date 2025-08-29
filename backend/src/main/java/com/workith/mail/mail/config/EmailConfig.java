@@ -1,5 +1,6 @@
 package com.workith.mail.mail.config;
 
+import com.workith.mail.common.util.I18nUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -105,8 +106,12 @@ public class EmailConfig {
             props.put("mail.smtp.ssl.trust", "*");
         }
         
-        log.info("SMTP JavaMailSender 설정 완료 - 호스트: {}:{}, 인증: {}, TLS: {}", 
-                smtp.getHost(), smtp.getPort(), smtp.isAuth(), smtp.isStartTlsEnable());
+        log.info(I18nUtils.getMessage("log.email.config.smtp.host", 
+                new Object[]{smtp.getHost(), smtp.getPort()}, null) + 
+                ", " + I18nUtils.getMessage("log.email.config.smtp.auth", 
+                new Object[]{smtp.isAuth()}, null) + 
+                ", " + I18nUtils.getMessage("log.email.config.smtp.tls", 
+                new Object[]{smtp.isStartTlsEnable()}, null));
         
         // SIZE 확장 비활성화 로깅
         log.info("SMTP SIZE 확장 완전 비활성화 설정 완료:");
@@ -148,33 +153,45 @@ public class EmailConfig {
         private void logEmailServiceConfiguration() {
             String provider = emailProperties.getProvider();
             
-            log.info("=== 이메일 서비스 설정 정보 ===");
-            log.info("프로바이더: {}", provider);
+            log.info(I18nUtils.getMessage("log.email.config.serviceInfo"));
+            log.info(I18nUtils.getMessage("log.email.config.provider", 
+                    new Object[]{provider}, null));
             
             switch (provider) {
                 case "ses":
                     EmailProperties.SesProperties ses = emailProperties.getSes();
-                    log.info("AWS SES 리전: {}", ses.getRegion());
-                    log.info("AWS SES 발신자 이메일: {}", ses.getFromEmail());
-                    log.info("AWS SES 재시도 횟수: {}", ses.getMaxRetries());
+                    log.info(I18nUtils.getMessage("log.email.config.ses.region", 
+                            new Object[]{ses.getRegion()}, null));
+                    log.info(I18nUtils.getMessage("log.email.config.ses.fromEmail", 
+                            new Object[]{ses.getFromEmail()}, null));
+                    log.info(I18nUtils.getMessage("log.email.config.ses.maxRetries", 
+                            new Object[]{ses.getMaxRetries()}, null));
                     break;
                     
                 case "smtp":
                 default:
                     EmailProperties.SmtpProperties smtp = emailProperties.getSmtp();
-                    log.info("SMTP 호스트: {}:{}", smtp.getHost(), smtp.getPort());
-                    log.info("SMTP 인증: {}", smtp.isAuth());
-                    log.info("SMTP TLS: {}", smtp.isStartTlsEnable());
-                    log.info("SMTP SSL: {}", smtp.isSslEnable());
+                    log.info(I18nUtils.getMessage("log.email.config.smtp.host", 
+                            new Object[]{smtp.getHost(), smtp.getPort()}, null));
+                    log.info(I18nUtils.getMessage("log.email.config.smtp.auth", 
+                            new Object[]{smtp.isAuth()}, null));
+                    log.info(I18nUtils.getMessage("log.email.config.smtp.tls", 
+                            new Object[]{smtp.isStartTlsEnable()}, null));
+                    log.info(I18nUtils.getMessage("log.email.config.smtp.ssl", 
+                            new Object[]{smtp.isSslEnable()}, null));
                     break;
             }
             
-            log.info("기본 발신자: {}", emailProperties.getDefaultFromEmail());
-            log.info("기본 발신자 이름: {}", emailProperties.getDefaultFromName());
-            log.info("비동기 발송: {}", emailProperties.isAsyncEnabled());
-            log.info("재시도 활성화: {}", emailProperties.getRetry().isEnabled());
-            log.info("최대 재시도: {}", emailProperties.getRetry().getMaxAttempts());
-            log.info("===============================");
+            log.info(I18nUtils.getMessage("log.email.config.defaultFromEmail", 
+                    new Object[]{emailProperties.getDefaultFromEmail()}, null));
+            log.info(I18nUtils.getMessage("log.email.config.defaultFromName", 
+                    new Object[]{emailProperties.getDefaultFromName()}, null));
+            log.info(I18nUtils.getMessage("log.email.config.asyncEnabled", 
+                    new Object[]{emailProperties.isAsyncEnabled()}, null));
+            log.info(I18nUtils.getMessage("log.email.config.retryEnabled", 
+                    new Object[]{emailProperties.getRetry().isEnabled()}, null));
+            log.info(I18nUtils.getMessage("log.email.config.maxRetryAttempts", 
+                    new Object[]{emailProperties.getRetry().getMaxAttempts()}, null));
         }
 
         /**
@@ -206,19 +223,19 @@ public class EmailConfig {
          * 
          * @return 검증 결과 메시지
          */
-        public String getValidationMessage() {
-            if (isReady()) {
-                return "이메일 서비스 설정이 올바르게 구성되었습니다.";
-            }
-            
-            String provider = emailProperties.getProvider();
-            switch (provider) {
-                case "ses":
-                    return "AWS SES 설정이 불완전합니다. region과 fromEmail을 확인하세요.";
-                case "smtp":
-                default:
-                    return "SMTP 설정이 불완전합니다. host와 port를 확인하세요.";
-            }
+            public String getValidationMessage() {
+        if (isReady()) {
+            return I18nUtils.getMessage("email.config.validation.success");
         }
+
+        String provider = emailProperties.getProvider();
+        switch (provider) {
+            case "ses":
+                return I18nUtils.getMessage("email.config.validation.sesIncomplete");
+            case "smtp":
+            default:
+                return I18nUtils.getMessage("email.config.validation.smtpIncomplete");
+        }
+    }
     }
 }

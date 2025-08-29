@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.common.security.JwtTokenProvider;
 import com.workith.mail.common.security.OAuth2UserPrincipal;
 import com.workith.mail.dto.AuthDto;
@@ -76,7 +77,7 @@ public class AuthController {
                     value = """
                             {
                               "success": true,
-                              "message": "성공",
+                              "message": I18nUtils.getMessage("api.success.general"),
                               "data": {
                                 "id": "550e8400-e29b-41d4-a716-446655440000",
                                 "email": "user@workith.com",
@@ -100,7 +101,7 @@ public class AuthController {
                     value = """
                             {
                               "success": false,
-                              "message": "인증되지 않은 사용자입니다",
+                              "message": I18nUtils.getMessage("controller.auth.unauthorized"),
                               "data": null
                             }
                             """
@@ -112,7 +113,7 @@ public class AuthController {
             @Parameter(hidden = true) @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error("인증되지 않은 사용자입니다"));
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
 
         AuthDto.UserResponse userResponse = AuthDto.UserResponse.builder()
@@ -137,19 +138,19 @@ public class AuthController {
             String refreshToken = request.getRefreshToken();
             
             if (!StringUtils.hasText(refreshToken) || !jwtTokenProvider.validateToken(refreshToken)) {
-                return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error("유효하지 않은 리프레시 토큰입니다"));
+                return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.invalidRefreshToken")));
             }
 
             String tokenType = jwtTokenProvider.getTokenType(refreshToken);
             if (!"refresh".equals(tokenType)) {
-                return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error("리프레시 토큰이 아닙니다"));
+                return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.notRefreshToken")));
             }
 
             String email = jwtTokenProvider.getEmailFromToken(refreshToken);
             var user = userService.findByEmail(email);
             
             if (user.isEmpty()) {
-                return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error("사용자를 찾을 수 없습니다"));
+                return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.userNotFound")));
             }
 
             // 새로운 액세스 토큰 생성
@@ -169,8 +170,8 @@ public class AuthController {
             return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(tokenResponse));
 
         } catch (Exception ex) {
-            log.error("Token refresh failed", ex);
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error("토큰 갱신에 실패했습니다"));
+            log.error(I18nUtils.getMessage("log.auth.tokenRefreshFailed"), ex);
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.tokenRefreshFailed")));
         }
     }
 
@@ -183,7 +184,7 @@ public class AuthController {
         
         if (authentication != null) {
             new SecurityContextLogoutHandler().logout(request, response, authentication);
-            log.info("User logged out successfully");
+            log.info(I18nUtils.getMessage("log.auth.userLoggedOut"));
         }
 
         return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(null));
@@ -231,7 +232,7 @@ public class AuthController {
                     value = """
                             {
                               "success": true,
-                              "message": "성공",
+                              "message": I18nUtils.getMessage("api.success.general"),
                               "data": {
                                 "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
                                 "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -251,7 +252,7 @@ public class AuthController {
                     value = """
                             {
                               "success": false,
-                              "message": "모의 로그인에 실패했습니다: 이메일은 필수입니다",
+                              "message": I18nUtils.getMessage("controller.auth.mockLoginFailed", new Object[]{"이메일은 필수입니다"}, null),
                               "data": null
                             }
                             """
@@ -293,12 +294,12 @@ public class AuthController {
                     .expiresIn(86400) // 24시간
                     .build();
 
-            log.info("Mock login successful for user: {} ({})", request.getName(), request.getEmail());
+            log.info(I18nUtils.getMessage("log.auth.mockLoginSuccess", new Object[]{request.getName(), request.getEmail()}, null));
             return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.success(tokenResponse));
 
         } catch (Exception ex) {
-            log.error("Mock login failed", ex);
-            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error("모의 로그인에 실패했습니다: " + ex.getMessage()));
+            log.error(I18nUtils.getMessage("log.auth.mockLoginFailed"), ex);
+            return ResponseEntity.ok(com.workith.mail.common.dto.ApiResponse.error(I18nUtils.getMessage("controller.auth.mockLoginFailed", new Object[]{ex.getMessage()}, null)));
         }
     }
 }

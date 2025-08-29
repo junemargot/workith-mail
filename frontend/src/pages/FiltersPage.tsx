@@ -1,6 +1,7 @@
 import { BarChart3, Plus, Upload } from 'lucide-react'
 import type React from 'react'
 import { useCallback, useEffect, useState } from 'react'
+import { useFiltersTranslation } from '../hooks/useTranslation'
 import FilterForm from '../components/filters/FilterForm'
 import FilterList from '../components/filters/FilterList'
 import FilterStats from '../components/filters/FilterStats'
@@ -9,6 +10,7 @@ import { filterApi } from '../services/filterApi'
 import type { FilterMetadata, FilterStatistics, FilterSummary } from '../types/filter'
 
 const FiltersPage: React.FC = () => {
+  const { t: tFilters } = useFiltersTranslation()
   const [filters, setFilters] = useState<FilterSummary[]>([])
   const [statistics, setStatistics] = useState<FilterStatistics | null>(null)
   const [metadata, setMetadata] = useState<FilterMetadata | null>(null)
@@ -35,7 +37,7 @@ const FiltersPage: React.FC = () => {
       setMetadata(metadataData)
       setError(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '데이터를 불러오는 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('error'))
     } finally {
       setLoading(false)
     }
@@ -67,12 +69,12 @@ const FiltersPage: React.FC = () => {
   }
 
   const handleDeleteFilter = async (filterId: string) => {
-    if (window.confirm('이 필터를 삭제하시겠습니까?')) {
+    if (window.confirm(tFilters('confirmDelete'))) {
       try {
         await filterApi.deleteFilter(filterId)
         await loadData()
       } catch (err) {
-        setError(err instanceof Error ? err.message : '필터 삭제 중 오류가 발생했습니다.')
+        setError(err instanceof Error ? err.message : tFilters('deleteError'))
       }
     }
   }
@@ -88,7 +90,7 @@ const FiltersPage: React.FC = () => {
         await loadData()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 상태 변경 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('statusChangeError'))
     }
   }
 
@@ -97,7 +99,7 @@ const FiltersPage: React.FC = () => {
       await filterApi.copyFilter(filterId)
       await loadData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 복사 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('copyError'))
     }
   }
 
@@ -106,7 +108,7 @@ const FiltersPage: React.FC = () => {
       const filter = await filterApi.exportFilter(filterId)
       filterApi.downloadFilterAsJson(filter)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 내보내기 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('exportError'))
     }
   }
 
@@ -121,7 +123,7 @@ const FiltersPage: React.FC = () => {
       // 파일 입력 초기화
       event.target.value = ''
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 가져오기 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('importError'))
     }
   }
 
@@ -136,7 +138,7 @@ const FiltersPage: React.FC = () => {
       await loadData()
       setSelectedFilters([])
     } catch (err) {
-      setError(err instanceof Error ? err.message : '필터 상태 변경 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('statusChangeError'))
     }
   }
 
@@ -145,7 +147,7 @@ const FiltersPage: React.FC = () => {
       await filterApi.updateFilterPriority([{ filterId, newPriority }])
       await loadData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '우선순위 변경 중 오류가 발생했습니다.')
+      setError(err instanceof Error ? err.message : tFilters('priorityChangeError'))
     }
   }
 
@@ -162,9 +164,9 @@ const FiltersPage: React.FC = () => {
       {/* 헤더 */}
       <div className="sm:flex sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-bold text-2xl text-gray-900">메일 필터</h1>
+          <h1 className="font-bold text-2xl text-gray-900">{tFilters('title')}</h1>
           <p className="mt-2 text-gray-700 text-sm">
-            자동으로 메일을 분류하고 처리할 규칙을 설정하세요.
+            {tFilters('subtitle')}
           </p>
         </div>
         <div className="mt-4 sm:mt-0 sm:flex sm:space-x-3">
@@ -174,13 +176,13 @@ const FiltersPage: React.FC = () => {
             className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50"
           >
             <BarChart3 className="mr-2 h-4 w-4" />
-            통계
+            {tFilters('showStats')}
           </button>
 
           {/* 가져오기 버튼 */}
           <label className="inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm shadow-sm hover:bg-gray-50">
             <Upload className="mr-2 h-4 w-4" />
-            가져오기
+            {tFilters('importFilters')}
             <input type="file" accept=".json" onChange={handleImportFilter} className="hidden" />
           </label>
 
@@ -189,7 +191,7 @@ const FiltersPage: React.FC = () => {
             onClick={handleCreateFilter}
             className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white shadow-sm hover:bg-blue-700"
           >
-            <Plus className="mr-2 h-4 w-4" />새 필터
+            <Plus className="mr-2 h-4 w-4" />{tFilters('createFilter')}
           </button>
         </div>
       </div>
@@ -199,7 +201,7 @@ const FiltersPage: React.FC = () => {
         <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-4">
           <div className="flex">
             <div className="ml-3">
-              <h3 className="font-medium text-red-800 text-sm">오류</h3>
+              <h3 className="font-medium text-red-800 text-sm">{tFilters('error')}</h3>
               <div className="mt-2 text-red-700 text-sm">
                 <p>{error}</p>
               </div>
@@ -208,7 +210,7 @@ const FiltersPage: React.FC = () => {
                   onClick={() => setError(null)}
                   className="font-medium text-red-800 text-sm hover:text-red-600"
                 >
-                  닫기
+                  {tFilters('close')}
                 </button>
               </div>
             </div>
@@ -227,26 +229,26 @@ const FiltersPage: React.FC = () => {
       {selectedFilters.length > 0 && (
         <div className="mt-6 rounded-md border border-blue-200 bg-blue-50 p-4">
           <div className="flex items-center justify-between">
-            <div className="text-blue-700 text-sm">{selectedFilters.length}개의 필터가 선택됨</div>
+            <div className="text-blue-700 text-sm">{tFilters('selectedFilters', { count: selectedFilters.length })}</div>
             <div className="space-x-2">
-              <button
-                onClick={() => handleBulkStatusUpdate(true)}
-                className="font-medium text-blue-600 text-sm hover:text-blue-500"
-              >
-                활성화
-              </button>
-              <button
-                onClick={() => handleBulkStatusUpdate(false)}
-                className="font-medium text-blue-600 text-sm hover:text-blue-500"
-              >
-                비활성화
-              </button>
-              <button
-                onClick={() => setSelectedFilters([])}
-                className="font-medium text-gray-600 text-sm hover:text-gray-500"
-              >
-                선택 해제
-              </button>
+                              <button
+                  onClick={() => handleBulkStatusUpdate(true)}
+                  className="font-medium text-blue-600 text-sm hover:text-blue-500"
+                >
+                  {tFilters('activate')}
+                </button>
+                <button
+                  onClick={() => handleBulkStatusUpdate(false)}
+                  className="font-medium text-blue-600 text-sm hover:text-blue-500"
+                >
+                  {tFilters('deactivate')}
+                </button>
+                <button
+                  onClick={() => setSelectedFilters([])}
+                  className="font-medium text-gray-600 text-sm hover:text-gray-500"
+                >
+                  {tFilters('clearSelection')}
+                </button>
             </div>
           </div>
         </div>

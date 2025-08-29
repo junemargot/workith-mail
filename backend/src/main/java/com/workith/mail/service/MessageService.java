@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.common.util.UUIDv7Generator;
 import com.workith.mail.domain.entity.Mailbox;
 import com.workith.mail.domain.entity.Message;
@@ -77,7 +78,7 @@ public class MessageService {
         
         if (mailboxOpt.isPresent()) {
             Mailbox mailbox = mailboxOpt.get();
-            System.out.println("Mailbox found - ID: " + mailboxId + ", Type: " + mailbox.getType() + ", Name: " + mailbox.getName());
+            System.out.println(I18nUtils.getMessage("message.mailboxFound", new Object[]{mailboxId, mailbox.getType(), mailbox.getName()}, null));
             
             // 보낸메일함인 경우 sentAt으로 정렬을 바꿔서 전달
             if (mailbox.getType() == MailboxType.SENT) {
@@ -88,11 +89,11 @@ public class MessageService {
                     Sort.by(Sort.Direction.DESC, "sentAt")
                 );
                 Page<Message> result = messageRepository.findByMailboxId(mailboxId, sentPageable);
-                System.out.println("SENT mailbox messages count: " + result.getTotalElements() + ", Content size: " + result.getContent().size());
+                System.out.println(I18nUtils.getMessage("message.sentMailboxCount", new Object[]{result.getTotalElements(), result.getContent().size()}, null));
                 if (!result.isEmpty()) {
                     result.getContent().forEach(msg -> {
-                        System.out.println("  - Message: id=" + msg.getId() + ", subject=" + msg.getSubject() + 
-                                         ", sentAt=" + msg.getSentAt() + ", receivedAt=" + msg.getReceivedAt());
+                        System.out.println(I18nUtils.getMessage("message.sentMailboxMessage", 
+                                new Object[]{msg.getId(), msg.getSubject(), msg.getSentAt(), msg.getReceivedAt()}, null));
                     });
                 }
                 return result;
@@ -101,7 +102,7 @@ public class MessageService {
         
         // 기본적으로 receivedAt으로 정렬
         Page<Message> result = messageRepository.findByMailboxIdOrderByReceivedAtDesc(mailboxId, pageable);
-        System.out.println("Default mailbox messages count: " + result.getTotalElements() + ", Content size: " + result.getContent().size());
+        System.out.println(I18nUtils.getMessage("message.defaultMailboxCount", new Object[]{result.getTotalElements(), result.getContent().size()}, null));
         return result;
     }
 
@@ -161,15 +162,15 @@ public class MessageService {
     public Message replyToMessage(UUID userId, MessageDto.ReplyRequest request) {
         // 원본 메시지 조회
         Message originalMessage = messageRepository.findById(request.getOriginalMessageId())
-                .orElseThrow(() -> new IllegalArgumentException("원본 메시지를 찾을 수 없습니다: " + request.getOriginalMessageId()));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.originalNotFound", new Object[]{request.getOriginalMessageId()}, null)));
 
         // 사용자 조회
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.userNotFound", new Object[]{userId}, null)));
 
         // 보낸메일함 조회
         Mailbox sentMailbox = mailboxRepository.findUserMailboxByType(userId, MailboxType.SENT)
-                .orElseThrow(() -> new IllegalArgumentException("보낸메일함을 찾을 수 없습니다"));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.sentMailboxNotFound")));
 
         // 답장 메시지 생성
         String replySubject = generateReplySubject(originalMessage.getSubject());
@@ -214,7 +215,7 @@ public class MessageService {
         try {
             emailService.sendMail(savedMessage);
         } catch (Exception e) {
-            System.err.println("답장 메일 발송 실패: " + e.getMessage());
+            System.err.println(I18nUtils.getMessage("message.replySendFailed", new Object[]{e.getMessage()}, null));
         }
 
         return savedMessage;
@@ -227,15 +228,15 @@ public class MessageService {
     public Message replyAllToMessage(UUID userId, MessageDto.ReplyRequest request) {
         // 원본 메시지 조회
         Message originalMessage = messageRepository.findById(request.getOriginalMessageId())
-                .orElseThrow(() -> new IllegalArgumentException("원본 메시지를 찾을 수 없습니다: " + request.getOriginalMessageId()));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.originalNotFound", new Object[]{request.getOriginalMessageId()}, null)));
 
         // 사용자 조회
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.userNotFound", new Object[]{userId}, null)));
 
         // 보낸메일함 조회
         Mailbox sentMailbox = mailboxRepository.findUserMailboxByType(userId, MailboxType.SENT)
-                .orElseThrow(() -> new IllegalArgumentException("보낸메일함을 찾을 수 없습니다"));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.sentMailboxNotFound")));
 
         // 답장 수신자 생성 (원본 발신자 + 원본 수신자들, 자신 제외)
         List<String> replyToAddresses = new ArrayList<>();
@@ -299,7 +300,7 @@ public class MessageService {
         try {
             emailService.sendMail(savedMessage);
         } catch (Exception e) {
-            System.err.println("전체 답장 메일 발송 실패: " + e.getMessage());
+            System.err.println(I18nUtils.getMessage("message.replyAllSendFailed", new Object[]{e.getMessage()}, null));
         }
 
         return savedMessage;
@@ -312,15 +313,15 @@ public class MessageService {
     public Message forwardMessage(UUID userId, MessageDto.ForwardRequest request) {
         // 원본 메시지 조회
         Message originalMessage = messageRepository.findById(request.getOriginalMessageId())
-                .orElseThrow(() -> new IllegalArgumentException("원본 메시지를 찾을 수 없습니다: " + request.getOriginalMessageId()));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.originalNotFound", new Object[]{request.getOriginalMessageId()}, null)));
 
         // 사용자 조회
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.userNotFound", new Object[]{userId}, null)));
 
         // 보낸메일함 조회
         Mailbox sentMailbox = mailboxRepository.findUserMailboxByType(userId, MailboxType.SENT)
-                .orElseThrow(() -> new IllegalArgumentException("보낸메일함을 찾을 수 없습니다"));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.sentMailboxNotFound")));
 
         // 전달 제목과 본문 생성
         String forwardSubject = generateForwardSubject(originalMessage.getSubject());
@@ -361,7 +362,7 @@ public class MessageService {
         try {
             emailService.sendMail(savedMessage);
         } catch (Exception e) {
-            System.err.println("전달 메일 발송 실패: " + e.getMessage());
+            System.err.println(I18nUtils.getMessage("message.forwardSendFailed", new Object[]{e.getMessage()}, null));
         }
 
         return savedMessage;
@@ -374,11 +375,11 @@ public class MessageService {
     public Message sendMessage(UUID userId, MessageDto.Request request) {
         // 사용자 조회
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.userNotFound", new Object[]{userId}, null)));
 
         // 보낸메일함 조회
         Mailbox sentMailbox = mailboxRepository.findUserMailboxByType(userId, MailboxType.SENT)
-                .orElseThrow(() -> new IllegalArgumentException("보낸메일함을 찾을 수 없습니다"));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.sentMailboxNotFound")));
 
         // 메시지 ID 생성 (RFC 5322 형식)
         String messageId = generateMessageId(user.getEmail());
@@ -431,7 +432,7 @@ public class MessageService {
             });
         } catch (Exception e) {
             // 메일 발송 실패시 로그만 남기고 메시지는 저장된 상태로 유지
-            System.err.println("메일 발송 실패: " + e.getMessage());
+            System.err.println(I18nUtils.getMessage("message.sendFailed", new Object[]{e.getMessage()}, null));
         }
 
         return savedMessage;
@@ -444,11 +445,11 @@ public class MessageService {
     public Message saveDraft(UUID userId, MessageDto.Request request) {
         // 사용자 조회
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.userNotFound", new Object[]{userId}, null)));
 
         // 임시보관함 조회
         Mailbox draftsMailbox = mailboxRepository.findUserMailboxByType(userId, MailboxType.DRAFTS)
-                .orElseThrow(() -> new IllegalArgumentException("임시보관함을 찾을 수 없습니다"));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.draftsMailboxNotFound")));
 
         // 메시지 ID 생성
         String messageId = generateMessageId(user.getEmail());
@@ -499,7 +500,7 @@ public class MessageService {
         // 알림 발송
         if (notificationService != null) {
             try {
-                String action = isRead ? "읽음" : "읽지 않음";
+                String action = isRead ? I18nUtils.getMessage("message.read") : I18nUtils.getMessage("message.unread");
                 notificationService.notifyMessageStatusChange(
                     message.getUser().getEmail(),
                     action,
@@ -507,7 +508,7 @@ public class MessageService {
                     messageId
                 );
             } catch (Exception e) {
-                System.err.println("메시지 상태 변경 알림 실패: " + e.getMessage());
+                System.err.println(I18nUtils.getMessage("message.statusChangeNotificationFailed", new Object[]{e.getMessage()}, null));
             }
         }
     }
@@ -527,15 +528,15 @@ public class MessageService {
     public void moveMessage(UUID messageId, UUID newMailboxId) {
         // 메시지 존재 확인
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다: " + messageId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.notFound", new Object[]{messageId}, null)));
 
         // 새 메일함 존재 확인
         Mailbox newMailbox = mailboxRepository.findById(newMailboxId)
-                .orElseThrow(() -> new IllegalArgumentException("메일함을 찾을 수 없습니다: " + newMailboxId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("mailbox.notFound", new Object[]{newMailboxId}, null)));
 
         // 같은 사용자의 메일함인지 확인
         if (!message.getUser().getId().equals(newMailbox.getUser().getId())) {
-            throw new IllegalArgumentException("다른 사용자의 메일함으로 이동할 수 없습니다");
+            throw new IllegalArgumentException(I18nUtils.getMessage("message.otherUserMailbox"));
         }
 
         String oldMailboxName = message.getMailbox().getName();
@@ -562,7 +563,7 @@ public class MessageService {
                     totalCount
                 );
             } catch (Exception e) {
-                System.err.println("메시지 이동 알림 실패: " + e.getMessage());
+                System.err.println(I18nUtils.getMessage("message.moveNotificationFailed", new Object[]{e.getMessage()}, null));
             }
         }
     }
@@ -573,7 +574,7 @@ public class MessageService {
     @Transactional
     public void deleteMessage(UUID messageId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다: " + messageId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.notFound", new Object[]{messageId}, null)));
 
         // 이미 휴지통에 있는 경우 영구 삭제
         if (message.getMailbox().getType().equals(MailboxType.TRASH)) {
@@ -581,7 +582,7 @@ public class MessageService {
         } else {
             // 휴지통으로 이동
             Mailbox trashMailbox = mailboxRepository.findUserMailboxByType(message.getUser().getId(), MailboxType.TRASH)
-                    .orElseThrow(() -> new IllegalArgumentException("휴지통을 찾을 수 없습니다"));
+                    .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.trashMailboxNotFound")));
             
             moveMessage(messageId, trashMailbox.getId());
         }
@@ -593,7 +594,7 @@ public class MessageService {
     @Transactional
     public void permanentlyDeleteMessage(UUID messageId) {
         if (!messageRepository.existsById(messageId)) {
-            throw new IllegalArgumentException("메시지를 찾을 수 없습니다: " + messageId);
+            throw new IllegalArgumentException(I18nUtils.getMessage("message.notFound", new Object[]{messageId}, null));
         }
         messageRepository.deleteById(messageId);
     }
@@ -625,7 +626,7 @@ public class MessageService {
      */
     private String generateReplySubject(String originalSubject) {
         if (originalSubject == null || originalSubject.trim().isEmpty()) {
-            return "Re: (제목 없음)";
+            return "Re: (" + I18nUtils.getMessage("message.noSubject") + ")";
         }
         
         // 이미 Re: 가 있는 경우 중복 추가하지 않음
@@ -641,7 +642,7 @@ public class MessageService {
      */
     private String generateForwardSubject(String originalSubject) {
         if (originalSubject == null || originalSubject.trim().isEmpty()) {
-            return "Fwd: (제목 없음)";
+            return "Fwd: (" + I18nUtils.getMessage("message.noSubject") + ")";
         }
         
         // 이미 Fwd: 가 있는 경우 중복 추가하지 않음
@@ -662,21 +663,21 @@ public class MessageService {
             replyBody.append(newContent).append("\n\n");
         }
         
-        replyBody.append("---------- 원본 메시지 ----------\n");
-        replyBody.append("보낸사람: ").append(originalMessage.getDisplayFrom()).append("\n");
-        replyBody.append("날짜: ").append(originalMessage.getSentAt() != null ? 
-                         originalMessage.getSentAt().toString() : "알 수 없음").append("\n");
-        replyBody.append("받는사람: ");
+        replyBody.append(I18nUtils.getMessage("message.originalMessageHeader")).append("\n");
+        replyBody.append(I18nUtils.getMessage("message.sender")).append(originalMessage.getDisplayFrom()).append("\n");
+        replyBody.append(I18nUtils.getMessage("message.date")).append(originalMessage.getSentAt() != null ? 
+                         originalMessage.getSentAt().toString() : I18nUtils.getMessage("message.unknown")).append("\n");
+        replyBody.append(I18nUtils.getMessage("message.recipient"));
         if (originalMessage.getToAddresses() != null && !originalMessage.getToAddresses().isEmpty()) {
             replyBody.append(String.join(", ", originalMessage.getToAddresses()));
         }
         replyBody.append("\n");
         
         if (originalMessage.getCcAddresses() != null && !originalMessage.getCcAddresses().isEmpty()) {
-            replyBody.append("참조: ").append(String.join(", ", originalMessage.getCcAddresses())).append("\n");
+            replyBody.append(I18nUtils.getMessage("message.cc")).append(String.join(", ", originalMessage.getCcAddresses())).append("\n");
         }
         
-        replyBody.append("제목: ").append(originalMessage.getDisplaySubject()).append("\n\n");
+        replyBody.append(I18nUtils.getMessage("message.subject")).append(originalMessage.getDisplaySubject()).append("\n\n");
         
         String originalContent = originalMessage.getBodyText() != null ? 
                                 originalMessage.getBodyText() : "";
@@ -700,21 +701,21 @@ public class MessageService {
             forwardBody.append(newContent).append("\n\n");
         }
         
-        forwardBody.append("---------- 전달된 메시지 ----------\n");
-        forwardBody.append("보낸사람: ").append(originalMessage.getDisplayFrom()).append("\n");
-        forwardBody.append("날짜: ").append(originalMessage.getSentAt() != null ? 
-                          originalMessage.getSentAt().toString() : "알 수 없음").append("\n");
-        forwardBody.append("받는사람: ");
+        forwardBody.append(I18nUtils.getMessage("message.forwardedMessageHeader")).append("\n");
+        forwardBody.append(I18nUtils.getMessage("message.sender")).append(originalMessage.getDisplayFrom()).append("\n");
+        forwardBody.append(I18nUtils.getMessage("message.date")).append(originalMessage.getSentAt() != null ? 
+                          originalMessage.getSentAt().toString() : I18nUtils.getMessage("message.unknown")).append("\n");
+        forwardBody.append(I18nUtils.getMessage("message.recipient"));
         if (originalMessage.getToAddresses() != null && !originalMessage.getToAddresses().isEmpty()) {
             forwardBody.append(String.join(", ", originalMessage.getToAddresses()));
         }
         forwardBody.append("\n");
         
         if (originalMessage.getCcAddresses() != null && !originalMessage.getCcAddresses().isEmpty()) {
-            forwardBody.append("참조: ").append(String.join(", ", originalMessage.getCcAddresses())).append("\n");
+            forwardBody.append(I18nUtils.getMessage("message.cc")).append(String.join(", ", originalMessage.getCcAddresses())).append("\n");
         }
         
-        forwardBody.append("제목: ").append(originalMessage.getDisplaySubject()).append("\n\n");
+        forwardBody.append(I18nUtils.getMessage("message.subject")).append(originalMessage.getDisplaySubject()).append("\n\n");
         
         String originalContent = originalMessage.getBodyText() != null ? 
                                 originalMessage.getBodyText() : "";
@@ -797,11 +798,11 @@ public class MessageService {
     public Message receiveMessage(MessageDto.ReceiveRequest request) {
         // 수신자 조회
         User user = userRepository.findByEmail(request.getToAddress())
-                .orElseThrow(() -> new IllegalArgumentException("수신자를 찾을 수 없습니다: " + request.getToAddress()));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.recipientNotFound", new Object[]{request.getToAddress()}, null)));
 
         // 받은메일함 조회
         Mailbox inboxMailbox = mailboxRepository.findUserMailboxByType(user.getId(), MailboxType.INBOX)
-                .orElseThrow(() -> new IllegalArgumentException("받은메일함을 찾을 수 없습니다"));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.inboxMailboxNotFound")));
 
         // 메시지 생성
         Message message = Message.builder()
@@ -849,12 +850,12 @@ public class MessageService {
                 long totalCount = messageRepository.countMessagesByMailboxId(inboxMailbox.getId());
                 notificationService.notifyMailboxUpdate(
                     user.getEmail(),
-                    "받은메일함",
+                    I18nUtils.getMessage("mailbox.inbox"),
                     unreadCount,
                     totalCount
                 );
             } catch (Exception e) {
-                System.err.println("새 메일 알림 실패: " + e.getMessage());
+                System.err.println(I18nUtils.getMessage("message.newMailNotificationFailed", new Object[]{e.getMessage()}, null));
             }
         }
 
@@ -865,8 +866,8 @@ public class MessageService {
                 if (!appliedActions.isEmpty()) {
                     // 필터 적용으로 메시지가 변경되었을 수 있으므로 다시 조회
                     savedMessage = messageRepository.findById(savedMessage.getId()).orElse(savedMessage);
-                    System.out.println("메일 수신 시 필터 적용됨: 메시지=" + savedMessage.getId() + 
-                                     ", 적용 액션=" + appliedActions);
+                    System.out.println(I18nUtils.getMessage("message.filterApplied", 
+                        new Object[]{savedMessage.getId(), appliedActions}, null));
                     
                     // 필터 실행 알림
                     if (notificationService != null) {
@@ -877,12 +878,12 @@ public class MessageService {
                                 1
                             );
                         } catch (Exception e) {
-                            System.err.println("필터 실행 알림 실패: " + e.getMessage());
+                            System.err.println(I18nUtils.getMessage("message.filterNotificationFailed", new Object[]{e.getMessage()}, null));
                         }
                     }
                 }
             } catch (Exception e) {
-                System.err.println("메일 수신 시 필터 적용 실패: " + e.getMessage());
+                System.err.println(I18nUtils.getMessage("message.filterApplyFailed", new Object[]{e.getMessage()}, null));
                 // 필터 적용 실패가 메일 수신을 방해하지 않도록 예외를 삼킴
             }
         }
@@ -896,7 +897,7 @@ public class MessageService {
     @Transactional
     public void applyFiltersToExistingMessages(UUID userId, UUID filterId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("message.userNotFound", new Object[]{userId}, null)));
 
         // 사용자의 모든 메시지 조회 (페이징 처리)
         int pageSize = 100;
@@ -917,8 +918,8 @@ public class MessageService {
                         }
                     }
                 } catch (Exception e) {
-                    System.err.println("필터 일괄 적용 실패: 메시지=" + message.getId() + 
-                                     ", 오류=" + e.getMessage());
+                                    System.err.println(I18nUtils.getMessage("message.bulkFilterFailed", 
+                    new Object[]{message.getId(), e.getMessage()}, null));
                 }
             }
             
@@ -927,8 +928,8 @@ public class MessageService {
             
         } while (messagePage.hasNext());
 
-        System.out.println("기존 메일에 필터 일괄 적용 완료: 사용자=" + userId + 
-                          ", 처리된 메시지 수=" + totalProcessed);
+        System.out.println(I18nUtils.getMessage("message.bulkFilterComplete", 
+            new Object[]{userId, totalProcessed}, null));
     }
 
     /**
@@ -990,7 +991,7 @@ public class MessageService {
                     .toList();
             
             if (!notFoundIds.isEmpty()) {
-                System.err.println("존재하지 않는 첨부파일 ID들: " + notFoundIds);
+                System.err.println(I18nUtils.getMessage("fileupload.nonexistentAttachment", new Object[]{notFoundIds}, null));
                 // 존재하지 않는 ID가 있어도 처리 계속 진행
             }
 
@@ -998,8 +999,8 @@ public class MessageService {
             for (Attachment attachment : attachments) {
                 // 이미 다른 메시지에 연결된 첨부파일인지 확인
                 if (attachment.getMessage() != null) {
-                    System.err.println("첨부파일이 이미 다른 메시지에 연결되어 있습니다: " + 
-                                     attachment.getId() + " -> " + attachment.getMessage().getId());
+                                    System.err.println(I18nUtils.getMessage("fileupload.alreadyConnected", 
+                    new Object[]{attachment.getId(), attachment.getMessage().getId()}, null));
                     continue;
                 }
 
@@ -1008,12 +1009,12 @@ public class MessageService {
                 attachmentRepository.save(attachment);
             }
 
-            System.out.println("첨부파일 처리 완료 - 메시지: " + message.getId() + 
-                             ", 연결된 파일 수: " + attachments.size());
+            System.out.println(I18nUtils.getMessage("fileupload.attachmentProcessComplete", 
+                new Object[]{message.getId(), attachments.size()}, null));
 
         } catch (Exception e) {
-            System.err.println("첨부파일 처리 중 오류 발생 - 메시지: " + message.getId() + 
-                             ", 오류: " + e.getMessage());
+            System.err.println(I18nUtils.getMessage("fileupload.attachmentProcessError", 
+                new Object[]{message.getId(), e.getMessage()}, null));
             // 첨부파일 처리 실패가 메일 발송을 방해하지 않도록 예외를 삼킴
         }
     }

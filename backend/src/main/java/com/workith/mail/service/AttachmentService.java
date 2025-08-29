@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.common.util.UUIDv7Generator;
 import com.workith.mail.domain.entity.Attachment;
 import com.workith.mail.domain.entity.Message;
@@ -49,14 +50,14 @@ public class AttachmentService {
     public Attachment uploadFile(MultipartFile file, UUID messageId) throws IOException {
         // 메시지 존재 확인
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다: " + messageId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("attachment.messageNotFound", new Object[]{messageId.toString()}, null)));
 
         // 원본 파일명 정리
         String originalFilename = StringUtils.cleanPath(file.getOriginalFilename());
         
         // 파일 확장자 검증
         if (originalFilename.contains("..")) {
-            throw new IllegalArgumentException("잘못된 파일 경로가 포함되어 있습니다: " + originalFilename);
+            throw new IllegalArgumentException(I18nUtils.getMessage("attachment.invalidPath", new Object[]{originalFilename}, null));
         }
 
         // 업로드 디렉토리 생성
@@ -91,8 +92,8 @@ public class AttachmentService {
         // 메시지의 첨부파일 유무 업데이트
         updateMessageAttachmentFlag(messageId);
 
-        log.info("파일 업로드 완료 - 메시지 ID: {}, 파일명: {}, 크기: {} bytes", 
-                messageId, originalFilename, file.getSize());
+        log.info(I18nUtils.getMessage("attachment.uploadComplete", 
+                new Object[]{messageId.toString(), originalFilename, String.valueOf(file.getSize())}, null));
 
         return savedAttachment;
     }
@@ -117,14 +118,14 @@ public class AttachmentService {
     @Transactional
     public void deleteAttachment(UUID attachmentId) {
         Attachment attachment = attachmentRepository.findById(attachmentId)
-                .orElseThrow(() -> new IllegalArgumentException("첨부파일을 찾을 수 없습니다: " + attachmentId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("attachment.notFound", new Object[]{attachmentId.toString()}, null)));
 
         // 실제 파일 삭제
         try {
             Path filePath = Paths.get(attachment.getFilePath());
             Files.deleteIfExists(filePath);
         } catch (IOException e) {
-            log.warn("실제 파일 삭제 실패: {}", attachment.getFilePath(), e);
+            log.warn(I18nUtils.getMessage("attachment.fileDeleteFailed", new Object[]{attachment.getFilePath()}, null), e);
         }
 
         // DB에서 삭제
@@ -133,7 +134,8 @@ public class AttachmentService {
         // 메시지의 첨부파일 유무 업데이트
         updateMessageAttachmentFlag(attachment.getMessage().getId());
 
-        log.info("첨부파일 삭제 완료 - ID: {}, 파일명: {}", attachmentId, attachment.getOriginalFilename());
+        log.info(I18nUtils.getMessage("attachment.deleteComplete", 
+                new Object[]{attachmentId.toString(), attachment.getOriginalFilename()}, null));
     }
 
     /**
@@ -143,7 +145,7 @@ public class AttachmentService {
         long attachmentCount = attachmentRepository.countByMessageId(messageId);
         
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new IllegalArgumentException("메시지를 찾을 수 없습니다: " + messageId));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("attachment.messageNotFound", new Object[]{messageId.toString()}, null)));
         
         message.setHasAttachments(attachmentCount > 0);
         messageRepository.save(message);

@@ -1,4 +1,5 @@
 import { cn } from '../../lib/utils'
+import { useUiTranslation } from '../../hooks/useTranslation'
 
 interface LoadingSpinnerProps {
   size?: 'small' | 'medium' | 'large'
@@ -6,6 +7,7 @@ interface LoadingSpinnerProps {
 }
 
 export default function LoadingSpinner({ size = 'medium', className }: LoadingSpinnerProps) {
+  const { t: tUi } = useUiTranslation()
   const sizeClasses = {
     small: 'w-4 h-4',
     medium: 'w-6 h-6',
@@ -20,9 +22,9 @@ export default function LoadingSpinner({ size = 'medium', className }: LoadingSp
         className
       )}
       role="status"
-      aria-label="Loading"
+      aria-label={tUi('loadingSpinner.loading')}
     >
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{tUi('loadingSpinner.loading')}</span>
     </div>
   )
 }

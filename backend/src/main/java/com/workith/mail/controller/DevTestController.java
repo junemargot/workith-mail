@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.common.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,40 +28,38 @@ public class DevTestController {
             @RequestParam(defaultValue = "test@example.com") String email,
             @RequestParam(defaultValue = "Test User") String name) {
         
-        log.info("Generating test JWT token for email: {}, name: {}", email, name);
+        log.info(I18nUtils.getMessage("log.dev.generateToken", new Object[]{email, name}, null));
         
         try {
             String token = jwtTokenProvider.generateMockToken(email, name);
-            log.info("Successfully generated token (first 20 chars): {}", 
-                token.length() > 20 ? token.substring(0, 20) + "..." : token);
+            log.info(I18nUtils.getMessage("log.dev.tokenGenerated", new Object[]{token.length() > 20 ? token.substring(0, 20) + "..." : token}, null));
             
-            return ResponseEntity.ok(ApiResponse.success("Token generated successfully", token));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.test.tokenGenerated"), token));
         } catch (Exception e) {
-            log.error("Failed to generate token", e);
+            log.error(I18nUtils.getMessage("log.dev.generateTokenFailed"), e);
             return ResponseEntity.internalServerError()
-                .body(ApiResponse.error("Failed to generate token: " + e.getMessage()));
+                .body(ApiResponse.error(I18nUtils.getMessage("controller.test.tokenGenerationFailed", new Object[]{e.getMessage()}, null)));
         }
     }
 
     @GetMapping("/validate-token")
     public ResponseEntity<ApiResponse<Boolean>> validateToken(@RequestParam String token) {
-        log.info("Validating token (first 20 chars): {}", 
-            token.length() > 20 ? token.substring(0, 20) + "..." : token);
+        log.info(I18nUtils.getMessage("log.dev.validateToken", new Object[]{token.length() > 20 ? token.substring(0, 20) + "..." : token}, null));
         
         try {
             boolean isValid = jwtTokenProvider.validateToken(token);
             if (isValid) {
                 String email = jwtTokenProvider.getEmailFromToken(token);
                 String name = jwtTokenProvider.getNameFromToken(token);
-                log.info("Token is valid for email: {}, name: {}", email, name);
+                log.info(I18nUtils.getMessage("log.dev.tokenValid", new Object[]{email, name}, null));
             } else {
-                log.warn("Token validation failed");
+                log.warn(I18nUtils.getMessage("log.dev.tokenValidationFailed"));
             }
             
-            return ResponseEntity.ok(ApiResponse.success("Token validation result", isValid));
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.test.tokenValidationResult"), isValid));
         } catch (Exception e) {
-            log.error("Token validation error", e);
-            return ResponseEntity.ok(ApiResponse.success("Token validation failed", false));
+            log.error(I18nUtils.getMessage("log.dev.tokenValidationError"), e);
+            return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.test.tokenValidationFailed"), false));
         }
     }
 }

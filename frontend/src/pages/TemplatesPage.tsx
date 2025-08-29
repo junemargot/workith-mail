@@ -1,10 +1,13 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
+import { useTemplatesTranslation, useCommonTranslation } from '../hooks/useTranslation'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import type { MailTemplate } from '../services/templateApi'
 import { useTemplateStore } from '../stores/templateStore'
 
 const TemplatesPage: React.FC = () => {
+  const { t: tTemplates } = useTemplatesTranslation()
+  const { t: tCommon } = useCommonTranslation()
   const {
     categories,
     templates,
@@ -89,7 +92,7 @@ const TemplatesPage: React.FC = () => {
   }
 
   const handleDeleteTemplate = async (templateId: string) => {
-    if (confirm('정말로 이 템플릿을 삭제하시겠습니까?')) {
+    if (confirm(tTemplates('confirmDelete'))) {
       try {
         await deleteTemplate(templateId)
       } catch (_error) {
@@ -111,7 +114,7 @@ const TemplatesPage: React.FC = () => {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="mb-4 font-bold text-2xl text-gray-900">메일 템플릿 관리</h1>
+        <h1 className="mb-4 font-bold text-2xl text-gray-900">{tTemplates('title')}</h1>
 
         {/* 에러 메시지 */}
         {error && (
@@ -123,7 +126,7 @@ const TemplatesPage: React.FC = () => {
                   onClick={clearError}
                   className="text-red-600 text-sm underline hover:text-red-500"
                 >
-                  닫기
+                  {tCommon('close')}
                 </button>
               </div>
             </div>
@@ -137,13 +140,13 @@ const TemplatesPage: React.FC = () => {
               onClick={() => setShowCategoryModal(true)}
               className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
             >
-              카테고리 추가
+              {tTemplates('createCategory')}
             </button>
             <button
               onClick={() => setShowTemplateModal(true)}
               className="rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700"
             >
-              템플릿 추가
+              {tTemplates('createTemplate')}
             </button>
           </div>
 
@@ -153,7 +156,7 @@ const TemplatesPage: React.FC = () => {
               type="text"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="템플릿 검색..."
+              placeholder={tTemplates('searchTemplates')}
               className="rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
             />
@@ -161,7 +164,7 @@ const TemplatesPage: React.FC = () => {
               onClick={handleSearch}
               className="rounded-md bg-gray-600 px-4 py-2 text-white hover:bg-gray-700"
             >
-              검색
+              {tCommon('search')}
             </button>
             {searchResults.length > 0 && (
               <button
@@ -171,7 +174,7 @@ const TemplatesPage: React.FC = () => {
                 }}
                 className="rounded-md bg-gray-400 px-4 py-2 text-white hover:bg-gray-500"
               >
-                초기화
+                {tCommon('reset')}
               </button>
             )}
           </div>
@@ -182,7 +185,7 @@ const TemplatesPage: React.FC = () => {
         {/* 사이드바 - 카테고리 */}
         <div className="lg:col-span-1">
           <div className="rounded-lg bg-white p-4 shadow">
-            <h3 className="mb-4 font-semibold text-lg">카테고리</h3>
+            <h3 className="mb-4 font-semibold text-lg">{tTemplates('category.title')}</h3>
             <div className="space-y-2">
               <button
                 onClick={() => setSelectedCategory(null)}
@@ -192,7 +195,7 @@ const TemplatesPage: React.FC = () => {
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
-                전체 ({templates.length})
+                {tTemplates('allTemplates')} ({templates.length})
               </button>
               {categories.map((category) => (
                 <button
@@ -216,12 +219,12 @@ const TemplatesPage: React.FC = () => {
 
           {/* 인기 템플릿 */}
           <div className="mt-6 rounded-lg bg-white p-4 shadow">
-            <h3 className="mb-4 font-semibold text-lg">인기 템플릿</h3>
+                         <h3 className="mb-4 font-semibold text-lg">{tTemplates('popularTemplates')}</h3>
             <div className="space-y-2">
               {popularTemplates.slice(0, 5).map((template) => (
                 <div key={template.id} className="text-sm">
                   <div className="truncate font-medium text-gray-900">{template.name}</div>
-                  <div className="text-gray-500">사용횟수: {template.usageCount}</div>
+                                     <div className="text-gray-500">{tTemplates('usageCount')}: {template.usageCount}</div>
                 </div>
               ))}
             </div>
@@ -233,16 +236,16 @@ const TemplatesPage: React.FC = () => {
           <div className="rounded-lg bg-white shadow">
             <div className="border-gray-200 border-b p-4">
               <h3 className="font-semibold text-lg">
-                {searchResults.length > 0 ? `검색 결과 (${searchResults.length})` : '템플릿 목록'}
+                                 {searchResults.length > 0 ? `${tTemplates('searchResults')} (${searchResults.length})` : tTemplates('templateList')}
               </h3>
             </div>
 
             <div className="divide-y divide-gray-200">
               {filteredTemplates.length === 0 ? (
                 <div className="p-8 text-center text-gray-500">
-                  {searchResults.length === 0 && searchKeyword
-                    ? '검색 결과가 없습니다.'
-                    : '등록된 템플릿이 없습니다.'}
+                                     {searchResults.length === 0 && searchKeyword
+                     ? tTemplates('noSearchResults')
+                     : tTemplates('noTemplates')}
                 </div>
               ) : (
                 filteredTemplates.map((template) => (
@@ -251,7 +254,7 @@ const TemplatesPage: React.FC = () => {
                       <div className="flex-1">
                         <h4 className="font-medium text-gray-900 text-lg">{template.name}</h4>
                         {template.subject && (
-                          <p className="mt-1 text-gray-600 text-sm">제목: {template.subject}</p>
+                                                     <p className="mt-1 text-gray-600 text-sm">{tTemplates('form.subject')}: {template.subject}</p>
                         )}
                         <p className="mt-2 line-clamp-2 text-gray-500 text-sm">
                           {template.content}
@@ -267,12 +270,12 @@ const TemplatesPage: React.FC = () => {
                               {template.categoryName}
                             </span>
                           )}
-                          <span>사용: {template.usageCount}회</span>
+                                                     <span>{tTemplates('usageCount')}: {template.usageCount}회</span>
                           <span>{new Date(template.createdAt).toLocaleDateString()}</span>
                           {template.isShared && (
-                            <span className="rounded-full bg-blue-100 px-2 py-1 text-blue-700">
-                              공유됨
-                            </span>
+                                                         <span className="rounded-full bg-blue-100 px-2 py-1 text-blue-700">
+                               {tTemplates('shared')}
+                             </span>
                           )}
                         </div>
                       </div>
@@ -292,13 +295,13 @@ const TemplatesPage: React.FC = () => {
                           }}
                           className="text-blue-600 text-sm hover:text-blue-800"
                         >
-                          수정
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTemplate(template.id)}
-                          className="text-red-600 text-sm hover:text-red-800"
-                        >
-                          삭제
+                                                     {tCommon('edit')}
+                         </button>
+                         <button
+                           onClick={() => handleDeleteTemplate(template.id)}
+                           className="text-red-600 text-sm hover:text-red-800"
+                         >
+                           {tCommon('delete')}
                         </button>
                       </div>
                     </div>
@@ -314,10 +317,10 @@ const TemplatesPage: React.FC = () => {
       {showCategoryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
           <div className="w-96 rounded-lg bg-white p-6 shadow-lg">
-            <h3 className="mb-4 font-semibold text-lg">카테고리 추가</h3>
+                         <h3 className="mb-4 font-semibold text-lg">{tTemplates('createCategory')}</h3>
             <form onSubmit={handleCreateCategory}>
               <div className="mb-4">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">카테고리명</label>
+                                 <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('category.name')}</label>
                 <input
                   type="text"
                   value={categoryForm.name}
@@ -327,7 +330,7 @@ const TemplatesPage: React.FC = () => {
                 />
               </div>
               <div className="mb-4">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">설명</label>
+                                 <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('category.description')}</label>
                 <textarea
                   value={categoryForm.description}
                   onChange={(e) =>
@@ -338,7 +341,7 @@ const TemplatesPage: React.FC = () => {
                 />
               </div>
               <div className="mb-6">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">색상</label>
+                                 <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('category.color')}</label>
                 <input
                   type="color"
                   value={categoryForm.color}
@@ -352,14 +355,14 @@ const TemplatesPage: React.FC = () => {
                   onClick={() => setShowCategoryModal(false)}
                   className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
                 >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-                  disabled={isLoading}
-                >
-                  {isLoading ? '추가 중...' : '추가'}
+                                     {tCommon('cancel')}
+                 </button>
+                 <button
+                   type="submit"
+                   className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                   disabled={isLoading}
+                 >
+                   {isLoading ? tTemplates('adding') : tTemplates('add')}
                 </button>
               </div>
             </form>
@@ -372,11 +375,11 @@ const TemplatesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50">
           <div className="max-h-[90vh] w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-lg">
             <h3 className="mb-4 font-semibold text-lg">
-              {editingTemplate ? '템플릿 수정' : '템플릿 추가'}
+              {editingTemplate ? tTemplates('editTemplate') : tTemplates('createTemplate')}
             </h3>
             <form onSubmit={handleCreateTemplate}>
               <div className="mb-4">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">템플릿명</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('form.name')}</label>
                 <input
                   type="text"
                   value={templateForm.name}
@@ -386,13 +389,13 @@ const TemplatesPage: React.FC = () => {
                 />
               </div>
               <div className="mb-4">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">카테고리</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('form.category')}</label>
                 <select
                   value={templateForm.categoryId}
                   onChange={(e) => setTemplateForm({ ...templateForm, categoryId: e.target.value })}
                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
-                  <option value="">카테고리 선택</option>
+                  <option value="">{tTemplates('category.selectCategory')}</option>
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
@@ -401,7 +404,7 @@ const TemplatesPage: React.FC = () => {
                 </select>
               </div>
               <div className="mb-4">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">메일 제목</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('form.subject')}</label>
                 <input
                   type="text"
                   value={templateForm.subject}
@@ -411,7 +414,7 @@ const TemplatesPage: React.FC = () => {
                 />
               </div>
               <div className="mb-4">
-                <label className="mb-2 block font-medium text-gray-700 text-sm">메일 본문</label>
+                <label className="mb-2 block font-medium text-gray-700 text-sm">{tTemplates('form.content')}</label>
                 <textarea
                   value={templateForm.content}
                   onChange={(e) => setTemplateForm({ ...templateForm, content: e.target.value })}
@@ -421,7 +424,7 @@ const TemplatesPage: React.FC = () => {
                   required
                 />
                 <p className="mt-1 text-gray-500 text-xs">
-                  변수 사용법: {'{{name}}'}, {'{{date}}'}, {'{{company}}'} 등의 형태로 입력하세요.
+                  {tTemplates('form.variableUsage')}
                 </p>
               </div>
               <div className="mb-6">
@@ -434,7 +437,7 @@ const TemplatesPage: React.FC = () => {
                     }
                     className="mr-2"
                   />
-                  <span className="text-gray-700 text-sm">다른 사용자와 공유</span>
+                  <span className="text-gray-700 text-sm">{tTemplates('form.isShared')}</span>
                 </label>
               </div>
               <div className="flex justify-end space-x-2">
@@ -453,7 +456,7 @@ const TemplatesPage: React.FC = () => {
                   }}
                   className="rounded-md border border-gray-300 px-4 py-2 text-gray-600 hover:bg-gray-50"
                 >
-                  취소
+                  {tCommon('cancel')}
                 </button>
                 <button
                   type="submit"
@@ -462,11 +465,11 @@ const TemplatesPage: React.FC = () => {
                 >
                   {isLoading
                     ? editingTemplate
-                      ? '수정 중...'
-                      : '추가 중...'
+                      ? tTemplates('editing')
+                      : tTemplates('adding')
                     : editingTemplate
-                      ? '수정'
-                      : '추가'}
+                      ? tTemplates('edit')
+                      : tTemplates('add')}
                 </button>
               </div>
             </form>

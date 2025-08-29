@@ -1,5 +1,6 @@
 import { Activity, BarChart3, Filter, Zap } from 'lucide-react'
 import type React from 'react'
+import { useFiltersTranslation } from '../../hooks/useTranslation'
 import type { FilterStatistics } from '../../types/filter'
 
 interface FilterStatsProps {
@@ -7,11 +8,13 @@ interface FilterStatsProps {
 }
 
 const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
+  const { t: tFilters } = useFiltersTranslation()
+  
   return (
     <div className="rounded-lg bg-white p-6 shadow">
       <div className="mb-6 flex items-center">
         <BarChart3 className="mr-2 h-6 w-6 text-blue-600" />
-        <h2 className="font-medium text-gray-900 text-lg">필터 사용 통계</h2>
+        <h2 className="font-medium text-gray-900 text-lg">{tFilters('filterStats.title')}</h2>
       </div>
 
       {/* 요약 통계 */}
@@ -20,7 +23,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
           <div className="flex items-center">
             <Filter className="h-8 w-8 text-blue-600" />
             <div className="ml-3">
-              <p className="font-medium text-blue-900 text-sm">전체 필터</p>
+              <p className="font-medium text-blue-900 text-sm">{tFilters('filterStats.totalFilters')}</p>
               <p className="font-semibold text-2xl text-blue-900">{statistics.totalFilters}</p>
             </div>
           </div>
@@ -30,7 +33,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
           <div className="flex items-center">
             <Activity className="h-8 w-8 text-green-600" />
             <div className="ml-3">
-              <p className="font-medium text-green-900 text-sm">활성 필터</p>
+              <p className="font-medium text-green-900 text-sm">{tFilters('filterStats.activeFilters')}</p>
               <p className="font-semibold text-2xl text-green-900">{statistics.activeFilters}</p>
             </div>
           </div>
@@ -40,7 +43,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
           <div className="flex items-center">
             <Activity className="h-8 w-8 text-gray-600" />
             <div className="ml-3">
-              <p className="font-medium text-gray-900 text-sm">비활성 필터</p>
+              <p className="font-medium text-gray-900 text-sm">{tFilters('filterStats.inactiveFilters')}</p>
               <p className="font-semibold text-2xl text-gray-900">{statistics.inactiveFilters}</p>
             </div>
           </div>
@@ -50,7 +53,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
           <div className="flex items-center">
             <Zap className="h-8 w-8 text-purple-600" />
             <div className="ml-3">
-              <p className="font-medium text-purple-900 text-sm">총 실행 횟수</p>
+              <p className="font-medium text-purple-900 text-sm">{tFilters('filterStats.totalExecutions')}</p>
               <p className="font-semibold text-2xl text-purple-900">
                 {statistics.totalExecutions.toLocaleString()}
               </p>
@@ -62,7 +65,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
       {/* 활성화 비율 */}
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between">
-          <span className="font-medium text-gray-700 text-sm">필터 활성화 비율</span>
+          <span className="font-medium text-gray-700 text-sm">{tFilters('filterStats.activationRate')}</span>
           <span className="text-gray-500 text-sm">
             {statistics.totalFilters > 0
               ? Math.round((statistics.activeFilters / statistics.totalFilters) * 100)
@@ -86,7 +89,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
       {/* 상위 필터 목록 */}
       {statistics.topFilters && statistics.topFilters.length > 0 && (
         <div>
-          <h3 className="mb-4 font-medium text-gray-900 text-md">가장 많이 실행된 필터</h3>
+          <h3 className="mb-4 font-medium text-gray-900 text-md">{tFilters('filterStats.mostExecutedFilters')}</h3>
           <div className="space-y-3">
             {statistics.topFilters.map((filter, index) => (
               <div
@@ -119,7 +122,7 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
                 </div>
                 <div className="text-right">
                   <p className="font-medium text-gray-900 text-sm">
-                    {filter.stats?.executionCount?.toLocaleString() || 0}회
+                    {filter.stats?.executionCount?.toLocaleString() || 0}{tFilters('filterStats.executions')}
                   </p>
                   <div className="flex items-center space-x-2">
                     <span
@@ -130,9 +133,9 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
                       }
                     `}
                     >
-                      {filter.isActive ? '활성' : '비활성'}
+                      {filter.isActive ? tFilters('filterStats.active') : tFilters('filterStats.inactive')}
                     </span>
-                    <span className="text-gray-500 text-xs">조건 {filter.conditionCount}개</span>
+                                          <span className="text-gray-500 text-xs">{tFilters('filterStats.conditions', { count: filter.conditionCount })}</span>
                   </div>
                 </div>
               </div>
@@ -145,8 +148,8 @@ const FilterStats: React.FC<FilterStatsProps> = ({ statistics }) => {
       {statistics.totalFilters === 0 && (
         <div className="py-8 text-center">
           <Filter className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 font-medium text-gray-900 text-sm">필터가 없습니다</h3>
-          <p className="mt-1 text-gray-500 text-sm">필터를 생성하면 여기에 통계가 표시됩니다.</p>
+          <h3 className="mt-2 font-medium text-gray-900 text-sm">{tFilters('filterStats.noFilters')}</h3>
+          <p className="mt-1 text-gray-500 text-sm">{tFilters('filterStats.createFilterToSeeStats')}</p>
         </div>
       )}
     </div>

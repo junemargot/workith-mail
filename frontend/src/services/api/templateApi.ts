@@ -15,6 +15,7 @@
 import type { PageRequest, PageResponse } from '@/types/generated/common'
 import type { TemplateCategory, TemplateDto } from '@/types/generated/models'
 import { TypedApiClient } from './index'
+import i18next from 'i18next'
 
 /**
  * 템플릿 생성 요청 타입
@@ -478,10 +479,10 @@ class TemplateApiService {
    */
   getCategoryLabel(category: TemplateCategory): string {
     const categoryLabels: Record<TemplateCategory, string> = {
-      GENERAL: '일반',
-      BUSINESS: '비즈니스',
-      PERSONAL: '개인',
-      SYSTEM: '시스템',
+      GENERAL: i18next.t('common:categories.general'),
+      BUSINESS: i18next.t('common:categories.business'),
+      PERSONAL: i18next.t('common:categories.personal'),
+      SYSTEM: i18next.t('common:categories.system'),
     }
     return categoryLabels[category] || category
   }
@@ -550,16 +551,16 @@ class TemplateApiService {
 
     // 제목 검증
     if (!subject || subject.trim().length === 0) {
-      errors.push('제목 템플릿을 입력해주세요.')
+      errors.push(i18next.t('common:template.subjectRequired'))
     } else if (subject.length > 200) {
-      errors.push('제목 템플릿은 200자를 초과할 수 없습니다.')
+      errors.push(i18next.t('common:template.subjectTooLong'))
     }
 
     // 본문 검증
     if (!bodyText || bodyText.trim().length === 0) {
-      errors.push('본문 템플릿을 입력해주세요.')
+      errors.push(i18next.t('common:template.bodyRequired'))
     } else if (bodyText.length > 10000) {
-      errors.push('본문 템플릿은 10,000자를 초과할 수 없습니다.')
+      errors.push(i18next.t('common:template.bodyTooLong'))
     }
 
     // 변수 구문 검증
@@ -570,7 +571,7 @@ class TemplateApiService {
     if (subjectMatches) {
       subjectMatches.forEach((match) => {
         if (!/^{{\w+}}$/.test(match)) {
-          errors.push(`제목의 변수 구문이 올바르지 않습니다: ${match}`)
+          errors.push(i18next.t('common:template.invalidSubjectVariable', { variable: match }))
         }
       })
     }
@@ -578,7 +579,7 @@ class TemplateApiService {
     if (bodyMatches) {
       bodyMatches.forEach((match) => {
         if (!/^{{\w+}}$/.test(match)) {
-          errors.push(`본문의 변수 구문이 올바르지 않습니다: ${match}`)
+          errors.push(i18next.t('common:template.invalidBodyVariable', { variable: match }))
         }
       })
     }
@@ -622,10 +623,10 @@ class TemplateApiService {
           const json = JSON.parse(e.target?.result as string) as TemplateExportData
           resolve(json)
         } catch (_error) {
-          reject(new Error('올바르지 않은 템플릿 파일입니다.'))
+          reject(new Error(i18next.t('common:file.invalidTemplate')))
         }
       }
-      reader.onerror = () => reject(new Error('파일을 읽는 중 오류가 발생했습니다.'))
+      reader.onerror = () => reject(new Error(i18next.t('common:file.readError')))
       reader.readAsText(file)
     })
   }

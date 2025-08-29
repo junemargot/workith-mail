@@ -21,6 +21,7 @@ import type {
   PageResponse,
   TokenInfo,
 } from '@/types/generated/common'
+import i18next from 'i18next'
 import type {
   AttachmentDto,
   FilterDto,
@@ -50,7 +51,7 @@ export class ApiResponseHelper {
     if (response.data.success) {
       return response.data.data
     }
-    throw new Error(response.data.message || '알 수 없는 오류가 발생했습니다.')
+    throw new Error(response.data.message || i18next.t('common:errors.unknown'))
   }
 
   /**
@@ -70,7 +71,7 @@ export class ApiResponseHelper {
    */
   static extractVoid(response: AxiosResponse<ApiSuccessResponse<void>>): void {
     if (!response.data.success) {
-      throw new Error(response.data.message || '요청 처리에 실패했습니다.')
+      throw new Error(response.data.message || i18next.t('common:errors.requestFailed'))
     }
   }
 
@@ -92,27 +93,27 @@ export class ApiResponseHelper {
     const status = error.response?.status
     switch (status) {
       case 400:
-        return '잘못된 요청입니다. 입력 내용을 확인해주세요.'
+        return i18next.t('common:errors.badRequest')
       case 401:
-        return '인증이 필요합니다. 다시 로그인해주세요.'
+        return i18next.t('common:errors.unauthorized')
       case 403:
-        return '접근 권한이 없습니다.'
+        return i18next.t('common:errors.forbidden')
       case 404:
-        return '요청한 리소스를 찾을 수 없습니다.'
+        return i18next.t('common:errors.notFound')
       case 409:
-        return '중복된 요청입니다.'
+        return i18next.t('common:errors.conflict')
       case 422:
-        return '입력 데이터가 올바르지 않습니다.'
+        return i18next.t('common:errors.unprocessableEntity')
       case 429:
-        return '너무 많은 요청입니다. 잠시 후 다시 시도해주세요.'
+        return i18next.t('common:errors.tooManyRequests')
       case 500:
-        return '서버 내부 오류가 발생했습니다.'
+        return i18next.t('common:errors.internalServerError')
       case 502:
-        return '서버에 연결할 수 없습니다.'
+        return i18next.t('common:errors.badGateway')
       case 503:
-        return '서비스를 사용할 수 없습니다.'
+        return i18next.t('common:errors.serviceUnavailable')
       default:
-        return error.message || '알 수 없는 오류가 발생했습니다.'
+        return error.message || i18next.t('common:errors.unknown')
     }
   }
 

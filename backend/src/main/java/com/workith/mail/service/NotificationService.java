@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.Notification;
 import com.workith.mail.domain.entity.User;
 import com.workith.mail.domain.enums.NotificationType;
@@ -31,7 +32,7 @@ public class NotificationService {
      */
     public Page<NotificationDto.Response> getNotifications(String userEmail, Pageable pageable) {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("notification.userNotFound")));
 
         return notificationRepository.findByUserOrderByCreatedAtDesc(user, pageable)
                 .map(NotificationDto.Response::from);
@@ -42,7 +43,7 @@ public class NotificationService {
      */
     public NotificationDto.UnreadCount getUnreadCount(String userEmail) {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("notification.userNotFound")));
 
         Long count = notificationRepository.countUnreadByUser(user);
         return NotificationDto.UnreadCount.of(count);
@@ -54,13 +55,13 @@ public class NotificationService {
     @Transactional
     public void markAsRead(String userEmail, UUID notificationId) {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("notification.userNotFound")));
 
         Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new IllegalArgumentException("알림을 찾을 수 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("notification.notFound")));
 
         if (!notification.getUser().getId().equals(user.getId())) {
-            throw new IllegalArgumentException("해당 알림에 대한 권한이 없습니다.");
+            throw new IllegalArgumentException(I18nUtils.getMessage("notification.noPermission"));
         }
 
         notification.markAsRead();
@@ -74,7 +75,7 @@ public class NotificationService {
     public void createAndSendNotification(String userEmail, NotificationType type, String title, 
                                         String content, String referenceId, String referenceType) {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException(I18nUtils.getMessage("notification.userNotFound")));
 
         // 알림 저장
         Notification notification = Notification.builder()
@@ -91,7 +92,7 @@ public class NotificationService {
         // WebSocket으로 실시간 전송
         sendWebSocketNotification(userEmail, type, title, content, NotificationDto.Response.from(notification));
 
-        log.info("알림 생성 및 전송 완료: {} - {}", userEmail, title);
+        log.info(I18nUtils.getMessage("notification.createSendComplete", new Object[]{userEmail, title}, null));
     }
 
     /**
@@ -112,9 +113,9 @@ public class NotificationService {
 
             // 사용자별 개인 큐로 메시지 전송
             messagingTemplate.convertAndSendToUser(userEmail, "/queue/notifications", message);
-            log.debug("WebSocket 알림 전송: {} - {}", userEmail, title);
+            log.debug(I18nUtils.getMessage("notification.websocketSendStart", new Object[]{userEmail, title}, null));
         } catch (Exception e) {
-            log.error("WebSocket 알림 전송 실패: {} - {}", userEmail, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("notification.websocketSendFailed", new Object[]{userEmail, e.getMessage()}, null), e);
         }
     }
 
@@ -123,8 +124,8 @@ public class NotificationService {
      */
     @Transactional
     public void notifyNewMessage(String userEmail, String senderName, String subject, UUID messageId) {
-        String title = "새 메일 도착";
-        String content = String.format("%s님으로부터 메일이 도착했습니다: %s", senderName, subject);
+        String title = I18nUtils.getMessage("notification.newMailTitle");
+        String content = I18nUtils.getMessage("notification.newMailContent", new Object[]{senderName, subject}, null);
         
         createAndSendNotification(userEmail, NotificationType.NEW_MESSAGE, title, content, messageId.toString(), "MESSAGE");
     }
@@ -134,8 +135,8 @@ public class NotificationService {
      */
     @Transactional
     public void notifyMessageStatusChange(String userEmail, String action, String subject, UUID messageId) {
-        String title = "메일 상태 변경";
-        String content = String.format("메일이 %s되었습니다: %s", action, subject);
+        String title = I18nUtils.getMessage("notification.statusChangeTitle");
+        String content = I18nUtils.getMessage("notification.statusChangeContent", new Object[]{action, subject}, null);
         
         createAndSendNotification(userEmail, NotificationType.MESSAGE_READ, title, content, messageId.toString(), "MESSAGE");
     }
@@ -145,8 +146,8 @@ public class NotificationService {
      */
     @Transactional
     public void notifyFilterExecution(String userEmail, String filterName, int affectedCount) {
-        String title = "필터 실행 완료";
-        String content = String.format("필터 '%s'가 실행되어 %d개의 메일이 처리되었습니다", filterName, affectedCount);
+        String title = I18nUtils.getMessage("notification.filterExecutionTitle");
+        String content = I18nUtils.getMessage("notification.filterExecutionContent", new Object[]{filterName, affectedCount}, null);
         
         createAndSendNotification(userEmail, NotificationType.FILTER_EXECUTED, title, content, null, "FILTER");
     }
@@ -163,8 +164,8 @@ public class NotificationService {
      * 메일함 업데이트 알림 (실시간으로만 전송, DB 저장 안함)
      */
     public void notifyMailboxUpdate(String userEmail, String mailboxName, long unreadCount, long totalCount) {
-        String title = "메일함 업데이트";
-        String content = String.format("%s: 새 메일 %d개, 전체 %d개", mailboxName, unreadCount, totalCount);
+        String title = I18nUtils.getMessage("notification.mailboxUpdateTitle");
+        String content = I18nUtils.getMessage("notification.mailboxUpdateContent", new Object[]{mailboxName, unreadCount, totalCount}, null);
         
         final long finalUnreadCount = unreadCount;
         final long finalTotalCount = totalCount;

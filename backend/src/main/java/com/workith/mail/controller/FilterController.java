@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.enums.FilterActionType;
 import com.workith.mail.domain.enums.FilterConditionType;
 import com.workith.mail.domain.enums.FilterOperator;
@@ -68,7 +69,7 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
@@ -86,7 +87,7 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
@@ -104,15 +105,15 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
         FilterDto.Response filter = filterService.createFilter(userId, request);
         
-        log.info("필터 생성 API 호출: 사용자={}, 필터명={}", userId, request.getName());
+        log.info(I18nUtils.getMessage("log.filter.createApi", new Object[]{userId, request.getName()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터가 생성되었습니다.", filter));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.created"), filter));
     }
 
     /**
@@ -125,15 +126,15 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
         FilterDto.Response filter = filterService.updateFilter(userId, filterId, request);
         
-        log.info("필터 수정 API 호출: 사용자={}, 필터ID={}", userId, filterId);
+        log.info(I18nUtils.getMessage("log.filter.updateApi", new Object[]{userId, filterId}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터가 수정되었습니다.", filter));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.updated"), filter));
     }
 
     /**
@@ -145,15 +146,15 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
         filterService.deleteFilter(userId, filterId);
         
-        log.info("필터 삭제 API 호출: 사용자={}, 필터ID={}", userId, filterId);
+        log.info(I18nUtils.getMessage("log.filter.deleteApi", new Object[]{userId, filterId}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터가 삭제되었습니다."));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.deleted")));
     }
 
     /**
@@ -165,15 +166,15 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
         filterService.updateFilterPriority(userId, requests);
         
-        log.info("필터 우선순위 변경 API 호출: 사용자={}, 변경 수={}", userId, requests.size());
+        log.info(I18nUtils.getMessage("log.filter.priorityUpdateApi", new Object[]{userId, requests.size()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터 우선순위가 변경되었습니다."));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.priorityChanged")));
     }
 
     /**
@@ -185,17 +186,17 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
         filterService.updateFiltersStatus(userId, request);
         
-        String action = request.getIsActive() ? "활성화" : "비활성화";
-        log.info("필터 {} API 호출: 사용자={}, 필터 수={}", action, userId, request.getFilterIds().size());
+                    String action = request.getIsActive() ? I18nUtils.getMessage("filter.activate") : I18nUtils.getMessage("filter.deactivate");
+        log.info(I18nUtils.getMessage("log.filter.bulkStatusUpdateApi", new Object[]{action, userId, request.getFilterIds().size()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success(
-                String.format("선택한 필터들이 %s되었습니다.", action)));
+                return ResponseEntity.ok(ApiResponse.success(
+            I18nUtils.getMessage("filter.statusUpdateContent", new Object[]{action}, null)));
     }
 
     /**
@@ -207,15 +208,15 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         List<String> appliedActions = filterService.applyFiltersToMessage(messageId);
         
-        log.info("필터 수동 적용 API 호출: 메시지={}, 적용 액션 수={}", messageId, appliedActions.size());
+        log.info(I18nUtils.getMessage("log.filter.applyManualApi", new Object[]{messageId, appliedActions.size()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success(
-                String.format("필터가 적용되었습니다. (액션 %d개 실행)", appliedActions.size()), appliedActions));
+                return ResponseEntity.ok(ApiResponse.success(
+            I18nUtils.getMessage("controller.filter.applied", new Object[]{appliedActions.size()}, null), appliedActions));
     }
 
     /**
@@ -228,16 +229,15 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
         FilterDto.TestResult result = filterService.testFilter(userId, filterId, request);
         
-        log.info("필터 테스트 API 호출: 사용자={}, 필터ID={}, 메시지ID={}, 매치={}", 
-                userId, filterId, request.getMessageId(), result.getMatched());
+        log.info(I18nUtils.getMessage("log.filter.testApi", new Object[]{userId, filterId, request.getMessageId(), result.getMatched()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터 테스트가 완료되었습니다.", result));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.testCompleted"), result));
     }
 
     /**
@@ -250,7 +250,7 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
@@ -292,10 +292,9 @@ public class FilterController {
         
         FilterDto.Response copiedFilter = filterService.createFilter(userId, copyRequest);
         
-        log.info("필터 복사 API 호출: 사용자={}, 원본={}, 복사본={}", 
-                userId, filterId, copiedFilter.getId());
+        log.info(I18nUtils.getMessage("log.filter.copyApi", new Object[]{userId, filterId, copiedFilter.getId()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터가 복사되었습니다.", copiedFilter));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.copied"), copiedFilter));
     }
 
     /**
@@ -307,7 +306,7 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
@@ -331,7 +330,7 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();
@@ -341,9 +340,9 @@ public class FilterController {
         
         FilterDto.Response filter = filterService.createFilter(userId, request);
         
-        log.info("필터 가져오기 API 호출: 사용자={}, 필터명={}", userId, request.getName());
+        log.info(I18nUtils.getMessage("log.filter.importApi", new Object[]{userId, request.getName()}, null));
         
-        return ResponseEntity.ok(ApiResponse.success("필터를 가져왔습니다.", filter));
+        return ResponseEntity.ok(ApiResponse.success(I18nUtils.getMessage("controller.filter.imported"), filter));
     }
 
     /**
@@ -354,7 +353,7 @@ public class FilterController {
             @AuthenticationPrincipal OAuth2UserPrincipal principal) {
         
         if (principal == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         UUID userId = principal.getId();

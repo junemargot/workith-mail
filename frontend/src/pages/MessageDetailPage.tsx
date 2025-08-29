@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useMessageDetailTranslation } from '../hooks/useTranslation'
+import i18next from 'i18next'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import api from '../services/api/index'
 import { useMailStore } from '../stores/mailStore'
@@ -8,6 +10,7 @@ import { useMailStore } from '../stores/mailStore'
 export default function MessageDetailPage() {
   const { messageId } = useParams<{ messageId: string }>()
   const navigate = useNavigate()
+  const { t: tMessageDetail } = useMessageDetailTranslation()
   const { selectedMessage, selectMessage, toggleStar, deleteMessage, markAsUnread, isLoading } =
     useMailStore()
   const [showReplyForm, setShowReplyForm] = useState(false)
@@ -40,35 +43,36 @@ export default function MessageDetailPage() {
   const handleStar = async () => {
     try {
       await toggleStar(selectedMessage.id)
-      toast.success(selectedMessage.isStarred ? '별표 해제' : '별표 표시')
+      toast.success(selectedMessage.isStarred ? tMessageDetail('starRemoved') : tMessageDetail('starAdded'))
     } catch (_error) {
-      toast.error('별표 처리에 실패했습니다.')
+      toast.error(tMessageDetail('starError'))
     }
   }
 
   const handleDelete = async () => {
-    if (window.confirm('이 메일을 삭제하시겠습니까?')) {
+    if (window.confirm(tMessageDetail('deleteConfirm'))) {
       try {
         await deleteMessage(selectedMessage.id)
-        toast.success('메일이 삭제되었습니다.')
+        toast.success(tMessageDetail('deleteSuccess'))
         navigate(-1)
       } catch (_error) {
-        toast.error('삭제에 실패했습니다.')
+        toast.error(tMessageDetail('deleteError'))
       }
     }
   }
 
   const handleMarkUnread = async () => {
-    try {
-      await markAsUnread(selectedMessage.id)
-      toast.success('읽지 않음으로 표시')
-    } catch (_error) {
-      toast.error('처리에 실패했습니다.')
+          try {
+        await markAsUnread(selectedMessage.id)
+        toast.success(tMessageDetail('markUnreadSuccess'))
+      } catch (_error) {
+        toast.error(tMessageDetail('markUnreadError'))
     }
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString('ko-KR')
+    const currentLocale = i18next.language === 'ko' ? 'ko-KR' : 'en-US'
+    return new Date(dateString).toLocaleString(currentLocale)
   }
 
   return (
@@ -87,7 +91,7 @@ export default function MessageDetailPage() {
               d="M15 19l-7-7 7-7"
             />
           </svg>
-          뒤로
+          {tMessageDetail('back')}
         </button>
 
         <div className="flex items-center space-x-2">
@@ -96,7 +100,7 @@ export default function MessageDetailPage() {
             onClick={() => handleReply('reply')}
             className="rounded-md border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
-            답장
+            {tMessageDetail('reply')}
           </button>
 
           {/* Reply All Button */}
@@ -104,7 +108,7 @@ export default function MessageDetailPage() {
             onClick={() => handleReply('reply-all')}
             className="rounded-md border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
-            전체답장
+            {tMessageDetail('replyAll')}
           </button>
 
           {/* Forward Button */}
@@ -112,7 +116,7 @@ export default function MessageDetailPage() {
             onClick={handleForward}
             className="rounded-md border border-gray-300 bg-white px-3 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
-            전달
+            {tMessageDetail('forward')}
           </button>
 
           {/* Star Button */}
@@ -143,6 +147,7 @@ export default function MessageDetailPage() {
           <button
             onClick={handleMarkUnread}
             className="rounded-md border border-gray-300 bg-white p-2 text-gray-400 hover:bg-gray-50"
+                            title={tMessageDetail('markAsUnread')}
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -158,6 +163,7 @@ export default function MessageDetailPage() {
           <button
             onClick={handleDelete}
             className="rounded-md border border-gray-300 bg-white p-2 text-red-400 hover:bg-red-50 hover:text-red-600"
+            title={tMessageDetail('delete')}
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -176,42 +182,42 @@ export default function MessageDetailPage() {
         <div className="p-6">
           {/* Subject */}
           <h1 className="mb-4 font-bold text-2xl text-gray-900">
-            {selectedMessage.subject || '(제목 없음)'}
+            {selectedMessage.subject || tMessageDetail('noSubject')}
           </h1>
 
           {/* Message Info */}
           <div className="mb-6 space-y-3 border-gray-200 border-b pb-6">
             <div className="flex items-center text-gray-600 text-sm">
-              <span className="mr-2 font-medium text-gray-900">보낸사람:</span>
+              <span className="mr-2 font-medium text-gray-900">{tMessageDetail('from')}</span>
               {selectedMessage.fromName ||
                 selectedMessage.from ||
-                selectedMessage.fromAddress ||
-                '(보낸사람 없음)'}
+                                  selectedMessage.fromAddress ||
+                  tMessageDetail('noSender')}
             </div>
 
             <div className="flex items-center text-gray-600 text-sm">
-              <span className="mr-2 font-medium text-gray-900">받는사람:</span>
+              <span className="mr-2 font-medium text-gray-900">{tMessageDetail('to')}</span>
               {(selectedMessage.toAddresses || selectedMessage.to || []).join(', ') ||
-                '(받는사람 없음)'}
+                                  tMessageDetail('noRecipient')}
             </div>
 
             {(selectedMessage.ccAddresses || selectedMessage.cc) &&
               ((selectedMessage.ccAddresses || selectedMessage.cc)?.length ?? 0) > 0 && (
                 <div className="flex items-center text-gray-600 text-sm">
-                  <span className="mr-2 font-medium text-gray-900">참조:</span>
+                  <span className="mr-2 font-medium text-gray-900">{tMessageDetail('cc')}</span>
                   {(selectedMessage.ccAddresses || selectedMessage.cc)?.join(', ')}
                 </div>
               )}
 
             <div className="flex items-center text-gray-600 text-sm">
-              <span className="mr-2 font-medium text-gray-900">날짜:</span>
+              <span className="mr-2 font-medium text-gray-900">{tMessageDetail('date')}</span>
               {formatDate(selectedMessage.receivedAt)}
             </div>
 
             {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
               <div className="flex items-center text-gray-600 text-sm">
-                <span className="mr-2 font-medium text-gray-900">첨부파일:</span>
-                <span className="text-blue-600">{selectedMessage.attachments.length}개 파일</span>
+                <span className="mr-2 font-medium text-gray-900">{tMessageDetail('attachments')}:</span>
+                                  <span className="text-blue-600">{tMessageDetail('attachmentCount', { count: selectedMessage.attachments.length })}</span>
               </div>
             )}
           </div>
@@ -219,14 +225,14 @@ export default function MessageDetailPage() {
           {/* Message Body */}
           <div className="prose max-w-none">
             <div className="whitespace-pre-wrap text-gray-900 leading-relaxed">
-              {selectedMessage.bodyText || selectedMessage.body || '(내용 없음)'}
+              {selectedMessage.bodyText || selectedMessage.body || tMessageDetail('noContent')}
             </div>
           </div>
 
           {/* Attachments */}
           {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
             <div className="mt-6 border-gray-200 border-t pt-6">
-              <h3 className="mb-3 font-medium text-gray-900 text-lg">첨부파일</h3>
+              <h3 className="mb-3 font-medium text-gray-900 text-lg">{tMessageDetail('attachments')}</h3>
               <div className="space-y-2">
                 {selectedMessage.attachments.map((attachment) => (
                   <div
@@ -248,14 +254,14 @@ export default function MessageDetailPage() {
                         />
                       </svg>
                       <span className="font-medium text-gray-900 text-sm">
-                        {attachment.displayName || attachment.filename || '파일'}
+                        {attachment.displayName || attachment.filename || tMessageDetail('file')}
                       </span>
                       <span className="ml-2 text-gray-500 text-xs">
                         (
                         {attachment.formattedSize ||
                           (attachment.size
                             ? `${(attachment.size / 1024).toFixed(1)} KB`
-                            : '크기 불명')}
+                            : tMessageDetail('unknownSize'))}
                         )
                       </span>
                     </div>
@@ -265,14 +271,14 @@ export default function MessageDetailPage() {
                           const filename =
                             attachment.displayName || attachment.filename || 'download'
                           await api.attachment.downloadFile(attachment.id, filename)
-                          toast.success('파일 다운로드가 시작되었습니다.')
+                          toast.success(tMessageDetail('downloadSuccess'))
                         } catch (_error) {
-                          toast.error('파일 다운로드에 실패했습니다.')
+                          toast.error(tMessageDetail('downloadError'))
                         }
                       }}
                       className="text-blue-600 text-sm hover:text-blue-800"
                     >
-                      다운로드
+                      {tMessageDetail('download')}
                     </button>
                   </div>
                 ))}
@@ -310,6 +316,7 @@ function ReplyModal({
   onClose: () => void
 }) {
   const navigate = useNavigate()
+  const { t: tMessageDetail } = useMessageDetailTranslation()
   const { replyToMessage, replyAllToMessage } = useMailStore()
   const [formData, setFormData] = useState({
     subject: message.subject.startsWith('Re:') ? message.subject : `Re: ${message.subject}`,
@@ -330,16 +337,16 @@ function ReplyModal({
 
       if (type === 'reply') {
         await replyToMessage(replyData)
-        toast.success('답장이 발송되었습니다!')
+        toast.success(tMessageDetail('modals.replySuccess'))
       } else {
         await replyAllToMessage(replyData)
-        toast.success('전체 답장이 발송되었습니다!')
+        toast.success(tMessageDetail('modals.replyAllSuccess'))
       }
 
       onClose()
       navigate('/mailbox/sent')
     } catch (_error) {
-      toast.error('답장 발송에 실패했습니다.')
+      toast.error(tMessageDetail('modals.replyError'))
     } finally {
       setIsSubmitting(false)
     }
@@ -349,7 +356,7 @@ function ReplyModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-bold text-xl">{type === 'reply' ? '답장' : '전체 답장'}</h2>
+          <h2 className="font-bold text-xl">{type === 'reply' ? tMessageDetail('modals.reply') : tMessageDetail('modals.replyAll')}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -364,7 +371,7 @@ function ReplyModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">제목</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tMessageDetail('modals.subject')}</label>
             <input
               type="text"
               value={formData.subject}
@@ -375,13 +382,13 @@ function ReplyModal({
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">내용</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tMessageDetail('modals.content')}</label>
             <textarea
               value={formData.body}
               onChange={(e) => setFormData((prev) => ({ ...prev, body: e.target.value }))}
               rows={12}
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
-              placeholder="답장 내용을 입력하세요..."
+              placeholder={tMessageDetail('modals.replyPlaceholder')}
               required
             />
           </div>
@@ -392,14 +399,14 @@ function ReplyModal({
               onClick={onClose}
               className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50"
             >
-              취소
+              {tMessageDetail('modals.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {isSubmitting ? '발송 중...' : '답장 보내기'}
+              {isSubmitting ? tMessageDetail('modals.sending') : tMessageDetail('modals.send')}
             </button>
           </div>
         </form>
@@ -411,6 +418,7 @@ function ReplyModal({
 // Forward Modal Component
 function ForwardModal({ message, onClose }: { message: any; onClose: () => void }) {
   const navigate = useNavigate()
+  const { t: tMessageDetail } = useMessageDetailTranslation()
   const { forwardMessage } = useMailStore()
   const [formData, setFormData] = useState({
     to: [] as string[],
@@ -441,7 +449,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
         if (type === 'to') setToInput('')
         else setCcInput('')
       } else if (input) {
-        toast.error('유효한 이메일 주소를 입력해주세요.')
+        toast.error(tMessageDetail('modals.invalidEmail'))
       }
     }
   }
@@ -457,7 +465,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
     e.preventDefault()
 
     if (formData.to.length === 0) {
-      toast.error('받는 사람을 입력해주세요.')
+      toast.error(tMessageDetail('modals.toRequired'))
       return
     }
 
@@ -472,11 +480,11 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
         bodyText: formData.body,
       })
 
-      toast.success('메일이 전달되었습니다!')
+      toast.success(tMessageDetail('modals.forwardSuccess'))
       onClose()
       navigate('/mailbox/sent')
     } catch (_error) {
-      toast.error('메일 전달에 실패했습니다.')
+      toast.error(tMessageDetail('modals.forwardError'))
     } finally {
       setIsSubmitting(false)
     }
@@ -486,7 +494,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-bold text-xl">메일 전달</h2>
+          <h2 className="font-bold text-xl">{tMessageDetail('modals.forward')}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -502,7 +510,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* To Field */}
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">받는사람 *</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tMessageDetail('modals.to')}</label>
             <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
               <div className="mb-2 flex flex-wrap gap-2">
                 {formData.to.map((email, index) => (
@@ -526,7 +534,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
                 value={toInput}
                 onChange={(e) => setToInput(e.target.value)}
                 onKeyDown={(e) => handleEmailInputKeyDown(e, 'to')}
-                placeholder="이메일 주소를 입력하고 Enter를 누르세요"
+                placeholder={tMessageDetail('modals.emailPlaceholder')}
                 className="w-full border-none text-sm outline-none"
               />
             </div>
@@ -535,14 +543,14 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
               onClick={() => setShowCC(!showCC)}
               className="mt-1 text-gray-600 text-sm hover:text-gray-900"
             >
-              참조
+              {tMessageDetail('modals.cc')}
             </button>
           </div>
 
           {/* CC Field */}
           {showCC && (
             <div>
-              <label className="mb-1 block font-medium text-gray-700 text-sm">참조</label>
+              <label className="mb-1 block font-medium text-gray-700 text-sm">{tMessageDetail('modals.cc')}</label>
               <div className="rounded-md border border-gray-300 p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {formData.cc.map((email, index) => (
@@ -566,7 +574,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
                   value={ccInput}
                   onChange={(e) => setCcInput(e.target.value)}
                   onKeyDown={(e) => handleEmailInputKeyDown(e, 'cc')}
-                  placeholder="참조할 이메일 주소를 입력하세요"
+                  placeholder={tMessageDetail('modals.ccPlaceholder')}
                   className="w-full border-none text-sm outline-none"
                 />
               </div>
@@ -574,7 +582,7 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
           )}
 
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">제목</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tMessageDetail('modals.subject')}</label>
             <input
               type="text"
               value={formData.subject}
@@ -585,13 +593,13 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-gray-700 text-sm">내용</label>
+            <label className="mb-1 block font-medium text-gray-700 text-sm">{tMessageDetail('modals.content')}</label>
             <textarea
               value={formData.body}
               onChange={(e) => setFormData((prev) => ({ ...prev, body: e.target.value }))}
               rows={8}
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
-              placeholder="전달 메시지를 입력하세요..."
+              placeholder={tMessageDetail('modals.forwardPlaceholder')}
             />
           </div>
 
@@ -601,14 +609,14 @@ function ForwardModal({ message, onClose }: { message: any; onClose: () => void 
               onClick={onClose}
               className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 text-sm hover:bg-gray-50"
             >
-              취소
+              {tMessageDetail('modals.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="rounded-md border border-transparent bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {isSubmitting ? '전달 중...' : '전달하기'}
+              {isSubmitting ? tMessageDetail('modals.forwarding') : tMessageDetail('modals.forwardSend')}
             </button>
           </div>
         </form>

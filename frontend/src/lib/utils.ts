@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import i18next from 'i18next'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -10,18 +11,21 @@ export function formatDate(date: string | Date): string {
   const now = new Date()
   const diffTime = now.getTime() - d.getTime()
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
+  
+  // Get current locale from i18next
+  const currentLocale = i18next.language === 'ko' ? 'ko-KR' : 'en-US'
 
   if (diffDays === 0) {
-    return d.toLocaleTimeString('ko-KR', {
+    return d.toLocaleTimeString(currentLocale, {
       hour: '2-digit',
       minute: '2-digit',
     })
   } else if (diffDays === 1) {
-    return '어제'
+    return i18next.t('ui.date.yesterday')
   } else if (diffDays < 7) {
-    return `${diffDays}일 전`
+    return i18next.t('ui.date.daysAgo', { count: diffDays })
   } else {
-    return d.toLocaleDateString('ko-KR', {
+    return d.toLocaleDateString(currentLocale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
