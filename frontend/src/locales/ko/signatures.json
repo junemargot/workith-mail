@@ -37,5 +37,7 @@
   "adding": "추가 중...",
   "edit": "수정",
   "editing": "수정 중...",
-  "close": "닫기"
+  "close": "닫기",
+  "imageIncluded": "이미지 포함됨",
+  "viewImage": "이미지 보기"
 }

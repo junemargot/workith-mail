@@ -5,7 +5,7 @@
   "createSignature": "Create Signature",
   "editSignature": "Edit Signature",
   "deleteSignature": "Delete Signature",
-  "setDefault": "Set as Default",
+  "setDefault": "Set Default",
   "duplicate": "Duplicate",
   "noSignatures": "No signatures created",
   "createFirstSignature": "Create your first signature",
@@ -37,5 +37,7 @@
   "adding": "Adding...",
   "edit": "Edit",
   "editing": "Editing...",
-  "close": "Close"
+  "close": "Close",
+  "imageIncluded": "Image Included",
+  "viewImage": "View Image"
 }

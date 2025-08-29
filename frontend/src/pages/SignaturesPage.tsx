@@ -5,6 +5,13 @@ import LoadingSpinner from '../components/ui/LoadingSpinner'
 import type { MailSignature } from '../services/signatureApi'
 import { useSignatureStore } from '../stores/signatureStore'
 
+// 아이콘 컴포넌트
+const ImageIcon = () => (
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+  </svg>
+)
+
 const SignaturesPage: React.FC = () => {
   const { t: tSignatures } = useSignaturesTranslation()
   const { t: tCommon } = useCommonTranslation()
@@ -266,9 +273,23 @@ const SignaturesPage: React.FC = () => {
                 <div className="text-sm" dangerouslySetInnerHTML={{ __html: signature.content }} />
               </div>
 
-              {signature.includeImage && signature.imageUrl && (
-                <div className="mt-2 text-gray-500 text-xs">{tSignatures('form.includeImage')}: {signature.imageUrl}</div>
-              )}
+                             {signature.includeImage && signature.imageUrl && (
+                 <div className="mt-3 flex items-center space-x-2 rounded-md bg-blue-50 p-2">
+                   <ImageIcon />
+                   <span className="text-xs font-medium text-blue-700">{tSignatures('imageIncluded')}</span>
+                   <a 
+                     href={signature.imageUrl}
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     className="ml-auto text-blue-600 hover:text-blue-800 transition-colors"
+                     title={tSignatures('viewImage')}
+                   >
+                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                     </svg>
+                   </a>
+                 </div>
+               )}
             </div>
           ))
         )}
