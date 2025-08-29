@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/dev")
 @RequiredArgsConstructor
-@Profile("dev")
+@Profile({"dev", "smtp"})
 public class DevTestController {
 
     private final JwtTokenProvider jwtTokenProvider;

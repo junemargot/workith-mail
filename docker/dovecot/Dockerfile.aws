@@ -1,0 +1,67 @@
+FROM alpine:3.18
+
+# Dovecot IMAP/POP3 서버
+LABEL maintainer="Workith Mail Team"
+LABEL description="Dovecot IMAP/POP3 Server for wrkth.in domain"
+
+# 패키지 설치
+RUN apk add --no-cache \
+    dovecot \
+    dovecot-lmtpd \
+    dovecot-pgsql \
+    dovecot-pop3d \
+    dovecot-submissiond \
+    dovecot-pigeonhole-plugin \
+    openssl \
+    ca-certificates \
+    tzdata \
+    bash
+
+# 타임존 설정
+ENV TZ=Asia/Seoul
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# Dovecot 사용자 및 그룹 생성 (이미 존재할 수 있으므로 체크)
+RUN (getent group dovecot || addgroup -g 1000 -S dovecot) && \
+    (getent passwd dovecot || adduser -u 1000 -S dovecot -G dovecot) && \
+    (getent group vmail || addgroup -g 1001 -S vmail) && \
+    (getent passwd vmail || adduser -u 1001 -S vmail -G vmail)
+
+# 디렉토리 생성
+RUN mkdir -p \
+    /var/mail \
+    /var/lib/dovecot \
+    /var/log/dovecot \
+    /etc/dovecot/sql \
+    /etc/dovecot/conf.d \
+    /run/dovecot
+
+# 권한 설정
+RUN chown -R vmail:vmail /var/mail && \
+    chown -R dovecot:dovecot /var/lib/dovecot && \
+    chown -R dovecot:dovecot /var/log/dovecot && \
+    chown -R dovecot:dovecot /run/dovecot
+
+# Dovecot 설정 파일
+COPY dovecot.conf /etc/dovecot/dovecot.conf.template
+COPY conf.d/*.conf /etc/dovecot/conf.d/
+
+# SQL 쿼리 파일 (가상 사용자 인증)
+COPY sql/dovecot-sql.conf /etc/dovecot/sql/
+
+# 엔트리포인트 스크립트
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# 볼륨 설정
+VOLUME ["/var/mail", "/etc/dovecot/custom"]
+
+# 포트 노출
+EXPOSE 110 143 993 995 4190
+
+# 헬스체크
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s \
+    CMD doveadm service status || exit 1
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["dovecot", "-F"]

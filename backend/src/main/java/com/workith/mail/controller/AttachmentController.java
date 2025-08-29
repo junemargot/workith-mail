@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -50,6 +51,7 @@ import java.util.UUID;
  */
 @Slf4j
 @RestController
+@ConditionalOnProperty(name = "app.minio.enabled", havingValue = "true", matchIfMissing = false)
 @RequestMapping("/api/v1/attachments")
 @Tag(
     name = "Attachment", 
@@ -143,7 +145,7 @@ public class AttachmentController {
                                 "uploadedAt": "2024-01-15T14:30:00",
                                 "isInline": false,
                                 "contentId": null,
-                                "downloadUrl": "https://minio.workith.com/bucket/files/..."
+                                "downloadUrl": "https://minio.wrkth.in/bucket/files/..."
                               }
                             }
                             """

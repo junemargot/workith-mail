@@ -41,7 +41,7 @@ spring:
       host: redis
       port: 6379
       password: ${REDIS_PASSWORD:mail_redis_password}
-      timeout: 3000ms
+      timeout: 3000
       jedis:
         pool:
           max-active: 5            # 개발 환경 최적화
@@ -69,6 +69,7 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     clean-disabled: false          # 개발 환경에서는 clean 허용
+    validate-on-migrate: false     # 체크섬 검증 비활성화 (개발 환경)
 
   # 파일 업로드 설정
   servlet:
@@ -77,26 +78,26 @@ spring:
       max-request-size: 100MB
       enabled: true
 
-  # 메일 설정 (AWS SES 사용 - 개발 환경)
+  # 메일 설정 (SMTP 프로바이더 사용 - Postfix/Dovecot)
   mail:
-    # AWS SES로 우회하여 메일 발송 (포트 25 제한 회피)
-    provider: ses
+    # Postfix/Dovecot 메일 서버 사용
+    provider: smtp
     properties:
       mail:
         smtp:
-          auth: false
+          auth: false              # 내부 네트워크에서는 인증 불필요
           starttls:
-            enable: false
-        debug: false               # 운영 환경에서는 디버그 비활성화
+            enable: true           # STARTTLS 활성화
+        debug: true                # 개발 환경에서는 디버그 활성화
 
 # 서버 설정
 server:
   port: 8082
   # 에러 페이지 설정
   error:
-    include-message: on_param      # 개발 환경에서는 상세 에러 메시지 표시
-    include-stacktrace: on_param
-    include-binding-errors: on_param
+    include-message: on-param      # 개발 환경에서는 상세 에러 메시지 표시
+    include-stacktrace: on-param
+    include-binding-errors: on-param
 
 # 관리 엔드포인트 설정
 management:
@@ -156,7 +157,7 @@ jwt:
 app:
   # CORS 설정 (개발 환경 허용)
   cors:
-    allowed-origins: "https://dev.workith.com,https://*.workith.com,http://localhost:3000,http://localhost:5173"
+    allowed-origins: "https://dev.wrkth.in,https://*.wrkth.in,http://localhost:3000,http://localhost:5173"
     allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
     allowed-headers: "*"
     allow-credentials: true
@@ -200,19 +201,54 @@ dev:
     metrics-export: true
     tracing-enabled: false       # 개발 환경에서는 트레이싱 비활성화
 
-# AWS SES 설정 (개발 환경)
-aws:
-  ses:
-    region: ${AWS_SES_REGION:ap-northeast-2}
-    from-email: ${AWS_SES_FROM_EMAIL:dev@workith.com}
-    from-name: "Workith Mail Dev"
-    # Sandbox 모드에서는 검증된 이메일로만 발송 가능
-    sandbox-mode: true
-    configuration-set: workith-mail-dev
-    max-send-rate: 14  # 초당 최대 발송 수 (SES 샌드박스 제한)
-    max-send-quota: 200  # 일일 최대 발송 수 (SES 샌드박스 제한)
-    retry-attempts: 3
-    retry-delay: 1000  # 밀리초
+# SMTP 메일 서버 설정 (Postfix/Dovecot)
+mail:
+  provider: smtp  # smtp provider 활성화
+  default-from: noreply@wrkth.in
+  max-message-size: 52428800  # 50MB
+
+  # SMTP 설정 (Postfix)
+  smtp:
+    host: ${SMTP_HOST:postfix}      # Docker 내부 네트워크에서 Postfix 서비스
+    port: ${SMTP_PORT:587}          # Submission 포트 (STARTTLS)
+    # username: ${SMTP_USERNAME:}     # 내부 네트워크에서는 인증 불필요
+    # password: ${SMTP_PASSWORD:}
+    from: noreply@wrkth.in
+    reply-to: support@wrkth.in
+    auth: false                     # 내부 네트워크에서는 인증 불필요
+    starttls: true                 # STARTTLS 활성화 (보안 연결)
+    ssl: false                      # SSL/TLS는 별도 포트(465) 사용시 활성화
+    timeout: 10000
+    connection-timeout: 10000
+
+  # IMAP 설정 (Dovecot)
+  imap:
+    host: ${IMAP_HOST:dovecot}      # Docker 내부 네트워크에서 Dovecot 서비스
+    port: ${IMAP_PORT:143}          # IMAP 포트
+    ssl: false                      # 내부 네트워크에서는 SSL 불필요
+    starttls: true
+    auth: false
+    idle-enabled: true  # IDLE 명령 활성화 (실시간 메일 수신)
+    idle-timeout: 300000  # 5분
+    connection-pool-size: 10
+    socket-timeout: 10000
+
+  # 발송 제한 설정
+  limits:
+    daily-send-limit: 10000
+    hourly-send-limit: 1000
+    max-recipients-per-message: 100
+
+  # 메일 서버 기능 설정
+  server:
+    domain: wrkth.in
+    hostname: mail.wrkth.in
+    auto-create-users: true         # OAuth2 사용자 자동 생성
+    enable-dkim: true               # DKIM 서명 활성화
+    enable-spf: true                # SPF 검사 활성화
+    enable-dmarc: true              # DMARC 정책 활성화
+    enable-spam-filter: true        # SpamAssassin 스팸 필터 활성화
+    enable-virus-scan: true         # ClamAV 바이러스 스캔 활성화
 
 # 외부 서비스 설정
 external:

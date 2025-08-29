@@ -66,11 +66,11 @@ done
 echo
 
 echo "🌐 외부 서비스 접근성"
-if ! check_status "HTTPS (dev.workith.com)" "curl -s -o /dev/null -w '%{http_code}' --connect-timeout 10 https://dev.workith.com" "200"; then
+if ! check_status "HTTPS (dev.wrkth.in)" "curl -s -o /dev/null -w '%{http_code}' --connect-timeout 10 https://dev.wrkth.in" "200"; then
     ((health_issues++))
 fi
 
-if ! check_status "HTTP Redirect" "curl -s -o /dev/null -w '%{http_code}' --connect-timeout 5 http://dev.workith.com" "301"; then
+if ! check_status "HTTP Redirect" "curl -s -o /dev/null -w '%{http_code}' --connect-timeout 5 http://dev.wrkth.in" "301"; then
     ((health_issues++))
 fi
 
@@ -106,7 +106,7 @@ fi
 
 # SSL 인증서 확인
 echo -n "  🔒 SSL 인증서: "
-ssl_expiry=$(echo | openssl s_client -connect dev.workith.com:443 -servername dev.workith.com 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+ssl_expiry=$(echo | openssl s_client -connect dev.wrkth.in:443 -servername dev.wrkth.in 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
 if [[ -n "$ssl_expiry" ]]; then
     expiry_date=$(date -d "$ssl_expiry" +%s 2>/dev/null || date -j -f "%b %d %T %Y %Z" "$ssl_expiry" +%s 2>/dev/null)
     current_date=$(date +%s)

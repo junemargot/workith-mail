@@ -58,4 +58,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Page<User> findByNameContainingOrEmailContainingOrEmployeeIdContaining(
             String name, String email, String employeeId, Pageable pageable);
+
+    /**
+     * 상태별로 사용자를 이름 순으로 정렬하여 조회
+     */
+    List<User> findByStatusOrderByNameAsc(UserStatus status);
 }

@@ -10,7 +10,9 @@ import com.workith.mail.repository.MessageRepository;
 import com.workith.mail.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -26,12 +28,17 @@ public class MailboxService {
     private final MailboxRepository mailboxRepository;
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
+    private final DistributedLockService distributedLockService;
 
     @Autowired
-    public MailboxService(MailboxRepository mailboxRepository, UserRepository userRepository, MessageRepository messageRepository) {
+    public MailboxService(MailboxRepository mailboxRepository, 
+                         UserRepository userRepository, 
+                         MessageRepository messageRepository,
+                         DistributedLockService distributedLockService) {
         this.mailboxRepository = mailboxRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
+        this.distributedLockService = distributedLockService;
     }
 
     /**
@@ -198,83 +205,127 @@ public class MailboxService {
 
     /**
      * 사용자의 기본 메일함들 생성 (UserService에서 호출)
+     * 분산 락을 사용하여 동시성 문제 해결
      */
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public void createDefaultMailboxesForUser(User user) {
-        createDefaultMailboxes(user);
+        // 분산 락이 있으면 사용, 없으면 직접 실행
+        if (distributedLockService != null) {
+            distributedLockService.executeUserCreationWithLock(
+                user.getEmail(),
+                () -> {
+                    createDefaultMailboxes(user);
+                    return null;
+                }
+            );
+        } else {
+            createDefaultMailboxes(user);
+        }
     }
 
     /**
      * 사용자의 기본 메일함들 생성 (회원가입 시)
+     * SERIALIZABLE 격리 수준으로 완전한 격리 보장
      */
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public void createDefaultMailboxes(User user) {
+        log.info("사용자 {} 의 기본 메일함 생성 시작", user.getEmail());
         createMissingDefaultMailboxes(user);
     }
 
     /**
      * 존재하지 않는 기본 메일함들만 생성
+     * 데이터베이스 제약조건과 함께 다층 방어 구현
      */
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public void createMissingDefaultMailboxes(User user) {
-        List<Mailbox> mailboxesToCreate = new ArrayList<>();
+        // 각 메일박스 타입별로 개별적으로 생성 시도
+        // 데이터베이스 UNIQUE 제약조건이 있으므로 중복 시 예외 발생
+        // INBOX 생성
+        createMailboxIfNotExists(user, MailboxType.INBOX, I18nUtils.getMessage("mailbox.inbox"), 1);
+
+        // SENT 생성
+        createMailboxIfNotExists(user, MailboxType.SENT, I18nUtils.getMessage("mailbox.sent"), 2);
+
+        // DRAFTS 생성
+        createMailboxIfNotExists(user, MailboxType.DRAFTS, I18nUtils.getMessage("mailbox.drafts"), 3);
+
+        // TRASH 생성
+        createMailboxIfNotExists(user, MailboxType.TRASH, I18nUtils.getMessage("mailbox.trash"), 4);
         
-        // INBOX 확인 및 생성
-        if (findUserMailboxByType(user.getId(), MailboxType.INBOX).isEmpty()) {
-            Mailbox inbox = Mailbox.builder()
-                    .user(user)
-                    .name(I18nUtils.getMessage("mailbox.inbox"))
-                    .type(MailboxType.INBOX)
-                    .sortOrder(1)
-                    .totalCount(0)
-                    .unreadCount(0)
-                    .build();
-            mailboxesToCreate.add(inbox);
+        log.info("사용자 {} 의 기본 메일함 생성 완료", user.getEmail());
+    }
+    
+    /**
+     * 개별 메일박스 생성 (중복 시 무시)
+     * 데이터베이스 UNIQUE 제약조건으로 중복 방지
+     */
+    private void createMailboxIfNotExists(User user, MailboxType type, String name, int sortOrder) {
+        // 분산 락을 사용하여 특정 사용자의 특정 타입 메일박스 생성을 원자적으로 처리
+        if (distributedLockService != null) {
+            distributedLockService.executeMailboxCreationWithLock(
+                user.getId().toString(),
+                type.toString(),
+                () -> {
+                    createMailboxInternal(user, type, name, sortOrder);
+                    return null;
+                }
+            );
+        } else {
+            // 분산 락이 없으면 직접 생성
+            createMailboxInternal(user, type, name, sortOrder);
         }
-
-        // SENT 확인 및 생성
-        if (findUserMailboxByType(user.getId(), MailboxType.SENT).isEmpty()) {
-            Mailbox sent = Mailbox.builder()
-                    .user(user)
-                    .name(I18nUtils.getMessage("mailbox.sent"))
-                    .type(MailboxType.SENT)
-                    .sortOrder(2)
-                    .totalCount(0)
-                    .unreadCount(0)
-                    .build();
-            mailboxesToCreate.add(sent);
+    }
+    
+    /**
+     * 실제 메일박스 생성 로직
+     */
+    private void createMailboxInternal(User user, MailboxType type, String name, int sortOrder) {
+        try {
+            // 먼저 존재 여부 확인
+            Optional<Mailbox> existing = mailboxRepository.findByUserIdAndType(user.getId(), type);
+            
+            if (existing.isEmpty()) {
+                Mailbox mailbox = Mailbox.builder()
+                        .user(user)
+                        .name(name)
+                        .type(type)
+                        .sortOrder(sortOrder)
+                        .totalCount(0)
+                        .unreadCount(0)
+                        .build();
+                
+                mailboxRepository.save(mailbox);
+                log.info("메일박스 생성 성공: 사용자={}, 타입={}", user.getEmail(), type);
+                
+                // 생성 로그 기록 (추적용)
+                logMailboxCreation(user.getId(), type, "CREATE_SUCCESS");
+            } else {
+                log.debug("메일박스 이미 존재: 사용자={}, 타입={}", user.getEmail(), type);
+            }
+        } catch (DataIntegrityViolationException e) {
+            // UNIQUE 제약조건 위반 - 이미 다른 스레드/인스턴스에서 생성됨
+            log.debug("메일박스 이미 생성됨 (동시성): 사용자={}, 타입={}", user.getEmail(), type);
+            logMailboxCreation(user.getId(), type, "DUPLICATE_PREVENTED");
+        } catch (Exception e) {
+            log.error("메일박스 생성 실패: 사용자={}, 타입={}, 오류={}", 
+                    user.getEmail(), type, e.getMessage(), e);
+            logMailboxCreation(user.getId(), type, "CREATE_FAILED: " + e.getMessage());
+            throw e;
         }
-
-        // DRAFTS 확인 및 생성
-        if (findUserMailboxByType(user.getId(), MailboxType.DRAFTS).isEmpty()) {
-            Mailbox drafts = Mailbox.builder()
-                    .user(user)
-                    .name(I18nUtils.getMessage("mailbox.drafts"))
-                    .type(MailboxType.DRAFTS)
-                    .sortOrder(3)
-                    .totalCount(0)
-                    .unreadCount(0)
-                    .build();
-            mailboxesToCreate.add(drafts);
-        }
-
-        // TRASH 확인 및 생성
-        if (findUserMailboxByType(user.getId(), MailboxType.TRASH).isEmpty()) {
-            Mailbox trash = Mailbox.builder()
-                    .user(user)
-                    .name(I18nUtils.getMessage("mailbox.trash"))
-                    .type(MailboxType.TRASH)
-                    .sortOrder(4)
-                    .totalCount(0)
-                    .unreadCount(0)
-                    .build();
-            mailboxesToCreate.add(trash);
-        }
-
-        if (!mailboxesToCreate.isEmpty()) {
-            mailboxRepository.saveAll(mailboxesToCreate);
-            log.info(I18nUtils.getMessage("mailbox.defaultMailboxesCreated", 
-                    new Object[]{mailboxesToCreate.size(), user.getEmail()}, null));
+    }
+    
+    /**
+     * 메일박스 생성 로그 기록 (문제 추적용)
+     */
+    private void logMailboxCreation(UUID userId, MailboxType type, String action) {
+        try {
+            String sql = "INSERT INTO mailbox_creation_logs (user_id, mailbox_type, action, details, created_at) " +
+                        "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)";
+            // 실제 구현은 JdbcTemplate 또는 별도 Repository 사용 권장
+            log.debug("메일박스 생성 로그: userId={}, type={}, action={}", userId, type, action);
+        } catch (Exception e) {
+            log.warn("메일박스 생성 로그 기록 실패: {}", e.getMessage());
         }
     }
 

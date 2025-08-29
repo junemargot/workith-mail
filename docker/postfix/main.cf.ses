@@ -1,0 +1,60 @@
+# Postfix main.cf for AWS SES Relay
+
+# 기본 설정
+smtpd_banner = $myhostname ESMTP
+biff = no
+append_dot_mydomain = no
+readme_directory = no
+compatibility_level = 2
+
+# 호스트 설정
+myhostname = mail.workith.com
+mydomain = workith.com
+myorigin = $mydomain
+mydestination = 
+relay_domains = *
+mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128 172.16.0.0/12 192.168.0.0/16 10.0.0.0/8
+
+# 크기 제한
+message_size_limit = 52428800
+mailbox_size_limit = 1073741824
+
+# AWS SES 릴레이 설정
+relayhost = [email-smtp.ap-northeast-2.amazonaws.com]:587
+smtp_sasl_auth_enable = yes
+smtp_sasl_security_options = noanonymous
+smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
+smtp_use_tls = yes
+smtp_tls_security_level = encrypt
+smtp_tls_note_starttls_offer = yes
+smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
+
+# DNS 설정 - 중요!
+disable_dns_lookups = no
+smtp_dns_support_level = enabled
+smtp_host_lookup = dns, native
+
+# 로컬 메일 수신 설정
+smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination
+smtpd_recipient_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination
+smtpd_client_restrictions = permit_mynetworks, reject
+
+# TLS 설정 (수신)
+smtpd_use_tls = yes
+smtpd_tls_cert_file = /etc/letsencrypt/live/dev.workith.com/fullchain.pem
+smtpd_tls_key_file = /etc/letsencrypt/live/dev.workith.com/privkey.pem
+smtpd_tls_security_level = may
+smtpd_tls_protocols = !SSLv2, !SSLv3
+
+# 큐 설정
+maximal_queue_lifetime = 1d
+bounce_queue_lifetime = 1d
+maximal_backoff_time = 1h
+minimal_backoff_time = 5m
+queue_run_delay = 5m
+
+# 가상 별칭
+virtual_alias_maps = hash:/etc/postfix/virtual
+
+# 로그 레벨
+debug_peer_level = 2

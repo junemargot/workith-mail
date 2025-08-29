@@ -27,7 +27,7 @@ echo "3️⃣ AWS CLI로 직접 테스트 메일 발송"
 echo "----------------------------------------"
 cat << 'EOF'
 aws ses send-email \
-  --from dev@workith.com \
+  --from dev@wrkth.in \
   --to joonsung.um@gmail.com \
   --subject "[테스트] AWS SES CLI 테스트" \
   --text "AWS CLI를 통한 SES 테스트 메일입니다." \
@@ -39,12 +39,12 @@ echo ""
 echo "4️⃣ 애플리케이션 API로 테스트"
 echo "----------------------------------------"
 echo "먼저 Google OAuth 로그인:"
-echo "open https://dev.workith.com/oauth2/authorization/google"
+echo "open https://dev.wrkth.in/oauth2/authorization/google"
 echo ""
 echo "JWT 토큰 획득 후:"
 cat << 'EOF'
 JWT_TOKEN="your-jwt-token-here"
-curl -X POST https://dev.workith.com/api/v1/messages \
+curl -X POST https://dev.wrkth.in/api/v1/messages \
   -H "Authorization: Bearer $JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -74,7 +74,7 @@ echo "----------------------------------------"
 echo "ssh -i ~/.ssh/workith-mail-dev.pem ec2-user@43.200.102.221"
 echo ""
 echo "또는"
-echo "ssh -i ~/.ssh/workith-mail-dev.pem ec2-user@dev.workith.com"
+echo "ssh -i ~/.ssh/workith-mail-dev.pem ec2-user@dev.wrkth.in"
 echo ""
 
 # 8. Docker 컨테이너 로그 확인

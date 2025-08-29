@@ -114,6 +114,13 @@ public class Attachment extends BaseEntity {
     }
     
     /**
+     * 편의 메서드: getSize() - 파일 크기 반환 (sizeBytes와 동일)
+     */
+    public Integer getSize() {
+        return sizeBytes;
+    }
+
+    /**
      * 파일 무결성 검증 가능 여부 확인
      * checksum 또는 etag가 있으면 무결성 검증 가능
      * 
