@@ -190,7 +190,6 @@ upload:
 
 # MinIO 설정 - Phase 1 MVP 파일 업로드 서비스
 minio:
-  enabled: false  # MinIO 비활성화 (로컬 개발시)
   endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
   access-key: ${MINIO_ACCESS_KEY:minioadmin}
   secret-key: ${MINIO_SECRET_KEY:minioadmin123}
