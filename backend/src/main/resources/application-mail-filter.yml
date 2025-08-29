@@ -1,0 +1,158 @@
+# Mail Filter 프로파일 설정
+# Content Filter 서비스로 동작하는 Spring Boot 애플리케이션
+
+# 서버 설정
+server:
+  port: 10025  # Content Filter 포트 (Postfix가 연결)
+  servlet:
+    context-path: /
+
+# Spring 설정
+spring:
+  application:
+    name: workith-mail-filter
+    
+  # 불필요한 자동 설정 비활성화 (Content Filter는 웹 UI 불필요)
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.websocket.servlet.WebSocketServletAutoConfiguration
+      
+  # 데이터베이스 설정
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/mail_db}
+    username: ${SPRING_DATASOURCE_USERNAME:mail_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:mail_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10  # Content Filter는 적은 연결로도 충분
+      minimum-idle: 2
+      connection-timeout: 10000
+      
+  # JPA 설정
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Content Filter는 스키마 변경 안함
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        show_sql: false
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        
+  # Redis 설정
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:redis}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+      timeout: 3000
+      
+  # MinIO 설정
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://minio:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: workith-mail-attachments
+    
+# Mail Filter 전용 설정
+mail:
+  filter:
+    enabled: true
+    
+    # 스팸 필터링 설정
+    spam:
+      enabled: true
+      threshold: 5.0  # SpamAssassin 점수 기준
+      quarantine: true  # 스팸 메일 격리 보관
+      
+    # 바이러스 스캔 설정
+    virus:
+      enabled: true
+      clamav-host: clamav
+      clamav-port: 3310
+      reject-on-virus: true
+      
+    # 첨부파일 필터링
+    attachment:
+      enabled: true
+      max-size: 52428800  # 50MB
+      blocked-extensions:
+        - .exe
+        - .bat
+        - .cmd
+        - .scr
+        - .vbs
+        - .js
+      scan-archives: true
+      
+    # 컨텐츠 필터링
+    content:
+      enabled: true
+      max-message-size: 52428800  # 50MB
+      check-dkim: true
+      check-spf: true
+      check-dmarc: true
+      
+    # 처리 옵션
+    processing:
+      async: true
+      thread-pool-size: 10
+      queue-capacity: 100
+      timeout: 30000  # 30초
+      
+    # 응답 설정
+    response:
+      # Postfix 응답 코드
+      accept: "250 2.0.0 Message accepted"
+      reject: "550 5.7.1 Message rejected"
+      defer: "451 4.7.1 Service temporarily unavailable"
+      
+# SMTP 서버 설정 (Content Filter가 SMTP 서버로 동작)
+smtp:
+  server:
+    enabled: true
+    port: 10025
+    hostname: localhost
+    max-connections: 100
+    connection-timeout: 30000
+    
+# 액추에이터 설정 (헬스체크용)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      
+# 로깅 설정
+logging:
+  level:
+    root: INFO
+    com.workith.mail.mailserver: DEBUG
+    com.workith.mail.mailserver.filter: DEBUG
+    org.springframework.mail: DEBUG
+    jakarta.mail: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    
+# 메일 서버 통합 설정
+mail-server:
+  postfix:
+    host: postfix
+    port: 25
+    
+  dovecot:
+    host: dovecot
+    port: 24  # LMTP 포트
+    
+  rspamd:
+    host: rspamd
+    port: 11333

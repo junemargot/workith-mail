@@ -41,8 +41,13 @@ public class EmailService {
     /**
      * 메일 발송 (비동기)
      */
-    @Async
+    @Async("mailTaskExecutor")
     public CompletableFuture<Boolean> sendMail(Message message) {
+        log.info("====== 메일 발송 시작 ======");
+        log.info("Provider: {}", emailProperties.getProvider());
+        log.info("Message ID: {}, To: {}, Subject: {}", 
+            message.getMessageId(), message.getToAddresses(), message.getSubject());
+        
         // Provider에 따라 적절한 서비스로 라우팅
         if ("ses".equals(emailProperties.getProvider())) {
             if (sesEmailService != null) {
@@ -144,7 +149,7 @@ public class EmailService {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
-            helper.setFrom("admin@workith.com", "Workith Mail System");
+            helper.setFrom("admin@wrkth.in", "Workith Mail System");
             helper.setTo(toEmail);
             helper.setSubject(subject);
             helper.setText(body, false);

@@ -62,4 +62,39 @@ public class Notification extends BaseEntity {
         this.isRead = true;
         this.readAt = LocalDateTime.now();
     }
+
+    /**
+     * 편의 메서드들 (NotificationDto 호환성)
+     */
+    public UUID getId() {
+        return id;
+    }
+
+    public NotificationType getType() {
+        return type;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public String getReferenceId() {
+        return referenceId;
+    }
+
+    public String getReferenceType() {
+        return referenceType;
+    }
+
+    public Boolean getIsRead() {
+        return isRead;
+    }
+
+    public LocalDateTime getReadAt() {
+        return readAt;
+    }
 }

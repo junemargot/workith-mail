@@ -3,6 +3,7 @@ package com.workith.mail.config;
 import io.minio.MinioClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -25,6 +26,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Configuration
+@ConditionalOnProperty(name = "app.minio.enabled", havingValue = "true", matchIfMissing = false)
 @EnableConfigurationProperties(MinioConfig.MinioProperties.class)
 @RequiredArgsConstructor
 public class MinioConfig {
@@ -69,6 +71,12 @@ public class MinioConfig {
      */
     @ConfigurationProperties(prefix = "app.minio")
     public static class MinioProperties {
+        
+        /**
+         * MinIO 활성화 여부
+         * 기본값: false
+         */
+        private boolean enabled = false;
         
         /**
          * MinIO 서버 엔드포인트 URL
@@ -119,6 +127,14 @@ public class MinioConfig {
         private int readTimeout = 10000;
 
         // Getter와 Setter 메소드들
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
         public String getEndpoint() {
             return endpoint;
         }

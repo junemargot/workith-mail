@@ -29,6 +29,13 @@ public class Message extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+    
+    // Content Filter용 임시 필드 (실제로는 User의 ID를 사용)
+    @Transient
+    private UUID userId;
+    
+    @Transient
+    private Long mailboxId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mailbox_id", nullable = false)
@@ -111,6 +118,33 @@ public class Message extends BaseEntity {
 
     @Column(name = "received_at")
     private LocalDateTime receivedAt;
+
+    // AWS SES and S3 related fields for incoming emails
+    @Column(name = "s3_bucket", length = 255)
+    private String s3Bucket;
+
+    @Column(name = "s3_key", length = 500)
+    private String s3Key;
+
+    @Column(name = "ses_message_id", length = 255)
+    private String sesMessageId;
+
+    @Column(name = "raw_headers", columnDefinition = "TEXT")
+    private String rawHeaders;
+
+    @Column(name = "spam_score")
+    private Double spamScore;
+
+    @Column(name = "spam_status", length = 50)
+    private String spamStatus;
+
+    @Column(name = "dkim_verified")
+    @Builder.Default
+    private Boolean dkimVerified = false;
+
+    @Column(name = "spf_verified")
+    @Builder.Default
+    private Boolean spfVerified = false;
 
     // Relationships
     @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -207,5 +241,59 @@ public class Message extends BaseEntity {
 
     public void unstar() {
         this.isStarred = false;
+    }
+
+    /**
+     * 편의 메서드: getToAddress() - 첫 번째 수신자 주소 반환
+     */
+    public String getToAddress() {
+        return toAddresses != null && !toAddresses.isEmpty() ? toAddresses.get(0) : null;
+    }
+
+    /**
+     * 편의 메서드: getContentType() - 콘텐츠 타입 반환
+     */
+    public String getContentType() {
+        if (bodyHtml != null && !bodyHtml.trim().isEmpty()) {
+            return "text/html; charset=UTF-8";
+        } else if (bodyText != null && !bodyText.trim().isEmpty()) {
+            return "text/plain; charset=UTF-8";
+        }
+        return "text/plain; charset=UTF-8";
+    }
+
+    /**
+     * 편의 메서드: getBody() - HTML 본문이 있으면 HTML, 없으면 텍스트 본문 반환
+     */
+    public String getBody() {
+        return bodyHtml != null && !bodyHtml.trim().isEmpty() ? bodyHtml : bodyText;
+    }
+
+    /**
+     * 편의 메서드: getBodyText() - 텍스트 본문 반환
+     */
+    public String getBodyText() {
+        return bodyText;
+    }
+
+    /**
+     * 편의 메서드: getBodyHtml() - HTML 본문 반환
+     */
+    public String getBodyHtml() {
+        return bodyHtml;
+    }
+
+    /**
+     * 편의 메서드: getSender() - 발신자 주소 반환 (fromAddress와 동일)
+     */
+    public String getSender() {
+        return fromAddress;
+    }
+
+    /**
+     * 편의 메서드: getRecipient() - 첫 번째 수신자 주소 반환 (getToAddress와 동일)
+     */
+    public String getRecipient() {
+        return getToAddress();
     }
 }

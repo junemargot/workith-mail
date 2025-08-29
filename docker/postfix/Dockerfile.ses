@@ -1,0 +1,34 @@
+FROM ubuntu:22.04
+
+# 한국 시간대 설정
+ENV TZ=Asia/Seoul
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# 필수 패키지 설치
+RUN apt-get update && apt-get install -y     postfix     libsasl2-modules     mailutils     rsyslog     ca-certificates     && apt-get clean     && rm -rf /var/lib/apt/lists/*
+
+# Postfix 디렉토리 생성
+RUN mkdir -p /etc/postfix/sasl /var/log/postfix /var/spool/postfix/etc
+
+# DNS 설정 파일 복사 (chroot 환경용)
+RUN cp /etc/resolv.conf /var/spool/postfix/etc/resolv.conf || true
+RUN cp /etc/services /var/spool/postfix/etc/services || true
+
+# main.cf 설정
+COPY main.cf.ses /etc/postfix/main.cf
+
+# entrypoint 스크립트
+COPY docker-entrypoint-ses.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
+# 포트 노출
+EXPOSE 25 587
+
+# 시작
+ENTRYPOINT ["/docker-entrypoint.sh"]
+
+
+# Postfix 디렉토리 권한 설정
+RUN chown -R postfix:postfix /var/spool/postfix
+RUN chown -R postfix:postfix /var/lib/postfix
+RUN chmod 755 /var/spool/postfix

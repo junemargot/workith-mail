@@ -29,7 +29,7 @@ fi
 echo -e "${YELLOW}2. Mock 로그인으로 JWT 토큰 획득${NC}"
 LOGIN_RESPONSE=$(curl -s -X POST http://localhost:8082/api/v1/auth/mock-login \
     -H "Content-Type: application/json" \
-    -d '{"email": "test@workith.com", "name": "Test User"}')
+    -d '{"email": "test@wrkth.in", "name": "Test User"}')
 
 TOKEN=$(echo $LOGIN_RESPONSE | jq -r '.token // .accessToken // .data.token // .data.accessToken // empty')
 

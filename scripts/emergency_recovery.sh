@@ -46,8 +46,8 @@ sleep 10
 echo "=== 서비스 응답 확인 ==="
 
 # HTTPS 확인
-echo -n "HTTPS (dev.workith.com): "
-if curl -s -o /dev/null -w "%{http_code}" --connect-timeout 10 https://dev.workith.com | grep -q "200"; then
+echo -n "HTTPS (dev.wrkth.in): "
+if curl -s -o /dev/null -w "%{http_code}" --connect-timeout 10 https://dev.wrkth.in | grep -q "200"; then
     echo "✅ 정상"
 else
     echo "❌ 실패"
@@ -122,7 +122,7 @@ docker ps --format "  - {{.Names}} ({{.Status}})" | head -10
 
 echo
 echo "🌐 서비스 접속:"
-echo "  - HTTPS: https://dev.workith.com"
+echo "  - HTTPS: https://dev.wrkth.in"
 echo "  - Frontend: http://43.200.102.221:3000"
 echo "  - MinIO Console: http://43.200.102.221:9001"
 echo "  - Backend Health: http://43.200.102.221:8082/actuator/health"

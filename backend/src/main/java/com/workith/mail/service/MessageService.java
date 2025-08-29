@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @Transactional(readOnly = true)
@@ -62,7 +63,7 @@ public class MessageService {
         this.notificationService = notificationService;
     }
 
-    @Autowired
+    @Autowired(required = false)
     public void setFileUploadService(FileUploadService fileUploadService) {
         this.fileUploadService = fileUploadService;
     }
@@ -416,7 +417,18 @@ public class MessageService {
 
         // 실제 메일 발송
         try {
-            emailService.sendMail(savedMessage);
+            CompletableFuture<Boolean> sendResult = emailService.sendMail(savedMessage);
+            // 비동기 처리 결과 로깅 (블로킹하지 않음)
+            sendResult.thenAccept(success -> {
+                if (success) {
+                    System.out.println("메일 발송 성공: " + savedMessage.getMessageId());
+                } else {
+                    System.err.println("메일 발송 실패: " + savedMessage.getMessageId());
+                }
+            }).exceptionally(ex -> {
+                System.err.println("메일 발송 예외: " + ex.getMessage());
+                return null;
+            });
         } catch (Exception e) {
             // 메일 발송 실패시 로그만 남기고 메시지는 저장된 상태로 유지
             System.err.println("메일 발송 실패: " + e.getMessage());
@@ -1004,5 +1016,13 @@ public class MessageService {
                              ", 오류: " + e.getMessage());
             // 첨부파일 처리 실패가 메일 발송을 방해하지 않도록 예외를 삼킴
         }
+    }
+
+    /**
+     * 메시지 저장
+     */
+    @Transactional
+    public Message save(Message message) {
+        return messageRepository.save(message);
     }
 }

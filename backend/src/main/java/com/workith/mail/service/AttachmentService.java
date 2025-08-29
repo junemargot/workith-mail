@@ -192,4 +192,64 @@ public class AttachmentService {
     public byte[] readFile(String filePath) throws IOException {
         return Files.readAllBytes(Paths.get(filePath));
     }
+    
+    /**
+     * 이메일 첨부파일 처리 (Content Filter용)
+     */
+    @Transactional
+    public void processEmailAttachments(jakarta.mail.internet.MimeMessage message, Long messageId) throws Exception {
+        // MimeMessage에서 첨부파일 추출 및 처리
+        if (message.isMimeType("multipart/*")) {
+            jakarta.mail.Multipart multipart = (jakarta.mail.Multipart) message.getContent();
+            processMultipart(multipart, UUID.fromString(String.format("00000000-0000-0000-0000-%012d", messageId)));
+        }
+    }
+    
+    private void processMultipart(jakarta.mail.Multipart multipart, UUID messageId) throws Exception {
+        int count = multipart.getCount();
+        for (int i = 0; i < count; i++) {
+            jakarta.mail.Part part = multipart.getBodyPart(i);
+            String disposition = part.getDisposition();
+            
+            if (disposition != null && 
+                (disposition.equalsIgnoreCase(jakarta.mail.Part.ATTACHMENT) || 
+                 disposition.equalsIgnoreCase(jakarta.mail.Part.INLINE))) {
+                // 첨부파일 저장
+                saveEmailAttachment(part, messageId);
+            } else if (part.getContent() instanceof jakarta.mail.Multipart) {
+                // 중첩된 Multipart 처리
+                processMultipart((jakarta.mail.Multipart) part.getContent(), messageId);
+            }
+        }
+    }
+    
+    private void saveEmailAttachment(jakarta.mail.Part part, UUID messageId) throws Exception {
+        String fileName = part.getFileName();
+        if (fileName != null) {
+            // 파일명 디코딩
+            fileName = jakarta.mail.internet.MimeUtility.decodeText(fileName);
+            
+            // 임시 파일로 저장
+            Path tempFile = Files.createTempFile("attachment_", "_" + fileName);
+            try (java.io.InputStream is = part.getInputStream()) {
+                Files.copy(is, tempFile, StandardCopyOption.REPLACE_EXISTING);
+            }
+            
+            // Attachment 엔티티 생성 및 저장
+            Message msg = messageRepository.findById(messageId).orElse(null);
+            if (msg != null) {
+                Attachment attachment = Attachment.builder()
+                    .message(msg)
+                    .originalFilename(fileName)
+                    .filename(tempFile.getFileName().toString())
+                    .filePath(tempFile.toString())
+                    .sizeBytes(Math.toIntExact(Files.size(tempFile)))
+                    .contentType(part.getContentType())
+                    .build();
+                
+                attachmentRepository.save(attachment);
+                log.info("이메일 첨부파일 저장 완료: {}", fileName);
+            }
+        }
+    }
 }

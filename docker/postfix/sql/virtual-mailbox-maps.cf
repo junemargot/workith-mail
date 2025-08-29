@@ -1,0 +1,6 @@
+# 가상 메일박스 매핑 설정
+user = mail_user
+password = mail_password
+hosts = postgres
+dbname = mail_db
+query = SELECT 1 FROM users WHERE email='%s'

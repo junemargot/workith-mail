@@ -35,4 +35,29 @@ public interface MailboxRepository extends JpaRepository<Mailbox, UUID> {
     Long getTotalUnreadCountByUserId(@Param("userId") UUID userId);
 
     boolean existsByUserIdAndName(UUID userId, String name);
+    
+    @Query("SELECT m FROM Mailbox m WHERE m.user = :user AND m.name = :name")
+    Optional<Mailbox> findByUserAndName(@Param("user") com.workith.mail.domain.entity.User user, @Param("name") String name);
+    
+    /**
+     * 사용자의 특정 타입 메일박스 존재 여부 확인
+     * UNIQUE 제약조건과 함께 사용하여 중복 방지
+     */
+    boolean existsByUserIdAndType(UUID userId, MailboxType type);
+    
+    /**
+     * 사용자의 모든 시스템 메일박스 조회
+     * 시스템 메일박스: INBOX, SENT, DRAFTS, TRASH
+     */
+    @Query("SELECT m FROM Mailbox m WHERE m.user.id = :userId AND m.type IN ('INBOX', 'SENT', 'DRAFTS', 'TRASH') ORDER BY m.sortOrder")
+    List<Mailbox> findSystemMailboxesByUserId(@Param("userId") UUID userId);
+    
+    /**
+     * 중복된 메일박스 조회 (디버깅용)
+     * 같은 사용자의 같은 타입 메일박스가 여러 개인 경우
+     */
+    @Query("SELECT m.user.id, m.type, COUNT(m) FROM Mailbox m " +
+           "WHERE m.type IN ('INBOX', 'SENT', 'DRAFTS', 'TRASH') " +
+           "GROUP BY m.user.id, m.type HAVING COUNT(m) > 1")
+    List<Object[]> findDuplicateSystemMailboxes();
 }

@@ -1,0 +1,6 @@
+# 가상 별칭 매핑 설정
+user = mail_user
+password = mail_password
+hosts = postgres
+dbname = mail_db
+query = SELECT destination FROM aliases WHERE source='%s'

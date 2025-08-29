@@ -167,9 +167,63 @@ public class EmailRequest {
     }
 
     /**
+     * 편의 메서드: getTo() - 수신자 목록 반환
+     */
+    public List<String> getTo() {
+        return this.toEmails;
+    }
+
+    /**
+     * 편의 메서드: getFrom() - 발신자 이메일 반환
+     */
+    public String getFrom() {
+        return this.fromEmail;
+    }
+
+    /**
+     * 편의 메서드: getCc() - 참조 목록 반환
+     */
+    public List<String> getCc() {
+        return this.ccEmails;
+    }
+
+    /**
+     * 편의 메서드: getBcc() - 숨은참조 목록 반환
+     */
+    public List<String> getBcc() {
+        return this.bccEmails;
+    }
+
+    /**
+     * 편의 메서드: getBody() - HTML 본문이 있으면 HTML, 없으면 텍스트 본문 반환
+     */
+    public String getBody() {
+        return htmlBody != null ? htmlBody : textBody;
+    }
+
+    /**
+     * 편의 메서드: isHtml() - HTML 본문이 있는지 확인
+     */
+    public boolean isHtml() {
+        return htmlBody != null && !htmlBody.trim().isEmpty();
+    }
+
+    /**
+     * 편의 메서드: getPriority() - 우선순위 반환 (기본값 3)
+     */
+    public Integer getPriority() {
+        return priority != null ? priority : 3;
+    }
+
+    /**
      * 빌더 패턴 편의 메서드들
      */
     public static class EmailRequestBuilder {
+        
+        public EmailRequestBuilder from(String email) {
+            this.fromEmail = email;
+            return this;
+        }
         
         public EmailRequestBuilder to(String email) {
             if (this.toEmails == null) {

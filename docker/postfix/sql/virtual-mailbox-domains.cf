@@ -1,0 +1,6 @@
+# 가상 메일 도메인 조회 설정
+user = mail_user
+password = mail_password
+hosts = postgres
+dbname = mail_db
+query = SELECT 1 FROM domains WHERE name='%s'

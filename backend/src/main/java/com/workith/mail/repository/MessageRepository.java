@@ -17,7 +17,9 @@ import java.util.UUID;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, UUID> {
 
-    Page<Message> findByMailboxIdOrderByReceivedAtDesc(UUID mailboxId, Pageable pageable);
+    // Spring Data JPA는 mailboxId를 직접 인식할 수 없으므로 @Query 사용
+    @Query("SELECT m FROM Message m WHERE m.mailbox.id = :mailboxId ORDER BY m.receivedAt DESC")
+    Page<Message> findByMailboxIdOrderByReceivedAtDesc(@Param("mailboxId") UUID mailboxId, Pageable pageable);
     
     @Query("SELECT m FROM Message m WHERE m.mailbox.id = :mailboxId")
     Page<Message> findByMailboxId(@Param("mailboxId") UUID mailboxId, Pageable pageable);
@@ -66,7 +68,7 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
     void updateStarredStatus(@Param("messageId") UUID messageId, @Param("isStarred") boolean isStarred);
 
     @Modifying
-    @Query("UPDATE Message m SET m.mailbox.id = :newMailboxId WHERE m.id = :messageId")
+    @Query("UPDATE Message m SET m.mailbox = (SELECT mb FROM Mailbox mb WHERE mb.id = :newMailboxId) WHERE m.id = :messageId")
     void moveMessageToMailbox(@Param("messageId") UUID messageId, @Param("newMailboxId") UUID newMailboxId);
 
     @Query("SELECT m FROM Message m WHERE m.hasAttachments = true AND m.user.id = :userId ORDER BY m.receivedAt DESC")

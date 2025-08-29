@@ -177,4 +177,43 @@ public class NotificationService {
 
         sendWebSocketNotification(userEmail, NotificationType.MESSAGE_MOVED, title, content, data);
     }
+    
+    /**
+     * 새 메일 알림 (Content Filter에서 사용)
+     * @param userId 사용자 ID
+     * @param messageId 메시지 ID (문자열 형태의 UUID 또는 빈 문자열)
+     */
+    @Transactional
+    public void sendNewMailNotification(UUID userId, String messageId) {
+        try {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+            
+            String title = "새 메일 도착";
+            String content = "새로운 메일이 도착했습니다.";
+            
+            // messageId가 비어있지 않으면 UUID로 변환
+            UUID msgId = null;
+            if (messageId != null && !messageId.isEmpty()) {
+                try {
+                    msgId = UUID.fromString(messageId);
+                } catch (IllegalArgumentException e) {
+                    log.warn("Invalid message ID format: {}", messageId);
+                }
+            }
+            
+            if (msgId != null) {
+                createAndSendNotification(user.getEmail(), NotificationType.NEW_MESSAGE, 
+                        title, content, msgId.toString(), "MESSAGE");
+            } else {
+                // messageId 없이 일반 알림
+                createAndSendNotification(user.getEmail(), NotificationType.NEW_MESSAGE, 
+                        title, content, null, "MESSAGE");
+            }
+            
+            log.info("새 메일 알림 전송: userId={}, messageId={}", userId, messageId);
+        } catch (Exception e) {
+            log.error("새 메일 알림 전송 실패: userId={}, error={}", userId, e.getMessage(), e);
+        }
+    }
 }

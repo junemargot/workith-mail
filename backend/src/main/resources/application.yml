@@ -32,13 +32,16 @@ spring:
           batch_size: 20
         order_inserts: true
         order_updates: true
+        # 트랜잭션 격리 수준 설정 (중복 메일박스 방지)
+        connection:
+          isolation: 8  # SERIALIZABLE (가장 높은 격리 수준)
         
   data:
     redis:
       host: localhost
       port: 6379
       password: mail_redis_password
-      timeout: 3000ms
+      timeout: 3000
       jedis:
         pool:
           max-active: 10
@@ -79,7 +82,7 @@ spring:
 # 메일 설정 - 기본값 (프로필별로 오버라이드됨)
 mail:
   provider: smtp  # 기본값 - dev에서는 SMTP 사용
-  default-from-email: noreply@workith.com
+  default-from-email: noreply@wrkth.in
   default-from-name: "Workith Mail"
   async-enabled: true
   retry:
@@ -163,6 +166,7 @@ app:
     max-request-size: 100MB
   # MinIO 설정 - Phase 1 MVP 파일 업로드 서비스
   minio:
+    enabled: false  # MinIO 비활성화 (로컬 개발시)
     endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
     access-key: ${MINIO_ACCESS_KEY:minioadmin}
     secret-key: ${MINIO_SECRET_KEY:minioadmin123}

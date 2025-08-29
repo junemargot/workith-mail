@@ -12,8 +12,8 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # 설정
-API_BASE_URL="https://dev.workith.com/api/v1"
-TEST_FROM_EMAIL="dev@workith.com"
+API_BASE_URL="https://dev.wrkth.in/api/v1"
+TEST_FROM_EMAIL="dev@wrkth.in"
 TEST_TO_EMAIL="joonsung.um@gmail.com"
 AWS_REGION="ap-northeast-2"
 
