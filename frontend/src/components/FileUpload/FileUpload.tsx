@@ -3,8 +3,8 @@
  * Phase 1 MVP용 드래그 앤 드롭 및 파일 업로드 기능
  */
 
-import { AlertCircle, Plus, Upload } from 'lucide-react'
-import React, { useCallback, useMemo, useState } from 'react'
+import { AlertCircle, FileText, Plus, Upload, X } from 'lucide-react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import { cn } from '../../lib/utils'
@@ -15,9 +15,6 @@ import type {
   FileUploadProps,
   UploadStatus,
 } from '../../types/attachment'
-import { FileList } from './FileItem'
-
-// import styles from './FileUpload.module.css'
 
 /**
  * 파일 크기를 읽기 쉬운 형태로 변환
@@ -50,27 +47,38 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   disabled = false,
   className,
   messageId,
+  completedAttachments = [],
+  onRemoveAttachment,
 }) => {
   // 업로드 파일 목록 상태
   const [uploadItems, setUploadItems] = useState<FileUploadItem[]>([])
 
-  // 업로드 중인 파일 수 계산
-  const uploadingCount = useMemo(
-    () => uploadItems.filter((item) => item.status === 'uploading').length,
-    [uploadItems]
-  )
+  // 전체 파일 수 계산 (업로드 중 + 완료 파일)
+  const totalFileCount = uploadItems.length + completedAttachments.length
+  const uploadingCount = uploadItems.filter(item => item.status === 'uploading').length
+  const errorCount = uploadItems.filter(item => item.status === 'error').length
 
-  // 완료된 첨부파일 목록
-  const completedAttachments = useMemo(
-    () =>
-      uploadItems
-        .filter((item) => item.status === 'success' && item.attachment)
-        .map((item) => item.attachment)
-        .filter(
-          (attachment): attachment is NonNullable<typeof attachment> => attachment !== undefined
-        ),
-    [uploadItems]
-  )
+  // 업로드 완료 시 즉시 uploadItems에서 제거
+  useEffect(() => {
+    const completedIds = uploadItems
+      .filter(item => item.status === 'success')
+      .map(item => item.id)
+
+    if (completedIds.length > 0) {
+      // 완료된 항목들을 상위로 전달
+      const completedAtts = uploadItems
+        .filter(item => completedIds.includes(item.id))
+        .map(item => item.attachment)
+        .filter(Boolean) as Attachment[]
+
+      if (completedAtts.length > 0) {
+        onUploadComplete?.(completedAtts)
+      }
+
+      // 완료된 항목들을 uploadItems에서 제거
+      setUploadItems(prev => prev.filter(item => !completedIds.includes(item.id)))
+    }
+  }, [uploadItems, onUploadComplete])
 
   /**
    * 개별 파일 업로드 함수
@@ -90,9 +98,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         // api는 직접 AttachmentDto를 반환 - Attachment 타입으로 변환
         const attachment: Attachment = {
           id: response.id,
-          displayName: response.originalName,
+          displayName: response.originalFilename,
           contentType: response.contentType,
-          formattedSize: formatFileSize(response.size),
+          formattedSize: formatFileSize(Number(response.sizeBytes)),
           downloadUrl: `/api/v1/attachments/${response.id}/download`,
           createdAt: response.uploadedAt,
         }
@@ -105,9 +113,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         )
 
         toast.success(`${item.file.name} 업로드 완료`)
-
-        // 상위 컴포넌트에 성공 알림
         onUploadSuccess?.(attachment)
+      
       } catch (error: unknown) {
         const errorMessage =
           error instanceof Error ? error.message : '업로드 중 오류가 발생했습니다.'
@@ -132,16 +139,15 @@ export const FileUpload: React.FC<FileUploadProps> = ({
    */
   const addFiles = useCallback(
     (files: File[]) => {
-      const currentFileCount = uploadItems.length
-
-      // 최대 파일 수 제한 검사
-      if (currentFileCount + files.length > maxFiles) {
+      if(totalFileCount + files.length > maxFiles) {
         toast.error(`최대 ${maxFiles}개까지만 업로드할 수 있습니다.`)
         return
       }
-
       // 기존 파일명 목록 (중복 검사용)
-      const existingFileNames = uploadItems.map((item) => item.file.name)
+      const existingFileNames = [
+        ...uploadItems.map((item) => item.file.name),
+        ...completedAttachments.map((att) => att.displayName)
+      ]
 
       const newItems: FileUploadItem[] = files
         .map((file) => {
@@ -185,28 +191,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         })
       }
     },
-    [uploadItems, maxFiles, maxFileSize, acceptedFileTypes, uploadFile]
+    [uploadItems, maxFiles, maxFileSize, acceptedFileTypes, uploadFile, totalFileCount, completedAttachments, ]
   )
 
-  /**
-   * 파일 제거 함수
-   */
-  const removeFile = useCallback((id: string) => {
-    setUploadItems((prev) => prev.filter((item) => item.id !== id))
-  }, [])
-
-  /**
-   * 파일 재시도 함수
-   */
-  const retryFile = useCallback(
-    (id: string) => {
-      const item = uploadItems.find((i) => i.id === id)
-      if (item && item.status === 'error') {
-        uploadFile(item)
-      }
-    },
-    [uploadItems, uploadFile]
-  )
 
   /**
    * 드롭존 설정
@@ -270,24 +257,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     className
   )
 
-  /**
-   * 이전 완료 개수 추적을 위한 ref
-   */
-  const prevCompletedCountRef = React.useRef(0)
-
-  /**
-   * 업로드 완료 효과
-   */
-  React.useEffect(() => {
-    // 새로 완료된 첨부파일만 처리
-    if (completedAttachments.length > prevCompletedCountRef.current && uploadingCount === 0) {
-      const newAttachments = completedAttachments.slice(prevCompletedCountRef.current)
-      if (newAttachments.length > 0) {
-        onUploadComplete?.(newAttachments)
-        prevCompletedCountRef.current = completedAttachments.length
-      }
-    }
-  }, [completedAttachments, uploadingCount, onUploadComplete])
 
   return (
     <div className="w-full">
@@ -335,26 +304,48 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         </div>
       )}
 
-      {/* 파일 목록 */}
-      {uploadItems.length > 0 && (
-        <div className={cn('space-y-2', 'mt-6')}>
-          <FileList
-            items={uploadItems}
-            onRemove={removeFile}
-            onRetry={retryFile}
-            className="space-y-2"
-          />
+      {/* 업로드 통합 통계 */}
+      {totalFileCount > 0 && (
+        <div className="mt-4 flex justify-between border-t pt-3 text-gray-600 text-sm">
+          <span>총 {totalFileCount}개 파일</span>
+          <span>
+            완료: {completedAttachments.length}개 | 실패: {errorCount}개
+          </span>
         </div>
       )}
 
-      {/* 업로드 통계 */}
-      {uploadItems.length > 0 && (
-        <div className="mt-4 flex justify-between border-t pt-3 text-gray-600 text-sm">
-          <span>총 {uploadItems.length}개 파일</span>
-          <span>
-            완료: {uploadItems.filter((item) => item.status === 'success').length}개 | 실패:{' '}
-            {uploadItems.filter((item) => item.status === 'error').length}개
-          </span>
+      {/* 완료된 첨부파일 목록 */}
+      {completedAttachments.length > 0 && (
+        <div className="mt-4">
+          <h4 className="mb-2 font-medium text-gray-700 text-sm">완료된 첨부파일</h4>
+          <div className="space-y-2">
+            {completedAttachments.map((attachment) => (
+              <div
+                key={attachment.id}
+                className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-3"
+              >
+                <div className="flex items-center gap-3">
+                  <FileText className="h-5 w-5 text-green-600" />
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900 text-sm">
+                      {attachment.displayName}
+                    </p>
+                    <p className="text-gray-500 text-xs">{attachment.formattedSize}</p>
+                  </div>
+                </div>
+                {onRemoveAttachment && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveAttachment(attachment.id)}
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-red-500 hover:bg-red-100 hover:text-red-700"
+                    title="첨부파일 제거"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

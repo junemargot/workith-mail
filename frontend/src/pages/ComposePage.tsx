@@ -282,6 +282,11 @@ export default function ComposePage() {
     })
   }
 
+  const handleRemoveAttachment = (attachmentId: string) => {
+    setUploadedAttachments(prev => prev.filter(att => att.id !== attachmentId))
+    toast.success('첨부파일이 제거되었습니다.');
+  }
+
   // 파일 업로드 에러 핸들러
   const handleUploadError = (error: string) => {
     console.error('파일 업로드 에러:', error)
@@ -542,6 +547,10 @@ export default function ComposePage() {
                 'application/zip',
                 'application/x-rar-compressed'
               ]}
+              
+              // 새로운 props로 상태 동기화
+              completedAttachments={uploadedAttachments}
+              onRemoveAttachment={handleRemoveAttachment}
             />
           </div>
 
@@ -559,7 +568,7 @@ export default function ComposePage() {
                   >
                     <div className="flex items-center space-x-3">
                       <div className="flex-shrink-0">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
                           <span className="font-medium text-blue-600 text-xs">
                             {attachment.displayName?.split('.').pop()?.toUpperCase() || 'FILE'}
                           </span>
@@ -574,10 +583,7 @@ export default function ComposePage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setUploadedAttachments((prev) => prev.filter((a) => a.id !== attachment.id))
-                        toast.success('첨부파일이 제거되었습니다.')
-                      }}
+                      onClick={() => handleRemoveAttachment(attachment.id)}
                       className="text-red-500 text-sm hover:text-red-700"
                     >
                       제거

@@ -82,10 +82,10 @@ export interface MessageDto {
  */
 export interface AttachmentDto {
   id: string
-  originalName: string
+  originalFilename: string
   filename: string
   contentType: string
-  size: number
+  sizeBytes: number
   bucketName: string
   objectName: string
   messageId?: string

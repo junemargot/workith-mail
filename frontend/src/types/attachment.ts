@@ -92,6 +92,10 @@ export interface FileUploadProps {
   className?: string
   /** 메시지 ID (업로드된 파일을 연결할 메시지) */
   messageId?: string
+  /** 완료된 첨부파일 목록 */
+  completedAttachments?: Attachment[]
+  /** 완료된 첨부파일 제거 콜백 */
+  onRemoveAttachment?: (attachmentId: string) => void
 }
 
 /**
