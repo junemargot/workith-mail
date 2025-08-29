@@ -76,7 +76,7 @@ public class LocaleConfig implements WebMvcConfigurer {
         if (localeString == null || localeString.trim().isEmpty()) {
             // defaultLocale이 null이거나 비어있으면 영어를 기본값으로 사용
             return (defaultLocale != null && !defaultLocale.trim().isEmpty()) 
-                ? new Locale(defaultLocale) 
+                ? parseLocale(defaultLocale)  // 재귀 호출로 순환 참조 버그 수정
                 : Locale.ENGLISH;
         }
         

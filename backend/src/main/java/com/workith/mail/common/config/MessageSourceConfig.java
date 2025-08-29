@@ -71,7 +71,8 @@ public class MessageSourceConfig {
      */
     private Locale parseLocale(String localeString) {
         if (localeString == null || localeString.trim().isEmpty()) {
-            return new Locale(defaultLocale); // application.yml의 설정값 사용
+            // defaultLocale이 null일 수 있으므로 null 안전성 확보
+            return defaultLocale != null ? parseLocale(defaultLocale) : Locale.ENGLISH;
         }
         
         String[] parts = localeString.split("_");
