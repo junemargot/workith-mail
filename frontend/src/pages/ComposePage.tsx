@@ -583,10 +583,7 @@ export default function ComposePage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setUploadedAttachments((prev) => prev.filter((a) => a.id !== attachment.id))
-                        toast.success('첨부파일이 제거되었습니다.')
-                      }}
+                      onClick={() => handleRemoveAttachment(attachment.id)}
                       className="text-red-500 text-sm hover:text-red-700"
                     >
                       제거

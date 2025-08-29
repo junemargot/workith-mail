@@ -3,7 +3,7 @@
  * Phase 1 MVP용 드래그 앤 드롭 및 파일 업로드 기능
  */
 
-import { AlertCircle, Plus, Upload} from 'lucide-react'
+import { AlertCircle, FileText, Plus, Upload, X } from 'lucide-react'
 import React, { useCallback, useEffect, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
@@ -48,6 +48,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   className,
   messageId,
   completedAttachments = [],
+  onRemoveAttachment,
 }) => {
   // 업로드 파일 목록 상태
   const [uploadItems, setUploadItems] = useState<FileUploadItem[]>([])
@@ -67,8 +68,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       // 완료된 항목들을 상위로 전달
       const completedAtts = uploadItems
         .filter(item => completedIds.includes(item.id))
-        .map(item => item.attachment!)
-        .filter(Boolean)
+        .map(item => item.attachment)
+        .filter(Boolean) as Attachment[]
 
       if (completedAtts.length > 0) {
         onUploadComplete?.(completedAtts)
@@ -193,25 +194,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     [uploadItems, maxFiles, maxFileSize, acceptedFileTypes, uploadFile, totalFileCount, completedAttachments, ]
   )
 
-  /**
-   * 파일 제거 함수
-   */
-  const removeFile = useCallback((id: string) => {
-    setUploadItems((prev) => prev.filter((item) => item.id !== id))
-  }, [])
-
-  /**
-   * 파일 재시도 함수
-   */
-  const retryFile = useCallback(
-    (id: string) => {
-      const item = uploadItems.find((i) => i.id === id)
-      if (item && item.status === 'error') {
-        uploadFile(item)
-      }
-    },
-    [uploadItems, uploadFile]
-  )
 
   /**
    * 드롭존 설정
@@ -275,24 +257,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     className
   )
 
-  /**
-   * 이전 완료 개수 추적을 위한 ref
-   */
-  const prevCompletedCountRef = React.useRef(0)
-
-  /**
-   * 업로드 완료 효과
-   */
-  React.useEffect(() => {
-    // 새로 완료된 첨부파일만 처리
-    if (completedAttachments.length > prevCompletedCountRef.current && uploadingCount === 0) {
-      const newAttachments = completedAttachments.slice(prevCompletedCountRef.current)
-      if (newAttachments.length > 0) {
-        onUploadComplete?.(newAttachments)
-        prevCompletedCountRef.current = completedAttachments.length
-      }
-    }
-  }, [completedAttachments, uploadingCount, onUploadComplete])
 
   return (
     <div className="w-full">
@@ -347,6 +311,41 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <span>
             완료: {completedAttachments.length}개 | 실패: {errorCount}개
           </span>
+        </div>
+      )}
+
+      {/* 완료된 첨부파일 목록 */}
+      {completedAttachments.length > 0 && (
+        <div className="mt-4">
+          <h4 className="mb-2 font-medium text-gray-700 text-sm">완료된 첨부파일</h4>
+          <div className="space-y-2">
+            {completedAttachments.map((attachment) => (
+              <div
+                key={attachment.id}
+                className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-3"
+              >
+                <div className="flex items-center gap-3">
+                  <FileText className="h-5 w-5 text-green-600" />
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900 text-sm">
+                      {attachment.displayName}
+                    </p>
+                    <p className="text-gray-500 text-xs">{attachment.formattedSize}</p>
+                  </div>
+                </div>
+                {onRemoveAttachment && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveAttachment(attachment.id)}
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-red-500 hover:bg-red-100 hover:text-red-700"
+                    title="첨부파일 제거"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
