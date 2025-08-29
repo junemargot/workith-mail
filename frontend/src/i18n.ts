@@ -66,14 +66,17 @@ const resources = {
   }
 }
 
+// 환경변수에서 기본 언어 가져오기
+const defaultLanguage = import.meta.env.VITE_DEFAULT_LANGUAGE || 'ko'
+
 // i18n 초기화
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
-    lng: 'ko', // 기본 언어
-    fallbackLng: 'ko', // 폴백 언어
+    lng: defaultLanguage, // 환경변수에서 가져온 기본 언어
+    fallbackLng: defaultLanguage, // 폴백 언어도 동일하게 설정
     debug: true, // 개발 환경에서 디버그 활성화
     
     // 네임스페이스 설정

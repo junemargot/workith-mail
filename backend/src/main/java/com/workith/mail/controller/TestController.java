@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,11 +39,11 @@ public class TestController {
                     "메일 발송 성공"
                 ));
             } else {
-                return ResponseEntity.badRequest().body(ApiResponse.error("테스트 메일 발송에 실패했습니다."));
+                return ResponseEntity.badRequest().body(ApiResponse.error(I18nUtils.getMessage("controller.test.mailSendFailed")));
             }
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
-                .body(ApiResponse.error("메일 발송 중 오류가 발생했습니다: " + e.getMessage()));
+                .body(ApiResponse.error(I18nUtils.getMessage("controller.test.mailSendError", new Object[]{e.getMessage()}, null)));
         }
     }
 

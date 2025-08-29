@@ -1,5 +1,6 @@
 package com.workith.mail.mail.dto;
 
+import com.workith.mail.common.util.I18nUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -101,7 +102,7 @@ public class EmailResponse {
                 .success(true)
                 .messageId(messageId)
                 .sentAt(LocalDateTime.now())
-                .message("이메일이 성공적으로 발송되었습니다")
+                .message(I18nUtils.getMessage("email.response.sendSuccess"))
                 .build();
     }
 
@@ -112,7 +113,7 @@ public class EmailResponse {
                 .sesMessageId(sesMessageId)
                 .sentAt(LocalDateTime.now())
                 .serviceType(serviceType)
-                .message("이메일이 성공적으로 발송되었습니다")
+                .message(I18nUtils.getMessage("email.response.sendSuccess"))
                 .build();
     }
 
@@ -123,7 +124,7 @@ public class EmailResponse {
                 .errorCode(errorCode)
                 .errorDetails(errorDetails)
                 .sentAt(LocalDateTime.now())
-                .message("이메일 발송에 실패했습니다")
+                .message(I18nUtils.getMessage("email.response.sendFailed"))
                 .retryable(isRetryableError(errorCode))
                 .build();
     }
@@ -136,7 +137,7 @@ public class EmailResponse {
                 .errorDetails(errorDetails)
                 .serviceType(serviceType)
                 .sentAt(LocalDateTime.now())
-                .message("이메일 발송에 실패했습니다")
+                .message(I18nUtils.getMessage("email.response.sendFailed"))
                 .retryable(isRetryableError(errorCode))
                 .build();
     }

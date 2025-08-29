@@ -1,5 +1,6 @@
 package com.workith.mail.mail.config;
 
+import com.workith.mail.common.util.I18nUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -42,7 +43,8 @@ public class AwsSesConfig {
     public SesClient sesClient() {
         EmailProperties.SesProperties sesProps = emailProperties.getSes();
         
-        log.info("AWS SES 클라이언트 초기화 시작 - 리전: {}", sesProps.getRegion());
+        log.info(I18nUtils.getMessage("log.email.ses.client.initStart", 
+                new Object[]{sesProps.getRegion()}, null));
 
         try {
             // AWS 리전 설정
@@ -68,8 +70,8 @@ public class AwsSesConfig {
                     .overrideConfiguration(clientConfig)
                     .build();
 
-            log.info("AWS SES 클라이언트 초기화 완료 - 리전: {}, 재시도: {}회", 
-                    sesProps.getRegion(), sesProps.getMaxRetries());
+            log.info(I18nUtils.getMessage("log.email.ses.client.initSuccess", 
+                    new Object[]{sesProps.getRegion(), sesProps.getMaxRetries()}, null));
             
             // 클라이언트 연결 테스트
             testSesConnection(sesClient);
@@ -77,8 +79,10 @@ public class AwsSesConfig {
             return sesClient;
 
         } catch (Exception e) {
-            log.error("AWS SES 클라이언트 초기화 실패: {}", e.getMessage(), e);
-            throw new RuntimeException("AWS SES 클라이언트 초기화에 실패했습니다: " + e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.client.initFailed", 
+                    new Object[]{e.getMessage()}, null), e);
+            throw new RuntimeException(I18nUtils.getMessage("log.email.ses.client.initFailed", 
+                    new Object[]{e.getMessage()}, null), e);
         }
     }
 
@@ -99,7 +103,7 @@ public class AwsSesConfig {
     private AwsCredentialsProvider createCredentialsProvider(EmailProperties.SesProperties sesProps) {
         // 1. 설정 파일에서 액세스 키가 지정된 경우
         if (sesProps.getAccessKeyId() != null && sesProps.getSecretAccessKey() != null) {
-            log.info("AWS SES 인증: 설정 파일 액세스 키 사용");
+            log.info(I18nUtils.getMessage("log.email.ses.auth.configKey"));
             return StaticCredentialsProvider.create(
                     AwsBasicCredentials.create(sesProps.getAccessKeyId(), sesProps.getSecretAccessKey())
             );
@@ -107,12 +111,13 @@ public class AwsSesConfig {
 
         // 2. 설정 파일에서 프로파일이 지정된 경우
         if (sesProps.getProfileName() != null) {
-            log.info("AWS SES 인증: 프로파일 사용 - {}", sesProps.getProfileName());
+            log.info(I18nUtils.getMessage("log.email.ses.auth.profile", 
+                    new Object[]{sesProps.getProfileName()}, null));
             return ProfileCredentialsProvider.create(sesProps.getProfileName());
         }
 
         // 3. 기본 인증 체인 사용
-        log.info("AWS SES 인증: 기본 인증 체인 사용 (환경변수 -> 프로파일 -> IAM 역할)");
+        log.info(I18nUtils.getMessage("log.email.ses.auth.defaultChain"));
         return DefaultCredentialsProvider.create();
     }
 
@@ -146,31 +151,39 @@ public class AwsSesConfig {
      */
     private void testSesConnection(SesClient sesClient) {
         try {
-            log.info("AWS SES 연결 테스트 시작...");
+            log.info(I18nUtils.getMessage("log.email.ses.connection.testStart"));
             
             // 발송 할당량 조회로 연결 테스트
             var sendQuotaResponse = sesClient.getSendQuota();
             
-            log.info("AWS SES 연결 테스트 성공!");
-            log.info("24시간 발송 한도: {}", sendQuotaResponse.max24HourSend());
-            log.info("초당 발송 한도: {}", sendQuotaResponse.maxSendRate());
-            log.info("지난 24시간 발송량: {}", sendQuotaResponse.sentLast24Hours());
+            log.info(I18nUtils.getMessage("log.email.ses.connection.testSuccess"));
+            log.info(I18nUtils.getMessage("log.email.ses.connection.quota24h", 
+                    new Object[]{sendQuotaResponse.max24HourSend()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.connection.quotaPerSecond", 
+                    new Object[]{sendQuotaResponse.maxSendRate()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.connection.sent24h", 
+                    new Object[]{sendQuotaResponse.sentLast24Hours()}, null));
             
             // 검증된 발신자 목록 조회 (선택사항)
             try {
                 var identitiesResponse = sesClient.listIdentities();
-                log.info("검증된 이메일/도메인 수: {}", identitiesResponse.identities().size());
+                log.info(I18nUtils.getMessage("log.email.ses.connection.verifiedCount", 
+                        new Object[]{identitiesResponse.identities().size()}, null));
                 
                 if (!identitiesResponse.identities().isEmpty()) {
-                    log.info("검증된 이메일/도메인 목록: {}", identitiesResponse.identities());
+                    log.info(I18nUtils.getMessage("log.email.ses.connection.verifiedList", 
+                            new Object[]{identitiesResponse.identities()}, null));
                 }
             } catch (Exception e) {
-                log.warn("검증된 이메일 목록 조회 실패 (권한 부족 가능): {}", e.getMessage());
+                log.warn(I18nUtils.getMessage("log.email.ses.connection.identityListFailed", 
+                        new Object[]{e.getMessage()}, null));
             }
             
         } catch (Exception e) {
-            log.error("AWS SES 연결 테스트 실패: {}", e.getMessage());
-            throw new RuntimeException("AWS SES 연결에 실패했습니다. 인증 정보와 권한을 확인하세요: " + e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.connection.testFailed", 
+                    new Object[]{e.getMessage()}, null));
+            throw new RuntimeException(I18nUtils.getMessage("log.email.ses.connection.testFailed", 
+                    new Object[]{e.getMessage()}, null), e);
         }
     }
 
@@ -207,16 +220,23 @@ public class AwsSesConfig {
         private void logSesServiceInfo() {
             EmailProperties.SesProperties sesProps = emailProperties.getSes();
             
-            log.info("=== AWS SES 서비스 정보 ===");
-            log.info("리전: {}", sesProps.getRegion());
-            log.info("Configuration Set: {}", sesProps.getConfigurationSet());
-            log.info("요청 타임아웃: {}초", sesProps.getRequestTimeout());
-            log.info("연결 타임아웃: {}초", sesProps.getConnectionTimeout());
-            log.info("소켓 타임아웃: {}초", sesProps.getSocketTimeout());
-            log.info("최대 재시도: {}회", sesProps.getMaxRetries());
-            log.info("통계 수집: {}", sesProps.isStatisticsEnabled());
-            log.info("이벤트 처리: {}", sesProps.isEventHandlingEnabled());
-            log.info("============================");
+            log.info(I18nUtils.getMessage("log.email.ses.service.info"));
+            log.info(I18nUtils.getMessage("log.email.ses.service.region", 
+                    new Object[]{sesProps.getRegion()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.configSet", 
+                    new Object[]{sesProps.getConfigurationSet()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.requestTimeout", 
+                    new Object[]{sesProps.getRequestTimeout()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.connectionTimeout", 
+                    new Object[]{sesProps.getConnectionTimeout()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.socketTimeout", 
+                    new Object[]{sesProps.getSocketTimeout()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.maxRetries", 
+                    new Object[]{sesProps.getMaxRetries()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.statisticsEnabled", 
+                    new Object[]{sesProps.isStatisticsEnabled()}, null));
+            log.info(I18nUtils.getMessage("log.email.ses.service.eventHandlingEnabled", 
+                    new Object[]{sesProps.isEventHandlingEnabled()}, null));
         }
 
         /**
@@ -232,7 +252,8 @@ public class AwsSesConfig {
                                     response.maxSendRate(), 
                                     response.sentLast24Hours());
             } catch (Exception e) {
-                return "할당량 조회 실패: " + e.getMessage();
+                return I18nUtils.getMessage("log.email.ses.quotaFailed", 
+                        new Object[]{e.getMessage()}, null);
             }
         }
 
@@ -245,9 +266,10 @@ public class AwsSesConfig {
             try {
                 sesClient.getSendQuota();
                 return true;
-            } catch (Exception e) {
-                log.warn("SES 서비스 상태 확인 실패: {}", e.getMessage());
-                return false;
+                    } catch (Exception e) {
+            log.warn(I18nUtils.getMessage("log.email.ses.service.statusFailed", 
+                    new Object[]{e.getMessage()}, null));
+            return false;
             }
         }
 
@@ -259,9 +281,10 @@ public class AwsSesConfig {
         public java.util.List<String> getVerifiedIdentities() {
             try {
                 return sesClient.listIdentities().identities();
-            } catch (Exception e) {
-                log.warn("검증된 이메일 목록 조회 실패: {}", e.getMessage());
-                return java.util.Collections.emptyList();
+                    } catch (Exception e) {
+            log.warn(I18nUtils.getMessage("log.email.ses.service.identityListFailed", 
+                    new Object[]{e.getMessage()}, null));
+            return java.util.Collections.emptyList();
             }
         }
     }

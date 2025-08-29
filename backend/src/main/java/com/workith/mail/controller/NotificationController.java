@@ -1,6 +1,7 @@
 package com.workith.mail.controller;
 
 import com.workith.mail.common.dto.ApiResponse;
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.dto.NotificationDto;
 import com.workith.mail.service.NotificationService;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,7 @@ public class NotificationController {
         
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication.getPrincipal() == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         OAuth2UserPrincipal principal = (OAuth2UserPrincipal) authentication.getPrincipal();
@@ -56,7 +57,7 @@ public class NotificationController {
         
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication.getPrincipal() == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         OAuth2UserPrincipal principal = (OAuth2UserPrincipal) authentication.getPrincipal();
@@ -75,7 +76,7 @@ public class NotificationController {
         
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication.getPrincipal() == null) {
-            return ResponseEntity.status(401).body(ApiResponse.error("인증이 필요합니다"));
+            return ResponseEntity.status(401).body(ApiResponse.error(I18nUtils.getMessage("controller.auth.unauthorized")));
         }
         
         OAuth2UserPrincipal principal = (OAuth2UserPrincipal) authentication.getPrincipal();
@@ -91,10 +92,10 @@ public class NotificationController {
     @MessageMapping("/connect")
     @SendToUser("/queue/notifications")
     public NotificationDto.WebSocketMessage handleConnect(Principal principal) {
-        log.info("WebSocket 연결 확인: {}", principal.getName());
+        log.info(I18nUtils.getMessage("log.notification.websocketConnect", new Object[]{principal.getName()}, null));
         return NotificationDto.WebSocketMessage.systemAlert(
-            "연결 완료", 
-            "실시간 알림이 활성화되었습니다."
+            I18nUtils.getMessage("controller.notification.connectionComplete"), 
+            I18nUtils.getMessage("controller.notification.realtimeEnabled")
         );
     }
 
@@ -107,10 +108,10 @@ public class NotificationController {
             Principal principal, 
             @Payload String message) {
         
-        log.info("테스트 알림 요청: {} - {}", principal.getName(), message);
+        log.info(I18nUtils.getMessage("log.notification.testRequest", new Object[]{principal.getName(), message}, null));
         return NotificationDto.WebSocketMessage.systemAlert(
-            "테스트 알림", 
-            "테스트 메시지: " + message
+            I18nUtils.getMessage("controller.notification.testAlert"), 
+            I18nUtils.getMessage("controller.notification.testMessage", new Object[]{message}, null)
         );
     }
 

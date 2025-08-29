@@ -5,6 +5,7 @@ import com.workith.mail.domain.entity.Message;
 import com.workith.mail.mail.dto.EmailRequest;
 import com.workith.mail.mail.dto.EmailResponse;
 import com.workith.mail.mail.service.EmailService;
+import com.workith.mail.common.util.I18nUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -68,8 +69,8 @@ public class AwsSesEmailService implements EmailService {
                           emailRequest.getMessageId() : UUIDv7Generator.generate().toString();
 
         try {
-            log.info("AWS SES 이메일 발송 시작 - ID: {}, 수신자: {}, 제목: {}", 
-                    messageId, emailRequest.getToEmails(), emailRequest.getSubject());
+            log.info(I18nUtils.getMessage("log.email.ses.sendStart", 
+                    new Object[]{messageId, emailRequest.getToEmails(), emailRequest.getSubject()}, null));
 
             // 첨부파일이 있는 경우 Raw 메시지로 발송
             if (emailRequest.getAttachments() != null && !emailRequest.getAttachments().isEmpty()) {
@@ -79,7 +80,8 @@ public class AwsSesEmailService implements EmailService {
             }
 
         } catch (Exception e) {
-            log.error("AWS SES 이메일 발송 실패 - ID: {}, 오류: {}", messageId, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.sendFailed", 
+                    new Object[]{messageId, e.getMessage()}, null), e);
             
             long processingTime = System.currentTimeMillis() - startTime;
             EmailResponse response = EmailResponse.failure(messageId, "SES_SEND_FAILED", 
@@ -101,8 +103,8 @@ public class AwsSesEmailService implements EmailService {
             return future.thenApply(EmailResponse::getSuccess);
             
         } catch (Exception e) {
-            log.error("메시지 엔티티 이메일 발송 실패 - ID: {}, 오류: {}", 
-                     message.getMessageId(), e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.messageEntitySendFailed", 
+                     new Object[]{message.getMessageId(), e.getMessage()}, null), e);
             return CompletableFuture.completedFuture(false);
         }
     }
@@ -110,7 +112,8 @@ public class AwsSesEmailService implements EmailService {
     @Override
     @Async
     public CompletableFuture<List<EmailResponse>> sendBulkEmails(List<EmailRequest> emailRequests) {
-        log.info("AWS SES 대량 이메일 발송 시작 - 수량: {}", emailRequests.size());
+        log.info(I18nUtils.getMessage("log.email.ses.bulkSendStart", 
+                new Object[]{emailRequests.size()}, null));
 
         List<CompletableFuture<EmailResponse>> futures = emailRequests.stream()
                 .map(this::sendEmail)
@@ -158,15 +161,15 @@ public class AwsSesEmailService implements EmailService {
 
             SendTemplatedEmailResponse response = sesClient.sendTemplatedEmail(request);
             
-            log.info("AWS SES 템플릿 이메일 발송 성공 - SES ID: {}, 템플릿: {}", 
-                    response.messageId(), templateName);
+            log.info(I18nUtils.getMessage("log.email.ses.templateSendSuccess", 
+                    new Object[]{response.messageId(), templateName}, null));
 
             return CompletableFuture.completedFuture(
                     EmailResponse.success(emailRequest.getMessageId(), response.messageId(), "AWS_SES"));
 
         } catch (Exception e) {
-            log.error("AWS SES 템플릿 이메일 발송 실패 - 템플릿: {}, 오류: {}", 
-                     templateName, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.templateSendFailed", 
+                    new Object[]{templateName, e.getMessage()}, null), e);
             
             return CompletableFuture.completedFuture(
                     EmailResponse.failure(emailRequest.getMessageId(), "SES_TEMPLATE_SEND_FAILED", 
@@ -196,11 +199,13 @@ public class AwsSesEmailService implements EmailService {
             GetSendQuotaRequest request = GetSendQuotaRequest.builder().build();
             GetSendQuotaResponse response = sesClient.getSendQuota(request);
             
-            log.debug("AWS SES 서비스 상태 확인 완료 - 할당량: {}", response.max24HourSend());
+            log.debug(I18nUtils.getMessage("log.email.ses.serviceStatusComplete", 
+                    new Object[]{response.max24HourSend()}, null));
             return true;
             
         } catch (Exception e) {
-            log.warn("AWS SES 서비스 연결 확인 실패: {}", e.getMessage());
+            log.warn(I18nUtils.getMessage("log.email.ses.connectionFailed", 
+                    new Object[]{e.getMessage()}, null));
             return false;
         }
     }
@@ -244,7 +249,8 @@ public class AwsSesEmailService implements EmailService {
                     .build();
 
         } catch (Exception e) {
-            log.error("AWS SES 통계 조회 실패: {}", e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.statisticsFailed", 
+                    new Object[]{e.getMessage()}, null), e);
             return EmailResponse.Statistics.builder()
                     .serviceType("AWS_SES")
                     .totalSent(0L)
@@ -273,7 +279,8 @@ public class AwsSesEmailService implements EmailService {
                     .build();
 
         } catch (Exception e) {
-            log.error("AWS SES 할당량 조회 실패: {}", e.getMessage(), e);
+            log.error(I18nUtils.getMessage("log.email.ses.quotaFailed", 
+                    new Object[]{e.getMessage()}, null), e);
             return EmailResponse.SendingQuota.builder()
                     .serviceType("AWS_SES")
                     .maxSend24Hour(0L)
@@ -326,8 +333,8 @@ public class AwsSesEmailService implements EmailService {
             
             long processingTime = System.currentTimeMillis() - startTime;
             
-            log.info("AWS SES 단순 이메일 발송 성공 - ID: {}, SES ID: {}, 처리시간: {}ms", 
-                    messageId, response.messageId(), processingTime);
+            log.info(I18nUtils.getMessage("log.email.ses.simpleSendSuccess", 
+                    new Object[]{messageId, response.messageId(), processingTime}, null));
 
             EmailResponse emailResponse = EmailResponse.success(messageId, response.messageId(), "AWS_SES");
             emailResponse.setProcessingTimeMs(processingTime);
@@ -363,7 +370,8 @@ public class AwsSesEmailService implements EmailService {
             
             // 메시지 크기 검증
             if (rawMessageData.length > MAX_MESSAGE_SIZE) {
-                throw new MessagingException("메시지 크기가 제한을 초과했습니다: " + rawMessageData.length + " bytes");
+                throw new MessagingException(I18nUtils.getMessage("log.email.ses.messageSizeExceeded", 
+                        new Object[]{rawMessageData.length}, null));
             }
 
             SendRawEmailRequest rawEmailRequest = SendRawEmailRequest.builder()
@@ -378,9 +386,9 @@ public class AwsSesEmailService implements EmailService {
             
             long processingTime = System.currentTimeMillis() - startTime;
             
-            log.info("AWS SES Raw 이메일 발송 성공 - ID: {}, SES ID: {}, 첨부파일: {}개, 처리시간: {}ms", 
-                    messageId, response.messageId(), 
-                    emailRequest.getAttachments().size(), processingTime);
+            log.info(I18nUtils.getMessage("log.email.ses.rawSendSuccess", 
+                    new Object[]{messageId, response.messageId(), 
+                    emailRequest.getAttachments().size(), processingTime}, null));
 
             EmailResponse emailResponse = EmailResponse.success(messageId, response.messageId(), "AWS_SES");
             emailResponse.setProcessingTimeMs(processingTime);
@@ -468,9 +476,10 @@ public class AwsSesEmailService implements EmailService {
             // Base64 인코딩된 컨텐츠
             byte[] content = Base64.getDecoder().decode(attachment.getContent());
             
-            if (content.length > MAX_ATTACHMENT_SIZE) {
-                throw new MessagingException("첨부파일 크기가 제한을 초과했습니다: " + 
-                                           attachment.getFilename() + " (" + content.length + " bytes)");
+                        if (content.length > MAX_ATTACHMENT_SIZE) {
+                throw new MessagingException(I18nUtils.getMessage("email.attachment.sizeExceeded",
+                                           new Object[]{attachment.getFilename(), content.length},
+                                           "첨부파일 크기가 제한을 초과했습니다: " + attachment.getFilename() + " (" + content.length + " bytes)"));
             }
             
             DataSource dataSource = new ByteArrayDataSource(content, 
@@ -480,8 +489,10 @@ public class AwsSesEmailService implements EmailService {
         } else if (attachment.getUrl() != null) {
             // URL에서 파일 다운로드 (실제 구현시 HTTP 클라이언트 사용)
             // 여기서는 URL 정보만 로깅
-            log.warn("첨부파일 URL 다운로드 미구현: {}", attachment.getUrl());
-            throw new MessagingException("첨부파일 URL 다운로드는 아직 지원되지 않습니다: " + attachment.getUrl());
+            log.warn(I18nUtils.getMessage("log.email.ses.attachmentUrlNotImplemented", 
+                    new Object[]{attachment.getUrl()}, null));
+            throw new MessagingException(I18nUtils.getMessage("log.email.ses.attachmentUrlNotSupported", 
+                    new Object[]{attachment.getUrl()}, null));
         }
 
         attachmentPart.setFileName(attachment.getFilename());

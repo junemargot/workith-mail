@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.Message;
 import com.workith.mail.mail.config.EmailProperties;
 import jakarta.mail.MessagingException;
@@ -32,9 +33,9 @@ public class EmailService {
         
         // 초기화 로그
         if ("ses".equals(emailProperties.getProvider())) {
-            log.info("EmailService 초기화: AWS SES 모드로 동작합니다.");
+            log.info(I18nUtils.getMessage("email.initializationSes", new Object[]{I18nUtils.getMessage("email.sesMode")}, null));
         } else {
-            log.info("EmailService 초기화: SMTP 모드로 동작합니다.");
+            log.info(I18nUtils.getMessage("email.initializationSmtp", new Object[]{I18nUtils.getMessage("email.smtpMode")}, null));
         }
     }
 
@@ -46,17 +47,17 @@ public class EmailService {
         // Provider에 따라 적절한 서비스로 라우팅
         if ("ses".equals(emailProperties.getProvider())) {
             if (sesEmailService != null) {
-                log.debug("AWS SES로 메일 발송 - ID: {}, 수신자: {}", 
-                    message.getMessageId(), message.getToAddresses());
+                log.debug(I18nUtils.getMessage("email.sesSendStart", 
+                    new Object[]{message.getMessageId(), message.getToAddresses()}, null));
                 return sesEmailService.sendMail(message);
             } else {
-                log.error("AWS SES 서비스가 초기화되지 않았습니다.");
+                log.error(I18nUtils.getMessage("email.sesNotInitialized"));
                 return CompletableFuture.completedFuture(false);
             }
         } else {
             // SMTP 모드
             if (mailSender == null) {
-                log.error("SMTP JavaMailSender가 초기화되지 않았습니다.");
+                log.error(I18nUtils.getMessage("email.smtpNotInitialized"));
                 return CompletableFuture.completedFuture(false);
             }
             
@@ -109,13 +110,14 @@ public class EmailService {
                 // 메일 발송
                 mailSender.send(mimeMessage);
                 
-                log.info("SMTP 메일 발송 성공 - ID: {}, 수신자: {}, 제목: {}", 
-                    message.getMessageId(), message.getToAddresses(), message.getSubject());
+                log.info(I18nUtils.getMessage("email.smtpSendSuccess", 
+                    new Object[]{message.getMessageId(), message.getToAddresses().toString(), message.getSubject()}, null));
                 
                 return CompletableFuture.completedFuture(true);
                 
             } catch (MessagingException | UnsupportedEncodingException e) {
-                log.error("SMTP 메일 발송 실패 - ID: {}, 오류: {}", message.getMessageId(), e.getMessage(), e);
+                log.error(I18nUtils.getMessage("email.smtpSendFailed", 
+                    new Object[]{message.getMessageId(), e.getMessage()}, null), e);
                 return CompletableFuture.completedFuture(false);
             }
         }
@@ -131,7 +133,7 @@ public class EmailService {
             // 실제 발송하지 않고 연결만 테스트
             return true;
         } catch (Exception e) {
-            log.warn("메일 서버 연결 확인 실패: {}", e.getMessage());
+            log.warn(I18nUtils.getMessage("email.serverConnectionFailed", new Object[]{e.getMessage()}, null));
             return false;
         }
     }
@@ -150,12 +152,12 @@ public class EmailService {
             helper.setText(body, false);
 
             mailSender.send(mimeMessage);
-            log.info("테스트 메일 발송 성공 - 수신자: {}", toEmail);
+            log.info(I18nUtils.getMessage("email.testSendSuccess", new Object[]{toEmail}, null));
             
             return CompletableFuture.completedFuture(true);
             
         } catch (MessagingException | UnsupportedEncodingException e) {
-            log.error("테스트 메일 발송 실패 - 수신자: {}, 오류: {}", toEmail, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("email.testSendFailed", new Object[]{toEmail, e.getMessage()}, null), e);
             return CompletableFuture.completedFuture(false);
         }
     }

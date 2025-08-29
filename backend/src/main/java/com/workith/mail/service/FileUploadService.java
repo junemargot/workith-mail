@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.config.MinioConfig;
 import com.workith.mail.domain.entity.Attachment;
 import com.workith.mail.domain.entity.Message;
@@ -82,14 +83,14 @@ public class FileUploadService {
      */
     @jakarta.annotation.PostConstruct
     public void initializeService() {
-        log.info("FileUploadService 초기화 시작");
+        log.info(I18nUtils.getMessage("fileupload.initializationStart"));
         
         CompletableFuture.runAsync(() -> {
             try {
                 ensureBucketExists();
-                log.info("FileUploadService 초기화 완료 - 버킷: {}", minioProperties.getBucketName());
+                log.info(I18nUtils.getMessage("fileupload.initializationComplete", new Object[]{minioProperties.getBucketName()}, null));
             } catch (Exception e) {
-                log.error("FileUploadService 초기화 실패", e);
+                log.error(I18nUtils.getMessage("fileupload.initializationFailed"), e);
             }
         });
     }
@@ -105,7 +106,7 @@ public class FileUploadService {
      */
     @Transactional
     public AttachmentDto.UploadResponse uploadFile(MultipartFile file, AttachmentDto.UploadRequest request) {
-        log.info("파일 업로드 시작 - 파일명: {}, 크기: {}", file.getOriginalFilename(), file.getSize());
+        log.info(I18nUtils.getMessage("fileupload.uploadStart", new Object[]{file.getOriginalFilename(), file.getSize()}, null));
         
         // 1. 기본 검증
         validateFile(file, request);
@@ -121,7 +122,7 @@ public class FileUploadService {
         // 4. 응답 DTO 생성
         AttachmentDto.UploadResponse response = buildUploadResponse(savedAttachment);
         
-        log.info("파일 업로드 완료 - ID: {}, 객체명: {}", savedAttachment.getId(), objectName);
+        log.info(I18nUtils.getMessage("fileupload.uploadComplete", new Object[]{savedAttachment.getId(), objectName}, null));
         return response;
     }
     
@@ -134,7 +135,7 @@ public class FileUploadService {
      * @throws FileUploadException URL 생성 실패 시
      */
     public AttachmentDto.PreSignedUrlResponse generatePreSignedUrl(AttachmentDto.PreSignedUrlRequest request) {
-        log.debug("Pre-signed URL 생성 시작 - 첨부파일 ID: {}", request.getAttachmentId());
+        log.debug(I18nUtils.getMessage("fileupload.presignedUrlStart", new Object[]{request.getAttachmentId()}, null));
         
         // 1. 첨부파일 조회
         Attachment attachment = attachmentRepository.findById(request.getAttachmentId())
@@ -168,11 +169,11 @@ public class FileUploadService {
                     .fileInfo(fileInfo)
                     .build();
             
-            log.debug("Pre-signed URL 생성 완료 - 만료시간: {}", expiryTime);
+            log.debug(I18nUtils.getMessage("fileupload.presignedUrlComplete", new Object[]{expiryTime}, null));
             return response;
             
         } catch (Exception e) {
-            log.error("Pre-signed URL 생성 실패 - 첨부파일 ID: {}", request.getAttachmentId(), e);
+            log.error(I18nUtils.getMessage("fileupload.presignedUrlFailed", new Object[]{request.getAttachmentId()}, null), e);
             throw new FileUploadException(FileUploadException.ErrorType.MINIO_DOWNLOAD_FAILED, 
                     attachment.getOriginalFilename(), null, e);
         }
@@ -187,7 +188,7 @@ public class FileUploadService {
      */
     @Transactional
     public void deleteFile(AttachmentDto.DeleteRequest request) {
-        log.info("파일 삭제 시작 - 첨부파일 ID: {}", request.getAttachmentId());
+        log.info(I18nUtils.getMessage("fileupload.deleteStart", new Object[]{request.getAttachmentId()}, null));
         
         // 1. 첨부파일 조회
         Attachment attachment = attachmentRepository.findById(request.getAttachmentId())
@@ -196,7 +197,7 @@ public class FileUploadService {
         // 2. 메시지 연결 확인 (강제 삭제가 아닌 경우)
         if (!request.getForceDelete() && attachment.getMessage() != null) {
             throw new FileUploadException(FileUploadException.ErrorType.ACCESS_DENIED,
-                    "메시지에 연결된 파일은 삭제할 수 없습니다. 강제 삭제를 사용하세요.");
+                    I18nUtils.getMessage("fileupload.connectedFileDeleteDenied"));
         }
         
         try {
@@ -211,10 +212,10 @@ public class FileUploadService {
             // 4. 데이터베이스에서 메타데이터 삭제
             attachmentRepository.delete(attachment);
             
-            log.info("파일 삭제 완료 - 객체명: {}", attachment.getObjectName());
+            log.info(I18nUtils.getMessage("fileupload.deleteComplete", new Object[]{attachment.getObjectName()}, null));
             
         } catch (Exception e) {
-            log.error("파일 삭제 실패 - 첨부파일 ID: {}", request.getAttachmentId(), e);
+            log.error(I18nUtils.getMessage("fileupload.deleteFailed", new Object[]{request.getAttachmentId()}, null), e);
             throw new FileUploadException(FileUploadException.ErrorType.MINIO_DELETE_FAILED,
                     attachment.getOriginalFilename(), null, e);
         }
@@ -227,7 +228,7 @@ public class FileUploadService {
      * @return 저장소 사용량 정보
      */
     public AttachmentDto.StorageUsage getUserStorageUsage(UUID userId) {
-        log.debug("사용자 저장소 사용량 조회 - 사용자 ID: {}", userId);
+        log.debug(I18nUtils.getMessage("fileupload.storageUsageQuery", new Object[]{userId}, null));
         
         // 사용자의 총 파일 수와 용량 계산
         List<Attachment> userAttachments = attachmentRepository.findByUserId(userId);
@@ -255,7 +256,7 @@ public class FileUploadService {
      * @return 첨부파일 정보 목록
      */
     public List<AttachmentDto.Info> getAttachments(UUID messageId) {
-        log.debug("첨부파일 목록 조회 - 메시지 ID: {}", messageId);
+        log.debug(I18nUtils.getMessage("fileupload.attachmentListQuery", new Object[]{messageId}, null));
         
         List<Attachment> attachments;
         if (messageId != null) {
@@ -299,15 +300,15 @@ public class FileUploadService {
         // 콘텐츠 타입 확인 (Phase 1에서는 제한적 지원)
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            log.warn("지원하지 않는 파일 형식 시도 - 파일: {}, 타입: {}", originalFilename, contentType);
+            log.warn(I18nUtils.getMessage("fileupload.unsupportedFormat", new Object[]{originalFilename, contentType}, null));
             throw new FileUploadException(FileUploadException.ErrorType.INVALID_FILE_TYPE,
-                    "지원하지 않는 파일 형식입니다: " + contentType);
+                    I18nUtils.getMessage("fileupload.unsupportedFormatError", new Object[]{contentType}, null));
         }
         
         // 요청 DTO 검증
         if (request != null && !request.isValid()) {
             throw new FileUploadException(FileUploadException.ErrorType.INVALID_FILENAME,
-                    "유효하지 않은 업로드 요청입니다.");
+                    I18nUtils.getMessage("fileupload.invalidRequest"));
         }
     }
     
@@ -355,7 +356,7 @@ public class FileUploadService {
             );
             
         } catch (Exception e) {
-            log.error("MinIO 파일 업로드 실패 - 객체명: {}", objectName, e);
+            log.error(I18nUtils.getMessage("fileupload.minioUploadFailed", new Object[]{objectName}, null), e);
             throw new FileUploadException(FileUploadException.ErrorType.MINIO_UPLOAD_FAILED,
                     file.getOriginalFilename(), file.getSize(), e);
         }
@@ -402,13 +403,13 @@ public class FileUploadService {
      * @throws FileUploadException 다운로드 실패 시
      */
     public ResponseEntity<byte[]> downloadFile(UUID attachmentId) throws FileUploadException {
-        log.info("파일 다운로드 시작 - 첨부파일 ID: {}", attachmentId);
+        log.info(I18nUtils.getMessage("fileupload.downloadStart", new Object[]{attachmentId}, null));
         
         // 첨부파일 조회
         Attachment attachment = attachmentRepository.findById(attachmentId)
                 .orElseThrow(() -> new FileUploadException(
                         FileUploadException.ErrorType.FILE_NOT_FOUND,
-                        "첨부파일을 찾을 수 없습니다: " + attachmentId
+                        I18nUtils.getMessage("fileupload.attachmentNotFound", new Object[]{attachmentId}, null)
                 ));
         
         try {
@@ -432,18 +433,18 @@ public class FileUploadService {
                     .filename(attachment.getOriginalFilename(), StandardCharsets.UTF_8)
                     .build());
             
-            log.info("파일 다운로드 완료 - 파일명: {}, 크기: {} bytes", 
-                    attachment.getOriginalFilename(), fileData.length);
+            log.info(I18nUtils.getMessage("fileupload.downloadComplete", 
+                    new Object[]{attachment.getOriginalFilename(), fileData.length}, null));
             
             return ResponseEntity.ok()
                     .headers(headers)
                     .body(fileData);
                     
         } catch (Exception e) {
-            log.error("파일 다운로드 실패 - 첨부파일 ID: {}", attachmentId, e);
+            log.error(I18nUtils.getMessage("fileupload.downloadFailed", new Object[]{attachmentId}, null), e);
             throw new FileUploadException(
                     FileUploadException.ErrorType.DOWNLOAD_FAILED,
-                    "파일 다운로드에 실패했습니다: " + e.getMessage()
+                    I18nUtils.getMessage("fileupload.downloadFailedMessage", new Object[]{e.getMessage()}, null)
             );
         }
     }
@@ -513,19 +514,19 @@ public class FileUploadService {
             );
             
             if (!exists) {
-                log.info("MinIO 버킷 생성 - 버킷명: {}", minioProperties.getBucketName());
+                log.info(I18nUtils.getMessage("fileupload.bucketCreate", new Object[]{minioProperties.getBucketName()}, null));
                 minioClient.makeBucket(
                         MakeBucketArgs.builder()
                                 .bucket(minioProperties.getBucketName())
                                 .build()
                 );
-                log.info("MinIO 버킷 생성 완료");
+                log.info(I18nUtils.getMessage("fileupload.bucketCreateComplete"));
             } else {
-                log.debug("MinIO 버킷 이미 존재 - 버킷명: {}", minioProperties.getBucketName());
+                log.debug(I18nUtils.getMessage("fileupload.bucketExists", new Object[]{minioProperties.getBucketName()}, null));
             }
             
         } catch (Exception e) {
-            log.error("MinIO 버킷 확인/생성 실패", e);
+            log.error(I18nUtils.getMessage("fileupload.bucketCheckFailed"), e);
             throw new FileUploadException(FileUploadException.ErrorType.MINIO_CONNECTION_FAILED, e);
         }
     }

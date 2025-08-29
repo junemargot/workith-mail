@@ -1,5 +1,6 @@
 package com.workith.mail.service;
 
+import com.workith.mail.common.util.I18nUtils;
 import com.workith.mail.domain.entity.Message;
 import com.workith.mail.mail.config.EmailProperties;
 import lombok.extern.slf4j.Slf4j;
@@ -45,8 +46,8 @@ public class SesEmailService {
         this.fromName = sesProps.getFromName() != null ? 
                 sesProps.getFromName() : emailProperties.getDefaultFromName();
         
-        log.info("AWS SES EmailService 초기화 완료 - Region: {}, From: {} <{}>", 
-                sesProps.getRegion(), fromName, fromEmail);
+        log.info(I18nUtils.getMessage("ses.initializationComplete", 
+                new Object[]{sesProps.getRegion(), fromName, fromEmail}, null));
     }
 
     /**
@@ -136,35 +137,35 @@ public class SesEmailService {
             SendEmailRequest request = requestBuilder.build();
             SendEmailResponse response = sesClient.sendEmail(request);
             
-            log.info("AWS SES 메일 발송 성공 - MessageId: {}, SES MessageId: {}, 수신자: {}, 제목: {}", 
-                    message.getMessageId(), response.messageId(), 
-                    message.getToAddresses(), message.getSubject());
+            log.info(I18nUtils.getMessage("ses.sendSuccess", 
+                    new Object[]{message.getMessageId(), response.messageId(), 
+                    message.getToAddresses().toString(), message.getSubject()}, null));
             
             return CompletableFuture.completedFuture(true);
             
         } catch (MessageRejectedException e) {
-            log.error("AWS SES 메일 거부됨 - ID: {}, 이유: {}", 
-                    message.getMessageId(), e.getMessage());
+            log.error(I18nUtils.getMessage("ses.messageRejected", 
+                    new Object[]{message.getMessageId(), e.getMessage()}, null));
             return CompletableFuture.completedFuture(false);
             
         } catch (MailFromDomainNotVerifiedException e) {
-            log.error("AWS SES 발신 도메인 미검증 - ID: {}, 도메인: {}", 
-                    message.getMessageId(), e.getMessage());
+            log.error(I18nUtils.getMessage("ses.domainNotVerified", 
+                    new Object[]{message.getMessageId(), e.getMessage()}, null));
             return CompletableFuture.completedFuture(false);
             
         } catch (ConfigurationSetDoesNotExistException e) {
-            log.error("AWS SES Configuration Set 없음 - ID: {}, Set: {}", 
-                    message.getMessageId(), e.getMessage());
+            log.error(I18nUtils.getMessage("ses.configSetNotFound", 
+                    new Object[]{message.getMessageId(), e.getMessage()}, null));
             return CompletableFuture.completedFuture(false);
             
         } catch (SesException e) {
-            log.error("AWS SES 오류 - ID: {}, 오류: {}", 
-                    message.getMessageId(), e.getMessage(), e);
+            log.error(I18nUtils.getMessage("ses.sendError", 
+                    new Object[]{message.getMessageId(), e.getMessage()}, null), e);
             return CompletableFuture.completedFuture(false);
             
         } catch (Exception e) {
-            log.error("메일 발송 실패 - ID: {}, 오류: {}", 
-                    message.getMessageId(), e.getMessage(), e);
+            log.error(I18nUtils.getMessage("ses.sendFailed", 
+                    new Object[]{message.getMessageId(), e.getMessage()}, null), e);
             return CompletableFuture.completedFuture(false);
         }
     }
@@ -176,11 +177,11 @@ public class SesEmailService {
         try {
             // 발송 할당량 조회로 연결 테스트
             GetSendQuotaResponse response = sesClient.getSendQuota();
-            log.debug("AWS SES 연결 확인 - 일일 한도: {}, 초당 한도: {}, 24시간 발송: {}", 
-                    response.max24HourSend(), response.maxSendRate(), response.sentLast24Hours());
+            log.debug(I18nUtils.getMessage("ses.connectionSuccess", 
+                    new Object[]{response.max24HourSend(), response.maxSendRate(), response.sentLast24Hours()}, null));
             return true;
         } catch (Exception e) {
-            log.warn("AWS SES 연결 확인 실패: {}", e.getMessage());
+            log.warn(I18nUtils.getMessage("ses.connectionFailed", new Object[]{e.getMessage()}, null));
             return false;
         }
     }
@@ -210,14 +211,14 @@ public class SesEmailService {
                     .build();
 
             SendEmailResponse response = sesClient.sendEmail(request);
-            log.info("AWS SES 테스트 메일 발송 성공 - SES MessageId: {}, 수신자: {}", 
-                    response.messageId(), toEmail);
+            log.info(I18nUtils.getMessage("ses.testSendSuccess", 
+                    new Object[]{response.messageId(), toEmail}, null));
             
             return CompletableFuture.completedFuture(true);
             
         } catch (Exception e) {
-            log.error("AWS SES 테스트 메일 발송 실패 - 수신자: {}, 오류: {}", 
-                    toEmail, e.getMessage(), e);
+            log.error(I18nUtils.getMessage("ses.testSendFailed", 
+                    new Object[]{toEmail, e.getMessage()}, null), e);
             return CompletableFuture.completedFuture(false);
         }
     }
