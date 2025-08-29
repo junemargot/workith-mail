@@ -120,6 +120,11 @@ public class I18nUtils {
             return false;
         }
         
+        // locale이 null인 경우 기본 로케일 사용
+        if (locale == null) {
+            locale = Locale.getDefault();
+        }
+        
         try {
             MessageSource messageSource = ApplicationContextProvider.getBean(MessageSource.class);
             messageSource.getMessage(messageKey, null, locale);
