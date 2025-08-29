@@ -203,24 +203,47 @@ dev:
 
 # SMTP 메일 서버 설정 (Postfix/Dovecot)
 mail:
+  provider: smtp  # smtp provider 활성화
+  default-from: noreply@wrkth.in
+  max-message-size: 52428800  # 50MB
+
+  # SMTP 설정 (Postfix)
   smtp:
-    host: ${SMTP_HOST:postfix}     # Docker 내부 네트워크에서 Postfix 서비스
+    host: ${SMTP_HOST:postfix}      # Docker 내부 네트워크에서 Postfix 서비스
     port: ${SMTP_PORT:587}          # Submission 포트 (STARTTLS)
-    username: ${SMTP_USERNAME:}     # 내부 네트워크에서는 인증 불필요
-    password: ${SMTP_PASSWORD:}
+    # username: ${SMTP_USERNAME:}     # 내부 네트워크에서는 인증 불필요
+    # password: ${SMTP_PASSWORD:}
     from: noreply@wrkth.in
     reply-to: support@wrkth.in
-    
+    auth: false                     # 내부 네트워크에서는 인증 불필요
+    starttls: true                 # STARTTLS 활성화 (보안 연결)
+    ssl: false                      # SSL/TLS는 별도 포트(465) 사용시 활성화
+    timeout: 10000
+    connection-timeout: 10000
+
+  # IMAP 설정 (Dovecot)
   imap:
-    host: ${IMAP_HOST:dovecot}     # Docker 내부 네트워크에서 Dovecot 서비스
+    host: ${IMAP_HOST:dovecot}      # Docker 내부 네트워크에서 Dovecot 서비스
     port: ${IMAP_PORT:143}          # IMAP 포트
     ssl: false                      # 내부 네트워크에서는 SSL 불필요
-    
+    starttls: true
+    auth: false
+    idle-enabled: true  # IDLE 명령 활성화 (실시간 메일 수신)
+    idle-timeout: 300000  # 5분
+    connection-pool-size: 10
+    socket-timeout: 10000
+
+  # 발송 제한 설정
+  limits:
+    daily-send-limit: 10000
+    hourly-send-limit: 1000
+    max-recipients-per-message: 100
+
   # 메일 서버 기능 설정
   server:
     domain: wrkth.in
     hostname: mail.wrkth.in
-    max-message-size: 52428800     # 50MB
+    auto-create-users: true         # OAuth2 사용자 자동 생성
     enable-dkim: true               # DKIM 서명 활성화
     enable-spf: true                # SPF 검사 활성화
     enable-dmarc: true              # DMARC 정책 활성화

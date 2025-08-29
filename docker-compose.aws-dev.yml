@@ -1,175 +1,16 @@
+version: '3.8'
+
+# AWS 개발 환경용 Docker Compose 설정
+# AWS SES를 릴레이 호스트로 사용하며 AWS 서비스 의존도를 최소화
+
 services:
-
-  # PostgreSQL 15 데이터베이스
-  postgres:
-    image: postgres:15-alpine
-    container_name: workith-mail-postgres
-    environment:
-      POSTGRES_DB: mail_db
-      POSTGRES_USER: mail_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-mail_password}
-      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
-      # 성능 최적화 설정 (t4g.small 환경)
-      POSTGRES_SHARED_BUFFERS: 128MB
-      POSTGRES_EFFECTIVE_CACHE_SIZE: 512MB
-      POSTGRES_MAINTENANCE_WORK_MEM: 32MB
-      POSTGRES_CHECKPOINT_COMPLETION_TARGET: 0.9
-      POSTGRES_WAL_BUFFERS: 16MB
-      POSTGRES_DEFAULT_STATISTICS_TARGET: 100
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d
-      - postgres_logs:/var/log/postgresql
-    ports:
-      - "5432:5432"
-    restart: unless-stopped
-    networks:
-      - workith-mail-network
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-          cpus: '0.5'
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mail_user -d mail_db"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
-
-  # Redis 7 (세션 및 캐시)
-  redis:
-    image: redis:7-alpine
-    container_name: workith-mail-redis
-    command: >
-      redis-server
-      --appendonly yes
-      --requirepass ${REDIS_PASSWORD:-mail_redis_password}
-      --maxmemory 256mb
-      --maxmemory-policy allkeys-lru
-      --save 900 1
-      --save 300 10
-      --save 60 10000
-    volumes:
-      - redis_data:/data
-      - redis_logs:/var/log/redis
-    ports:
-      - "6379:6379"
-    restart: unless-stopped
-    networks:
-      - workith-mail-network
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-          cpus: '0.3'
-    healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  # MinIO 객체 스토리지 (파일 첨부)
-  minio:
-    image: minio/minio:latest
-    container_name: workith-mail-minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin123}
-      # 성능 최적화 설정
-      MINIO_CACHE_DRIVES: /cache
-      MINIO_CACHE_EXCLUDE: "*.pdf"
-      MINIO_CACHE_QUOTA: 80
-      MINIO_CACHE_AFTER: 0
-      MINIO_CACHE_WATERMARK_LOW: 70
-      MINIO_CACHE_WATERMARK_HIGH: 90
-    volumes:
-      - minio_data:/data
-      - minio_cache:/cache
-      - minio_logs:/var/log/minio
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    restart: unless-stopped
-    networks:
-      - workith-mail-network
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-          cpus: '0.4'
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
-
-  # Backend (Spring Boot)
-  backend:
-    image: ${ECR_REPOSITORY_URL}workith-mail-backend:latest
-    container_name: workith-mail-backend
-    environment:
-      # 스프링 프로파일 설정
-      SPRING_PROFILES_ACTIVE: aws-dev
-      # 데이터베이스 연결 정보
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mail_db
-      SPRING_DATASOURCE_USERNAME: mail_user
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      # Redis 연결 정보
-      SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
-      # AWS 자격증명 (SES 사용)
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
-      # MinIO 연결 정보
-      MINIO_URL: http://minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
-      MINIO_BUCKET_NAME: workith-mail-attachments
-      # JWT 시크릿 키 (환경 변수로 관리)
-      JWT_SECRET: ${JWT_SECRET}
-      # CORS 설정
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
-      # Spring Security OAuth2 Google 설정
-      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
-      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
-      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
-      SPRING_FLYWAY_ENABLED: "false"
-      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "false"
-      # JVM 메모리 설정 (t4g.small 최적화)
-      JAVA_OPTS: -Xms256m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200
-    volumes:
-      - backend_logs:/app/logs
-    ports:
-      - "8082:8082"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
-    restart: unless-stopped
-    networks:
-      - workith-mail-network
-    deploy:
-      resources:
-        limits:
-          memory: 1200M
-          cpus: '1.0'
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8082/actuator/health"]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 60s
-
-  # Frontend (React SPA)
+  # ====================
+  # 1. Frontend (React SPA)
+  # ====================
   frontend:
-    image: ${ECR_REPOSITORY_URL}workith-mail-frontend:latest
-    container_name: workith-mail-frontend
+    image: ${ECR_REPOSITORY_URL}${PROJECT_NAME}-frontend:latest
+    container_name: ${PROJECT_NAME}-frontend
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
@@ -177,80 +18,363 @@ services:
       - VITE_WS_URL=${VITE_WS_URL}
     depends_on:
       - backend
-    restart: unless-stopped
     networks:
-      - workith-mail-network
-    deploy:
-      resources:
-        limits:
-          memory: 64M
-          cpus: '0.1'
+      - frontend_network
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-
-  # Nginx 리버스 프록시 (SSL 터미네이션 및 로드밸런싱)
-  nginx:
-    image: nginx:alpine
-    container_name: workith-mail-nginx
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-      - /etc/nginx/ssl:/etc/nginx/ssl:ro
-      - nginx_logs:/var/log/nginx
-    ports:
-      - "80:80"
-      - "443:443"
-    depends_on:
-      - backend
-      - frontend
-    restart: unless-stopped
-    networks:
-      - workith-mail-network
     deploy:
       resources:
         limits:
           memory: 128M
           cpus: '0.2'
+
+  # ====================
+  # 2. Nginx 리버스 프록시
+  # ====================
+  nginx:
+    image: nginx:alpine
+    container_name: ${PROJECT_NAME}-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Nginx 설정
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./config/nginx/ssl:/etc/nginx/ssl:ro
+      # SSL 인증서 (호스트에서 Let's Encrypt 인증서 마운트)
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      # 로그
+      - ./volumes/nginx_logs:/var/log/nginx
+    networks:
+      - frontend_network
+      - backend_network
+    depends_on:
+      - backend
+      - frontend
     healthcheck:
-      test: ["CMD", "nginx", "-t"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/health"]
       interval: 30s
       timeout: 10s
       retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
 
-# 볼륨 정의 (데이터 영속성)
+  # ====================
+  # 3. Spring Boot 백엔드
+  # ====================
+  backend:
+    image: ${ECR_REPOSITORY_URL}${PROJECT_NAME}-backend:latest
+    container_name: ${PROJECT_NAME}-backend
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      # Spring 프로필
+      SPRING_PROFILES_ACTIVE: aws-dev
+      # 데이터베이스
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # MinIO
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BUCKET: ${MINIO_BUCKET}
+      # JWT
+      JWT_SECRET: ${JWT_SECRET}
+      # Google OAuth
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      # 메일 설정
+      MAIL_DOMAIN: ${DOMAIN_NAME}
+      MAIL_HOST: postfix
+      MAIL_PORT: 587
+      # JVM 옵션
+      JAVA_OPTS: ${JAVA_OPTS}
+    volumes:
+      - ./volumes/app_logs:/app/logs
+      - ./volumes/app_uploads:/app/uploads
+    networks:
+      - backend_network
+      - mail_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: '0.8'
+
+  # ====================
+  # 4. PostgreSQL 데이터베이스
+  # ====================
+  postgres:
+    image: postgres:15-alpine
+    container_name: ${PROJECT_NAME}-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - backend_network
+      - mail_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+
+  # ====================
+  # 4. Redis 캐시
+  # ====================
+  redis:
+    image: redis:7-alpine
+    container_name: ${PROJECT_NAME}-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.2'
+
+  # ====================
+  # 5. MinIO 객체 스토리지
+  # ====================
+  minio:
+    image: minio/minio:latest
+    container_name: ${PROJECT_NAME}-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_DEFAULT_BUCKETS: ${MINIO_BUCKET}
+    volumes:
+      - minio_data:/data
+    networks:
+      - backend_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+
+  # ====================
+  # 6. Postfix SMTP 서버
+  # ====================
+  postfix:
+    image: ${ECR_REPOSITORY_URL}${PROJECT_NAME}-postfix:latest
+    container_name: ${PROJECT_NAME}-postfix
+    hostname: mail.${DOMAIN_NAME}
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      - "587:587"
+      - "465:465"
+    environment:
+      # 도메인 설정
+      MAIL_DOMAIN: ${DOMAIN_NAME}
+      MAIL_HOSTNAME: mail.${DOMAIN_NAME}
+      # AWS SES 릴레이 설정
+      RELAY_HOST: email-smtp.${AWS_REGION}.amazonaws.com
+      RELAY_PORT: 587
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      # 네트워크 설정
+      RELAY_NETWORKS: "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+      # 메일박스 설정
+      MESSAGE_SIZE_LIMIT: ${POSTFIX_MAX_MESSAGE_SIZE}
+      MAILBOX_SIZE_LIMIT: ${POSTFIX_MAX_MAILBOX_SIZE}
+      # TLS 설정
+      SMTP_TLS_SECURITY_LEVEL: may
+      SMTP_USE_TLS: "yes"
+      # 데이터베이스 연결
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./config/postfix:/etc/postfix/custom:ro
+      - ./volumes/postfix_spool:/var/spool/postfix
+      - ./volumes/mail_data:/var/mail
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    networks:
+      - mail_network
+      - backend_network
+    depends_on:
+      - postgres
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+
+  # ====================
+  # 7. Dovecot IMAP/POP3 서버
+  # ====================
+  dovecot:
+    image: ${ECR_REPOSITORY_URL}${PROJECT_NAME}-dovecot:latest
+    container_name: ${PROJECT_NAME}-dovecot
+    hostname: mail.${DOMAIN_NAME}
+    restart: unless-stopped
+    ports:
+      - "110:110"
+      - "143:143"
+      - "993:993"
+      - "995:995"
+    environment:
+      # 도메인 설정
+      MAIL_DOMAIN: ${DOMAIN_NAME}
+      MAIL_HOSTNAME: mail.${DOMAIN_NAME}
+      # 인증 설정
+      AUTH_MECHANISMS: "plain login"
+      # 메일박스 설정
+      MAILBOX_FORMAT: maildir
+      MAIL_LOCATION: "maildir:/var/mail/%d/%n"
+      DEFAULT_QUOTA: ${DOVECOT_DEFAULT_QUOTA}
+      # 데이터베이스 연결
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./config/dovecot:/etc/dovecot/custom:ro
+      - ./volumes/mail_data:/var/mail
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    networks:
+      - mail_network
+      - backend_network
+    depends_on:
+      - postgres
+      - postfix
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+
+  # ====================
+  # 8. Mail Filter (스팸/바이러스 필터)
+  # ====================
+  mail-filter:
+    image: ${ECR_REPOSITORY_URL}${PROJECT_NAME}-mail-filter:latest
+    container_name: ${PROJECT_NAME}-mail-filter
+    restart: unless-stopped
+    ports:
+      - "10025:10025"  # Postfix 연동 포트
+      - "10026:10026"  # Dovecot 연동 포트
+    environment:
+      # 필터링 설정
+      SPAM_THRESHOLD: ${SPAM_THRESHOLD}
+      VIRUS_SCAN_ENABLED: "true"
+      QUARANTINE_ENABLED: "true"
+      # 데이터베이스 연결
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # 학습 설정
+      LEARNING_ENABLED: "true"
+      AUTO_LEARN_SPAM: "true"
+      AUTO_LEARN_HAM: "true"
+    volumes:
+      - ./config/mail-filter:/etc/mail-filter:ro
+      - ./volumes/quarantine:/var/quarantine
+      - ./volumes/filter_logs:/var/log/mail-filter
+    networks:
+      - mail_network
+    depends_on:
+      - postgres
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.4'
+
+# ====================
+# 네트워크 설정
+# ====================
+networks:
+  frontend_network:
+    driver: bridge
+
+  backend_network:
+    driver: bridge
+
+  mail_network:
+    driver: bridge
+
+# ====================
+# 볼륨 설정
+# ====================
 volumes:
-  # 애플리케이션 데이터
   postgres_data:
     driver: local
+
   redis_data:
     driver: local
+
   minio_data:
     driver: local
-  minio_cache:
+
+  mail_data:
     driver: local
-  
-  # 로그 데이터 (AWS CloudWatch 연동)
-  nginx_logs:
+
+  postfix_spool:
     driver: local
-  backend_logs:
-    driver: local
-  postgres_logs:
-    driver: local
-  redis_logs:
-    driver: local
-  minio_logs:
-    driver: local
-  
-# 네트워크 정의
-networks:
-  workith-mail-network:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.25.0.0/16
-    driver_opts:
-      com.docker.network.bridge.name: workith-br0

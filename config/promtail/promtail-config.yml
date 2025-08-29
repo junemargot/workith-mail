@@ -1,0 +1,102 @@
+# Promtail Configuration for Workith Mail Server
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # Postfix 로그
+  - job_name: postfix
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: postfix
+          __path__: /var/log/mail/mail.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\w+\s+\d+\s+\d+:\d+:\d+)\s+(?P<hostname>\S+)\s+(?P<service>postfix/\w+)\[(?P<pid>\d+)\]:\s*(?P<queue_id>\w+):\s*(?P<message>.*)'
+      - labels:
+          service:
+          queue_id:
+          hostname:
+
+  # Dovecot 로그
+  - job_name: dovecot
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: dovecot
+          __path__: /var/log/dovecot/dovecot.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\w+\s+\d+\s+\d+:\d+:\d+)\s+(?P<service>dovecot):\s*(?P<component>\w+)\((?P<pid>\d+)\):\s*(?P<message>.*)'
+      - labels:
+          service:
+          component:
+
+  # Rspamd 로그
+  - job_name: rspamd
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: rspamd
+          __path__: /var/log/rspamd/rspamd.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s+#(?P<pid>\d+)\((?P<component>\w+)\)\s+<(?P<level>\w+)>;\s*(?P<message>.*)'
+      - labels:
+          component:
+          level:
+
+  # Spring Boot 애플리케이션 로그
+  - job_name: spring-app
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: spring-app
+          __path__: /var/log/spring/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d{3})\s+(?P<level>\w+)\s+(?P<pid>\d+)\s+---\s+\[(?P<thread>[^\]]+)\]\s+(?P<logger>\S+)\s*:\s*(?P<message>.*)'
+      - labels:
+          level:
+          logger:
+          thread:
+
+  # 시스템 로그
+  - job_name: syslog
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: syslog
+          __path__: /var/log/host/syslog
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\w+\s+\d+\s+\d+:\d+:\d+)\s+(?P<hostname>\S+)\s+(?P<service>\S+):\s*(?P<message>.*)'
+      - labels:
+          service:
+          hostname:
+
+  # ClamAV 로그
+  - job_name: clamav
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: clamav
+          __path__: /var/log/clamav/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\w+\s+\d+\s+\d+:\d+:\d+)\s+(?P<level>\w+):\s*(?P<message>.*)'
+      - labels:
+          level:
